@@ -2,1155 +2,714 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>A Geometrical Theory of Communication</title>
-<meta name="description" content="What is information? A scrolling presentation of the geometric bit: what Shannon's bit sets aside, and the unit that checks identity.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-10-09-3">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e">
+<link rel="icon" href="data:,">
+<title>A Geometrical Theory of Communication — The Four Layers of Meaning</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05080e;
+  --fg:#f5f8fc;
+  --muted:#b9c7d8;
+  --dim:#7d91a6;
+  --gold:#ffce79;
+  --mint:#56f5db;
+  --blue:#77bdff;
+  --violet:#c4a2ff;
+  --line:#202d3b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.46 Space,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:6px}
+sup{font-size:.72em;line-height:0}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+.poster{
+  position:relative;z-index:1;
+  max-width:1440px;margin:0 auto;
+  padding:clamp(18px,2.2vh,30px) clamp(18px,2.8vw,42px) clamp(16px,2vh,26px);
+  display:flex;flex-direction:column;gap:clamp(14px,2vh,22px);
+}
+
+/* ---------- Opening Title ---------- */
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hero h1{
+  margin:0;font-weight:550;letter-spacing:-.045em;line-height:1.04;
+  font-size:clamp(30px,3.6vw,56px);max-width:22ch;text-wrap:balance;
+}
+.hero h1 em{color:var(--mint);font-style:normal}
+.hero p{
+  margin:0;max-width:68ch;color:var(--muted);
+  font-size:clamp(14px,1.08vw,17.5px);line-height:1.44;text-wrap:balance;
+}
+
+/* ---------- 4-Column Aligned Poster Grid ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(12px,1.4vw,20px);
+  align-items:stretch;
+}
+
+.col{
+  --tone:var(--gold);
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:11px;
+  min-width:0;
+  position:relative;
+}
+.col[data-i="0"]{--tone:var(--gold)}
+.col[data-i="1"]{--tone:var(--mint)}
+.col[data-i="2"]{--tone:var(--blue)}
+.col[data-i="3"]{--tone:var(--violet)}
+
+/* Row 1: Sphere + Label */
+.sphere-head{
+  display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;
+}
+.sphere-head canvas{
+  width:min(100%,196px);aspect-ratio:1;display:block;height:auto;margin-bottom:6px;
+}
+.col:not(:last-child) .sphere-head:after{
+  content:"";position:absolute;top:96px;right:calc(-0.7vw - 10px);
+  width:clamp(14px,1.8vw,24px);height:1px;
+  background:linear-gradient(90deg,transparent,#7c91a7);
+}
+.col:not(:last-child) .sphere-head:before{
+  content:"";position:absolute;top:96px;right:calc(-0.7vw - 10px);
+  width:6px;height:6px;border-right:1px solid #7c91a7;border-top:1px solid #7c91a7;
+  transform:translateY(-46%) rotate(45deg);
+}
+.sphere-head h2{
+  margin:0;font-size:clamp(19px,1.55vw,25px);font-weight:550;letter-spacing:-.035em;line-height:1.16;
+}
+.sphere-head h2 span{color:var(--tone);margin-right:.3em}
+.sphere-head .sub{
+  margin-top:3px;font-size:clamp(12.5px,.94vw,14.5px);color:#c3d1e0;line-height:1.28;
+}
+.sphere-head .sub b{color:var(--tone);font-weight:550}
+
+/* Row 2: Minimal Explanation Card ("Exp") */
+.exp{
+  border:1px solid color-mix(in srgb,var(--tone) 24%,#192534);
+  border-radius:15px;
+  background:radial-gradient(ellipse 90% 55% at 50% 0%,color-mix(in srgb,var(--tone) 7%,transparent),transparent),#080e18e6;
+  padding:13px 15px 13px;
+  display:flex;flex-direction:column;gap:9px;
+}
+.exp .lead{
+  margin:0;font-size:clamp(15px,1.08vw,17.5px);font-weight:550;color:var(--fg);letter-spacing:-.02em;line-height:1.25;
+}
+.exp .lead em{color:var(--tone);font-style:normal}
+.exp p{
+  margin:0;font-size:clamp(13px,.92vw,14.5px);line-height:1.45;color:var(--muted);text-wrap:pretty;
+}
+.exp p strong{color:var(--fg);font-weight:550}
+.phys-strip{
+  margin-top:auto;
+  padding-top:9px;
+  border-top:1px solid color-mix(in srgb,var(--tone) 18%,#162230);
+  display:flex;flex-direction:column;gap:2px;
+}
+.phys-strip span{
+  font:600 9.5px/1.15 Consolas,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--tone);opacity:.92;
+}
+.phys-strip b{
+  font-size:12.8px;font-weight:550;color:#e6f0fa;line-height:1.3;
+}
+
+/* Unified Minimal Inset Visual at top of each Exp card */
+.mini-box{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;
+  padding:10px 9px 8px;border-radius:11px;height:118px;
+  border:1px solid color-mix(in srgb,var(--tone) 22%,#182433);
+  background:#060c14;
+}
+.mini-kicker{
+  font:600 9px/1 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:#84a8be;
+}
+.mini-mid{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;flex:1;
+}
+.mini-foot{
+  font:600 10.5px/1.2 Consolas,monospace;color:var(--tone);
+  padding-top:5px;border-top:1px dashed #202f41;width:100%;text-align:center;
+}
+
+/* S1 inset: SAME 0 OR DIFFERENT 1 */
+.bit-node{
+  width:56px;height:56px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1.5px solid var(--mint);background:#56f5db0c;
+  box-shadow:0 0 12px #56f5db1f;
+}
+.bit-node.diff{border-color:var(--blue);background:#77bdff0c;box-shadow:0 0 12px #77bdff22}
+.bit-node span{font:600 7.5px/1 Consolas,monospace;letter-spacing:.05em;color:var(--mint)}
+.bit-node.diff span{color:var(--blue)}
+.bit-node b{font:600 16px/1 Space;color:#fff}
+.mini-op{font:600 10.5px/1 Consolas,monospace;color:var(--dim)}
+
+/* S3 inset: (A -> B) != (B -> A) */
+.seq-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:7px 9px;border-radius:9px;
+  border:1px solid color-mix(in srgb,var(--mint) 36%,#1c2e3d);
+  background:color-mix(in srgb,var(--mint) 8%,#08111b);
+  font:600 12.5px/1 Consolas,monospace;color:#eff8ff;
+}
+.seq-chip i{font-style:normal;color:var(--mint)}
+.mini-neq{font:600 15px/1 Space;color:var(--mint)}
+
+/* S7 inset: (A·B)·C != A·(B·C) */
+.grp-chip{
+  padding:7px 8px;border-radius:9px;
+  border:1px solid color-mix(in srgb,var(--blue) 36%,#1c2e3d);
+  background:color-mix(in srgb,var(--blue) 8%,#08111b);
+  font:600 12px/1 Consolas,monospace;color:#eff8ff;white-space:nowrap;
+}
+.grp-chip b{color:var(--blue)}
+.mini-neq.blue{color:var(--blue)}
+
+/* S15 inset: VIEW A ⊥ VIEW A' */
+.obs-ring{
+  width:56px;height:56px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1.5px solid var(--violet);background:#c4a2ff0e;
+  box-shadow:0 0 12px #c4a2ff22;
+}
+.obs-ring.alt{border-style:dashed;border-color:var(--mint);background:#56f5db0a;box-shadow:0 0 12px #56f5db1c}
+.obs-ring span{font:600 7.5px/1 Consolas,monospace;letter-spacing:.05em;color:#d6beff}
+.obs-ring.alt span{color:var(--mint)}
+.obs-ring b{font:600 15px/1 Space;color:#fff}
+.mini-perp{font:600 15px/1 Space;color:var(--violet)}
+
+/* Row 3: Static Full-Contrast Cat Worked Examples ("CAT") — zero dead buttons in PNG export */
+.cat-card{
+  --edge:color-mix(in srgb,var(--tone) 26%,#182433);
+  border:1px solid var(--edge);
+  border-radius:15px;
+  background:radial-gradient(ellipse 65% 95% at 50% 35%,color-mix(in srgb,var(--tone) 8%,transparent),transparent),#080e18f0;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.cat-q{
+  padding:8px 10px 7px;
+  border-bottom:1px solid color-mix(in srgb,var(--tone) 14%,#141f2c);
+  font-size:12px;font-weight:550;color:var(--tone);text-align:center;letter-spacing:-.01em;
+}
+.cat-stage{
+  height:112px;display:flex;align-items:center;justify-content:center;
+  position:relative;isolation:isolate;padding:8px 12px;color:var(--tone);
+}
+.cat-foot{
+  border-top:1px solid color-mix(in srgb,var(--tone) 14%,#141f2c);
+  padding:8px 10px 9px;text-align:center;
+}
+.cat-read{font-size:12.5px;font-weight:550;color:var(--fg);line-height:1.28}
+.cat-read span{color:var(--muted);font-weight:450}
+
+/* Exact Astra cat artwork — static full-contrast layouts */
+.animal{height:100%;width:auto;display:block;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 32%,transparent))}
+.eyes{stroke:#ffcd73;fill:#ffcd73}
+.bib{stroke:#e4f6ff;fill:#e4f6ff}
+
+/* S1: three marks side-by-side (Icon · "cat" · 1) */
+.s1-trio{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:8px;width:100%;max-width:258px}
+.s1-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  height:82px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 24%,#1a2635);background:#060c14;
+}
+.s1-item svg{height:42px;width:auto;color:var(--gold);stroke-width:5;filter:drop-shadow(0 0 5px #ffac354d)}
+.s1-item .word{font-size:23px;line-height:1;letter-spacing:-.04em;color:var(--gold);font-weight:600;height:42px;display:grid;place-items:center}
+.s1-item .bit{font-size:28px;line-height:1;color:var(--gold);font-weight:600;height:42px;display:grid;place-items:center}
+.s1-item small{font:600 9px/1 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+
+/* S3: one tuxedo cat + callout traits */
+.s3-indiv{display:flex;align-items:center;justify-content:center;gap:16px;width:100%}
+.s3-indiv .animal{height:92px}
+.s3-traits{display:flex;flex-direction:column;gap:6px;text-align:left}
+.s3-trait{display:flex;align-items:center;gap:7px;font-size:12px;color:#dce8f6;line-height:1.2}
+.s3-trait i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 6px var(--mint);flex:none}
+
+/* S7: dual nested grouping boundaries (Living = solid, Cat-shaped = dashed) */
+.s7-wrap{display:flex;flex-direction:column;align-items:center;width:100%;gap:3px}
+.s7-legend{display:flex;gap:14px;font:600 9.5px/1 Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.s7-legend .leg-solid{color:var(--blue)}
+.s7-legend .leg-dash{color:#9ab8d6}
+.category{position:relative;width:230px;height:80px;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;justify-items:center;padding:8px 8px 6px}
+.category .animal{height:auto;width:54px;stroke-width:2.3;position:relative;z-index:2}
+.category .kitten,.category .toy{width:44px}
+.category .toy{stroke-dasharray:5 2}
+.bound-outer{position:absolute;inset:0;border-radius:14px;border:1px dashed color-mix(in srgb,var(--blue) 58%,transparent);background:#409bff06;z-index:0}
+.bound-inner{position:absolute;top:4px;bottom:4px;left:4px;width:64.5%;border-radius:11px;border:1.3px solid var(--blue);box-shadow:inset 0 0 12px #418ff229,0 0 8px #56a7ff2b;background:#409bff0e;z-index:1}
+
+/* S15: side-by-side Eyes (blind) vs Full view (two cats) */
+.s15-split{display:grid;grid-template-columns:1fr auto 1.15fr;align-items:center;gap:8px;width:100%}
+.s15-half{display:flex;flex-direction:column;align-items:center;gap:5px}
+.s15-tag{font:600 9px/1 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.s15-tag.bright{color:var(--violet)}
+.s15-eyes{display:flex;align-items:center;justify-content:center;gap:4px;height:66px;width:100%;border-radius:9px;border:1px solid #232b3a;background:#060b13}
+.s15-eyes .animal{height:64px;margin:0 -6px;transform:translateY(26%) scale(1.55);clip-path:ellipse(26% 6.5% at 50% 22%);transform-origin:50% 22%}
+.s15-full{display:flex;align-items:center;justify-content:center;gap:4px;height:66px;width:100%;border-radius:9px;border:1px solid color-mix(in srgb,var(--violet) 38%,#232b3a);background:#090d19}
+.s15-full .animal{height:58px}
+.s15-div{font:600 13px/1 Space;color:var(--violet);opacity:.85}
+
+/* Quiet bottom credit strip */
+.colophon{
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;
+  font-size:12px;color:var(--dim);text-align:center;padding-top:2px;
+}
+.colophon a{color:#9db4ca;text-decoration:none}
+.colophon a:hover{color:var(--mint);text-decoration:underline}
+
+/* Responsive fallback for tablets/phones */
+@media(max-width:1080px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .col:not(:last-child) .sphere-head:before,.col:not(:last-child) .sphere-head:after{display:none}
+}
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+}
+/* Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+@font-face{font-family:Space;font-weight:300 700;src:url(data:font/woff2;base64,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) format("woff2")}
+
+</style>
 </head>
 <body>
-<canvas id="stage" aria-hidden="true"></canvas>
-<div id="labels" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
 
-<header class="topbar">
-  <a class="brand" href="#title">
-    <span class="ring" id="ring"><i></i></span>
-    <span><strong>A Geometrical Theory of Communication</strong><small>Working draft · Walter Henrique Alves da Silva</small></span>
-  </a>
-  <div class="actions">
-    <button class="small-button" id="theme" type="button" aria-label="Switch to the light theme">Light</button>
-    <button class="small-button" id="phone" type="button" aria-pressed="false">Phone mode</button>
-    <a class="small-button" href="https://github.com/faltz009/geometrical-theory-of-communication">The proof</a>
-  </div>
-</header>
-<nav class="rail" id="rail" aria-label="Chapters"></nav>
-<div class="turn" id="turn">
-  <div class="turn-phone" aria-hidden="true"></div>
-  <p>Turn your phone sideways</p>
-  <button class="small-button" id="turn-exit" type="button">Exit phone mode</button>
-</div>
+<div class="poster">
+  <header class="hero">
+    <h1>How much geometry do you need to <em>preserve a meaning?</em></h1>
+    <p>Four layers of information — how reality builds from waves and energy to horizons, and how meaning builds from a single symbol to irreducibility itself.</p>
+  </header>
 
-<main id="deck" tabindex="-1">
+  <section class="grid" aria-label="Four layers of meaning">
 
-  <!-- ===================== 01 · The question ===================== -->
-  <section class="step" id="title" data-part="question" data-part-num="01" data-part-label="What is information?" data-layout="full" data-scene="sphere">
-    <div class="copy">
-      <h1 class="intro-title long">A Geometrical Theory of Communication</h1>
-      <p class="intro-sub">Walter Henrique Alves da Silva</p>
-    </div>
-  </section>
-
-  <section class="step" id="about" data-part="question" data-part-num="01" data-part-label="What is information?" data-layout="full" data-scene="dust">
-    <div class="copy">
-      <h2>What is this?</h2>
-      <p class="names-sub">In 1948 Claude Shannon’s <i>A Mathematical Theory of Communication</i> showed how to send any message, by agreeing on its symbols beforehand, and Warren Weaver named the two problems it left open: whether the meaning arrives, and whether it has the effect intended. <i>A Geometrical Theory of Communication</i> takes up those two problems by putting back what Shannon set aside, the reference a meaning is checked against. This presentation walks through it in seven sections:</p>
-      <table class="atlas">
-        <tr><td class="part">01</td><td><a href="#answers">What is information?</a></td><td>Something you didn’t know, and everything is written in it</td></tr>
-        <tr><td class="part">02</td><td><a href="#t-communicate">A communication problem</a></td><td>How do I tell you what I know?</td></tr>
-        <tr><td class="part">03</td><td><a href="#t-shannon">Shannon’s bit</a></td><td>How did we learn to send any message at all?</td></tr>
-        <tr><td class="part">04</td><td><a href="#shape-intro">The geometric bit</a></td><td>What is the shape of information?</td></tr>
-        <tr><td class="part">05</td><td><a href="#t-exist">Operationalizing identity</a></td><td>What changes once meaning is measured?</td></tr>
-        <tr><td class="part">06</td><td><a href="#t-operate">Operating geometric bits</a></td><td>How do composition and noise work in space?</td></tr>
-        <tr><td class="part">07</td><td><a href="#t-conclusion">Conclusion</a></td><td>What follows from it?</td></tr>
-      </table>
-    </div>
-  </section>
-
-  <section class="step" id="question" data-part="question" data-part-num="01" data-part-label="What is information?" data-layout="full" data-scene="sphere">
-    <div class="copy">
-      <h1>What is information?</h1>
-      <p class="etym"><span class="etym-word">in·form·āre</span><span class="etym-big">to give form</span><span class="etym-gloss">Latin, also: to shape</span></p>
-    </div>
-  </section>
-
-  <section class="step" id="answers" data-part="question" data-part-num="01" data-part-label="What is information?" data-scene="answers" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">01 / What is information?</span>
-      <h2>Something you didn’t know before</h2>
-      <p>Asking what information is already assumes the question has an object: that the word points to something, whether we call it data or knowledge, something that exists in some sense, even if abstract.</p>
-      <p>So let us say information exists, and assume I’ve seen it and measured it, and I absolutely know what it is. How do I transfer that knowledge to you, the reader? <em>How do I give you information about information?</em> And how do you know that knowledge is true?</p>
-    </div>
-  </section>
-
-  <section class="step" id="disciplines" data-part="question" data-part-num="01" data-part-label="What is information?" data-scene="disciplines" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">01 / What is information?</span>
-      <h2>Everything is written in information</h2>
-      <p>Every science records what it observes and passes on what it knows through descriptions, so every field has its own answer to the question.</p>
-      <p>Heinrich Hertz opened <i>The Principles of Mechanics</i> by saying, “We form for ourselves images or symbols of external objects.” We reason with those descriptions, then compare their consequences with what happens in the world.</p>
-      <p>But the description is also information. How do we check that it carries what it describes? Every science faces this question, including a science of information, and we will return to it.</p>
-      <p class="citation"><a href="https://en.wikisource.org/wiki/Page:The_principles_of_mechanics_presented_in_a_new_form_(Hertz,_1894).pdf/35" target="_blank" rel="noopener">Hertz, <i>The Principles of Mechanics</i>, introduction, 1894 (English translation, 1899).</a></p>
-    </div>
-  </section>
-
-  <!-- ===================== 02 · One relation ===================== -->
-  <section class="step" id="relation" data-part="question" data-part-num="01" data-part-label="What is information?" data-scene="relation">
-    <div class="copy dense">
-      <span class="kicker">01 / What is information?</span>
-      <p>Say I point to a lighter on the desk between us: we both see it, and we both know it is there. What does that mean?</p>
-      <p>The word <em class="q">lighter</em> points to an object in the world, and our two perspectives on that object still point the same word at the same thing. I could call it an <em class="q">igniter</em> and you would receive the same information through a different symbol: the word carries a meaning we can both already reach.</p>
-      <p><strong>Information about what?</strong> Always a relation: a thing, how we observe it, and the sign we use to convey it. <span class="hotword" data-def="self-reference" tabindex="0" role="button">Otherwise, we get paradoxes and tautologies.</span></p>
-    </div>
-  </section>
-
-  <section class="step" id="roles" data-part="question" data-part-num="01" data-part-label="What is information?" data-scene="roles">
-    <div class="copy dense">
-      <span class="kicker">01 / What is information?</span>
-      <p>When you look at the lighter there are three parts: you, the lighter and your looking at it, the <span class="hotword" data-def="peirce-relation" tabindex="0" role="button">observer, the observed and the observation</span>.</p>
-      <p>Nothing exists in isolation: a number is a point, the origin it is counted from and the line on which it is drawn; a message needs a sender, a receiver and the signal between them; and a particle’s mass is how it resists a push, its charge how it pulls and repels other charges.</p>
-      <p><i>A Mathematical Theory of Communication</i> defines information in terms of difference or change: a string of only 0s is the same as a single 0, and a string of only 1s the same as a single 1.</p>
-      <p>Once both appear, the string holds the 0s, the 1s and the relations between them, and that is where information lives, in the difference.</p>
-    </div>
-  </section>
-
-  <section class="step" id="fields" data-part="question" data-part-num="01" data-part-label="What is information?" data-scene="fields">
-    <div class="copy dense">
-      <span class="kicker">01 / What is information?</span>
-      <h2>Why do the fields look separate?</h2>
-      <p>The lighter, our view of it and the word for it are three places on one relation, and each place asks its own question:</p>
-      <ul class="hotlist">
-        <li><b>the thing</b>: what exists? physics and metaphysics</li>
-        <li><b>the observation</b>: how do we observe it, and know it? measurement and epistemology</li>
-        <li><b>the sign</b>: how do we represent it? linguistics</li>
-      </ul>
-      <p><b>Each field answers one of these questions from its own place on the relation</b>, so from inside any one field the others look like separate subjects, and what they share is the relation itself.</p>
-    </div>
-  </section>
-
-  <!-- ===================== 03 · A communication problem ===================== -->
-  <section class="step" id="t-communicate" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-layout="full" data-scene="tcomm">
-    <div class="copy">
-      <p class="intro-q">How do I tell you what I know?</p>
-      <h1 class="intro-title long">A Communication Problem</h1>
-    </div>
-  </section>
-
-  <section class="step" id="communicate" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-scene="communicate">
-    <div class="copy dense">
-      <span class="kicker">02 / A communication problem</span>
-      <h2>Meta-language</h2>
-      <p>As soon as I know something and set out to tell you, we are inside a communication problem. What I know about the lighter reaches you only as a sign, and you have to be able to check it.</p>
-      <p>But a single sign can point to different things: a <em class="q">bank</em> can be where you keep your money or where you sit beside a river. You can hear the word perfectly and still need to know which one I mean.</p>
-      <p>The same holds for every measurement, proof and book: everything we know has to be communicated.</p>
-      <p>Here, we use language to talk about language itself. <em>How do I convey to you information about information?</em></p>
-    </div>
-  </section>
-
-  <section class="step" id="weaver" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-scene="levels0">
-    <div class="copy">
-      <span class="kicker">02 / A communication problem</span>
-      <p>Warren Weaver set out the communication problem in three levels, in <i>The Mathematical Theory of Communication</i> (1949).</p>
-    </div>
-  </section>
-
-  <section class="step" id="levels-ab" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-scene="parrot" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">02 / A communication problem</span>
-      <h2>The symbols, and what they carry</h2>
-      <p>Level A is about getting the symbols across: every letter I send arrives as the same letter on your side. Level B is about getting across what the symbols carry, the thing I meant arriving as the thing you understand.</p>
-      <p>The two come apart easily. We can teach a parrot to repeat the whole of Nietzsche’s work, every word in the right order, and it won’t be having any existential crises: the symbols arrived perfectly and the meaning stayed behind.</p>
-      <p>Level C is the step after that, whether what you understood changes what you do the way I intended.</p>
-    </div>
-  </section>
-
-  <section class="step" id="identity" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-layout="center" data-scene="recognize">
-    <div class="copy">
-      <span class="kicker">02 / A communication problem</span>
-      <p>Shannon solved Level A, and this work deals with Level B, so from here on <strong>information is meaning</strong>: the thing I meant, arriving as the thing you understand, unchanged from my side to yours. It is the identity <span class="m">A = A</span>, held between two people.</p>
-    </div>
-  </section>
-
-  <section class="step" id="frege" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-scene="frege">
-    <div class="copy">
-      <span class="kicker">02 / A communication problem</span>
-      <p>If I tell you a star is a star, nothing changes for you. The identity holds, and no change travels with it.</p>
-      <p>If I tell you Venus is the morning star, and you did not know it before, something changes over the identity of Venus: you now reach the same planet by a second route. That change is what the message carried.</p>
-      <p>Frege opened his 1892 paper on sense and reference with exactly this contrast, between <span class="m">a = a</span> and <span class="m">a = b</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="univocity" data-part="communication" data-part-num="02" data-part-label="A communication problem" data-scene="univocity">
-    <div class="copy dense">
-      <span class="kicker">02 / A communication problem</span>
-      <h2>The univocity of language</h2>
-      <p>If I say A, you must understand A for that meaning to have been communicated.</p>
-      <p>Language allows a little variation, about love or gravity, and still nearly every word lands the same way for both of us. The more precise the subject, the tighter the agreement, until in <span class="c-math">mathematics</span> it becomes exact.</p>
-      <p>There, decoding is a <span class="c-math">function</span>: each word picks out exactly one meaning. Several words may pick out the same one, as <em class="q">igniter</em> and <em class="q">lighter</em> do, so the exact requirement is the round trip, <span class="m c-math">decode(encode(A)) = A</span>.</p>
-    </div>
-  </section>
-
-  <!-- ===================== 04 · Shannon's bit ===================== -->
-  <section class="step" id="t-shannon" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-layout="full" data-scene="tbits">
-    <div class="copy">
-      <p class="intro-q">How did we learn to send any message at all?</p>
-      <h1 class="intro-title">Shannon’s Bit</h1>
-    </div>
-  </section>
-
-  <section class="step" id="solved" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="choice">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>How did Shannon and Weaver solve Level A?</h2>
-      <p>Level A is where to start, since what Shannon set aside to solve it is exactly what Level B needs back. He set meaning aside, on purpose. Shannon wrote in 1948 that the semantic aspects of communication <em class="q">“are irrelevant to the engineering problem”</em>; the task was to recover, at one end, the message selected at the other.</p>
-      <p>Information, in Weaver’s words, is <em class="q">“a measure of one’s freedom of choice when one selects a message.”</em> It belongs to the whole set of messages that could have been sent: it <em class="q">“relates not so much to what you do say, as to what you could say.”</em></p>
-    </div>
-  </section>
-
-  <section class="step" id="three-parts" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="gshannon3" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>What is in Shannon’s theory?</h2>
-      <p>Shannon’s 1948 theory has three parts:</p>
-      <ul class="hotlist">
-        <li><b>the bit</b>, the unit: a choice between two, 0 or 1, whose meaning both sides agree on beforehand</li>
-        <li><b>entropy</b>, the measure: how much we do not know about what will be sent, counted from the odds of every possibility</li>
-        <li><b>noise</b>, the channel: whatever changes a message on the way, and the <span class="hotword" data-def="capacity" tabindex="0" role="button">capacity</span>, the most a channel can carry despite it</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="bit" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="bible">
-    <div class="copy">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <p>Weaver’s example: two possible messages, the whole King James Bible or the single word “Yes”.</p>
-      <p>One is enormous and the other is one word, and to the theory they weigh the same, because only the choice between them is measured.</p>
-    </div>
-  </section>
-
-  <section class="step" id="send" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="send">
-    <div class="copy">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <p>Both sides agree beforehand that 0 selects the Bible and 1 selects “Yes”, or a closed relay one and an open relay the other. A single signal then tells the receiver which was chosen.</p>
-      <p>That choice between two is <strong>one bit</strong>, John Tukey’s contraction of <em class="q">binary digit</em>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="many-bits" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="bitcount" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>How bits become complete</h2>
-      <p>With just two symbols and the idea of position, binary can write every whole number, since each place is worth twice the place to its right:</p>
-      <p class="m c-math binary-eq">1101 = 1·8 + 1·4 + 0·2 + 1·1 = 13</p>
-      <p>The power is in the positions, and every bit added doubles what a string can reach.</p>
-      <p>Once there are numbers, they can stand for anything both sides agree on. Give each letter a number, and a word becomes a string of bits:</p>
-      <p class="m c-math binary-eq">A ↦ 65 ↦ 01000001</p>
-      <p>A photograph works the same way, with numbers for the colour of each dot, and so does sound, so two symbols and position are enough to write any message. The same step, numbers standing for symbols, is the one Gödel used in 1931 to let a system of symbols talk about itself.</p>
-    </div>
-  </section>
-
-  <section class="step" id="entropy" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="ggas" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>Shannon’s entropy</h2>
-      <div class="def">
-        <p class="def-main">Entropy measures how much we do not know.</p>
-        <p class="def-note">It is counted from the odds of every possibility.</p>
+    <!-- COLUMN 1: S¹ -->
+    <div class="col" data-i="0">
+      <div class="sphere-head">
+        <canvas class="sphere" data-pos="0" aria-label="S1 unit circle"></canvas>
+        <h2><span>S¹</span>Symbols</h2>
+        <div class="sub"><b>2D</b> · Identity &amp; Meaning</div>
       </div>
-      <p>A coin that always lands heads leaves nothing unknown, since you knew the answer before it fell, and a fair coin leaves one bit unknown, since either side is as likely as the other.</p>
-      <p>The same count describes a gas in a box: one molecule could be anywhere, so the odds of finding it in a given corner are small, and the odds of finding all of them in one corner are so small that it never happens, since the spread-out arrangements outnumber it by far.</p>
-      <p>Entropy counts how many ways things could be and how likely each one is, so it never depends on what the possibilities are, only on how many there are and their odds.</p>
-    </div>
-  </section>
 
-  <section class="step" id="entropy-fields" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="entropy" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>Entropy across the sciences</h2>
-      <p>Shannon took the name from physics, where Boltzmann had already written the same count for gas molecules, and since then entropy has become a measure every science uses on its own subject.</p>
-      <ul class="hotlist tagged">
-        <li><b class="tagf c-cyan">Thermodynamics</b><span class="hotword" data-def="heat" tabindex="0" role="button">heat flows from hot to cold, and time runs one way</span></li>
-        <li><b class="tagf c-coral">Biology</b><span class="hotword" data-def="life" tabindex="0" role="button">living things keep their order by giving disorder away</span></li>
-        <li><b class="tagf c-brass">Cosmology</b><span class="hotword" data-def="holes" tabindex="0" role="button">a black hole holds as much of it as any region of space can</span></li>
-        <li><b class="tagf c-mint">Ecology</b><span class="hotword" data-def="diversity" tabindex="0" role="button">the diversity of a forest is measured with it</span></li>
-        <li><b class="tagf c-violet">Machine learning</b><span class="hotword" data-def="language" tabindex="0" role="button">language models learn by lowering it</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="bits-somewhere" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="bitforms" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>Every bit is somewhere</h2>
-      <p>A bit is always held by something physical: a high or low voltage on a wire, a magnet pointing one way or the other on a disk, a pit or a flat spot on a disc, a hole punched or left in a card.</p>
-      <p>So every bit sits somewhere in space and takes time to travel, which means it has a shape, and looking at that shape shows what the bit keeps and what it leaves out.</p>
-      <p>What a bit holds is one difference, this or that, 0 or 1, and information in Shannon’s sense is counted in such differences. So what does a difference look like in space?</p>
-    </div>
-  </section>
-
-  <section class="step" id="geometric" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="onebit" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>Seeing the bit geometrically</h2>
-      <p>A bit is two marks on a line, 0 as the reference, held fixed, and 1 as the alternative, one unit away, which already makes it a measurement against a chosen unit.</p>
-      <p>Bits compose only if each one is the same size and varies without moving the others, which makes them perpendicular, since two directions that share a unit and leave each other’s reading untouched meet at a right angle.</p>
-      <p class="plain">Why do we always cut a pizza into four or eight slices? Do we take out a compass to measure the right angles? Perpendicularity exists in space before we assign a symbol to it.</p>
-      <p>Even a single bit carries that right angle, because every point a unit away from 0 could be called 1, those points trace a circle around the reference, and the perpendicular at 1 is the circle’s tangent, the one direction in which the reading holds.</p>
-    </div>
-  </section>
-
-  <section class="step" id="hypercube" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="computers" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>Computers already compute like this</h2>
-      <p>With one right angle per bit, two bits give the four corners of a square, three give the eight corners of a cube, and each further bit adds one more perpendicular direction. Every string of bits a computer holds is one corner of such a cube, measured from the same starting corner, 00…0.</p>
-      <p>Computer science works on this cube directly:</p>
-      <ul class="hotlist">
-        <li><span class="hotword" data-def="gates" tabindex="0" role="button">logic gates are functions on its corners</span></li>
-        <li><span class="hotword" data-def="distance" tabindex="0" role="button">the distance between two messages is the number of edges between their corners</span></li>
-        <li><span class="hotword" data-def="codes" tabindex="0" role="button">error-correcting codes keep valid messages far apart on it</span></li>
-        <li><span class="hotword" data-def="machines" tabindex="0" role="button">some machines were wired in its shape</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="noise-shannon" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="gnoisecube" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>What does noise do to a message?</h2>
-      <p>Noise is anything that changes a message on its way from sender to receiver, like a scratch on a disc or static on the radio turning a 0 into a 1.</p>
-      <p>Shannon treated noise in the same 1948 paper, where he showed that every channel has a <span class="hotword" data-def="capacity" tabindex="0" role="button">capacity</span>, the most bits per second it can carry with as few errors as we want, and that this capacity depends on how strong the noise is compared with the signal.</p>
-    </div>
-  </section>
-
-  <section class="step" id="structure" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="gstructure" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>A signal has a structure</h2>
-      <p>110 and 011 hold the same symbols in a different order, and read from 000, one bit per axis, they end on different corners of the cube.</p>
-      <p><strong>Read as a whole</strong>, a string is a place in a structure: 10 and 01 are different corners of the square, and 1101 and 1110 different corners of the four-dimensional cube, so the order carries the meaning.</p>
-      <p><strong>Read linearly</strong>, one symbol at a time, the same string is a sequence of choices, each with its odds, which is what <span class="hotword recall" data-recall="entropy" tabindex="0" role="button">entropy counts</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="gives" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="gave" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>What the bit gave us</h2>
-      <p>Level A was solved: as long as both sides agree beforehand on what each symbol stands for, any message can cross any distance and arrive symbol for symbol, and that one idea built digital communication.</p>
-      <div class="levelbars">
-        <div class="lb solved"><span>Level A · the technical problem</span><em>solved, 1948</em></div>
-        <div class="lb open"><span>Level B · the semantic problem</span><em>open</em></div>
-        <div class="lb"><span>Level C · the effectiveness problem</span><em>open</em></div>
+      <div class="exp">
+        <div class="mini-box" aria-label="Same 0 or Different 1, closed into Euler's loop">
+          <div class="mini-kicker">The bare minimum of meaning</div>
+          <div class="mini-mid">
+            <div class="bit-node"><span>SAME</span><b>0</b></div>
+            <div class="mini-op">OR</div>
+            <div class="bit-node diff"><span>DIFFERENT</span><b>1</b></div>
+          </div>
+          <div class="mini-foot">close the loop → e<sup>iπ</sup> + 1 = 0</div>
+        </div>
+        <p class="lead"><em>One Shannon bit</em> in a closed space.</p>
+        <p>Shannon’s bit keeps only the difference. Close it into a loop and it becomes a <strong>pointer</strong> — a symbol anchored to its reference, able to point to anything.</p>
+        <div class="phys-strip"><span>Physics · U(1)</span><b>Waves, phase &amp; electromagnetic energy</b></div>
       </div>
-      <p>How do we make sure the meaning is carried with the sign? That is Level B, and it is now the open problem.</p>
-    </div>
-  </section>
 
-  <section class="step" id="information" data-part="bit" data-part-num="03" data-part-label="Shannon’s bit" data-scene="summary">
-    <div class="copy dense">
-      <span class="kicker">03 / Shannon’s bit</span>
-      <h2>So, what is information?</h2>
-      <p>Shannon’s bit measures change, since <span class="hotword recall" data-recall="entropy" tabindex="0" role="button">entropy counts the differences</span> between what could have been sent, while the reference those differences are counted from is agreed beforehand. Level B asks for the other half, what stays the same through the change, the way <span class="hotword recall" data-recall="identity" tabindex="0" role="button">the lighter stays the lighter</span> whether I call it a lighter or an igniter.</p>
-      <p>What is a thing? What is a number? What is an identity? What is the meaning of something? And what do you know about it? These questions are signs that point to the same object:</p>
-      <div class="def">
-        <p class="def-main">Information is invariance over change.</p>
-        <p class="def-eq">A = A</p>
-        <p class="def-note">Change over invariance is the same relation read from its other end: what changes is measured against what stays, and what stays is recognized through what changes.</p>
-      </div>
-      <p>The rest of this work rebuilds Shannon’s three parts with the invariance kept: the geometric bit, closure, and an exact account of noise.</p>
-    </div>
-  </section>
-
-  <!-- ===================== 05 · The geometric bit ===================== -->
-  <section class="step" id="shape-intro" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-layout="full" data-scene="gintro">
-    <div class="copy">
-      <p class="intro-q">What is the shape of information?</p>
-      <h1 class="intro-title">The Geometric Bit</h1>
-    </div>
-  </section>
-
-  <section class="step" id="shape" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="gmap">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>What symbol preserves invariance over change?</h2>
-      <p>To tell that a thing is the same thing we compare it, checking what stayed the same and what changed, and Shannon’s bit already implies a figure that holds every relationship the comparison needs.</p>
-      <p class="plain">The circle is the shape of information.</p>
-    </div>
-  </section>
-
-  <section class="step" id="thoughts" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="tthought" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Information exists in spacetime</h2>
-      <p>Everything that exists, exists in spacetime, and that includes us: the person who thinks, the thought, the word that carries it and the page it is written on are all things happening somewhere, at some time.</p>
-      <p>So a thought, a piece of information or a meaning is made of what spacetime offers, and whatever carries it from one person to another has to follow spacetime’s shape.</p>
-      <p class="plain">The symbol that preserves invariance over change is geometric because spacetime has geometry.</p>
-    </div>
-  </section>
-
-  <section class="step" id="alphabet" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="galphabet" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>The alphabet of space</h2>
-      <p>The alphabet of binary is 0 and 1, and the alphabet of DNA is four bases (A, T, C, G) and their folding organization. The alphabet of space is <b>perpendicularity and symmetry</b>, and the circle’s four points 1, <i>i</i>, −1 and −<i>i</i> carry both, where <i>i</i> is a quarter turn: multiplying a direction by <i>i</i> turns it by a right angle.</p>
-      <ul class="hotlist">
-        <li>perpendicularity is marked by the letters, since 1 and <i>i</i> are a right angle apart and moving along 1 changes nothing along <i>i</i>, which is difference</li>
-        <li>symmetry is marked by the signs, since 1 and −1 are the same unit on opposite sides of the centre and knowing where 1 is tells you exactly where −1 is, which is sameness</li>
-      </ul>
-      <p class="plain">Both perpendicularity and symmetry exist as physical phenomena in space before we assign symbols to them.</p>
-      <p>Perpendicularity and symmetry are what physics writes as thermodynamics and conservation laws, since <span class="hotword" data-def="dof" tabindex="0" role="button">entropy counts the independent ways a system can vary, each perpendicular to the others</span>, and <span class="hotword" data-def="noether" tabindex="0" role="button">Emmy Noether showed in 1918 that every continuous symmetry carries a conserved quantity</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="pi-e" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="geuler" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>π is symmetry, <i>e</i> is perpendicularity</h2>
-      <p>Take a point and let it change, and the change can point two ways. If it points along where the point already is, the point grows by building on what it already has, which is <i>e</i>, and if it always points at a right angle to where the point is, the point never gets closer or farther and goes around instead, which is <span class="m c-math">e<sup>iθ</sup></span>, so <i>e</i> is perpendicularity accumulated.</p>
-      <p>Going around, the point reaches the mirror of where it started after exactly π, <span class="m c-math">e<sup>iπ</sup> = −1</span>, and itself again after 2π, so π is symmetry, the distance from a thing to its opposite. Euler’s identity is the alphabet of space written as one sentence: perpendicular change carried through one symmetry lands on the opposite, and the unit with its opposite returns to the reference, 0.</p>
-      <p class="plain">π is symmetry and <i>e</i> is perpendicularity.</p>
-    </div>
-  </section>
-
-  <section class="step" id="discrete" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="gbridge" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>The transcendental bridge</h2>
-      <p>Shannon’s bit goes from the discrete toward the continuous by adding bits: each new bit doubles the number of levels, so 4 bits give 16 levels and 10 bits give 1,024, and a smooth quantity is approached by using more and more of them.</p>
-      <p>The geometric bit goes the other way and starts from the continuous. The rotation is measured by π and <i>e</i>, which are transcendental, since they lie outside every equation with whole-number coefficients, and yet together they give <span class="m c-math">e<sup>2πi</sup> = 1</span> exactly, a whole number.</p>
-      <p>So the whole numbers come out of the rotation as the count of its completed returns.</p>
-    </div>
-  </section>
-
-  <section class="step" id="checks" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="gchecks">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>How do we know a thing is a thing?</h2>
-      <p><i>A</i> = <i>A</i> seems too obvious to need a check, until we ask how we would carry one out. First we tell <i>A</i> apart from everything around it, this and not that, and then we recognize it again somewhere else or in another form, this here equals this there, so the identity principle is a process that needs both steps.</p>
-      <p>Perpendicularity tells things apart and symmetry recognizes them again, which is <span class="hotword recall" data-recall="information" tabindex="0" role="button">the invariance over change we met with the lighter</span>.</p>
-      <p>Shannon’s bit implies the perpendicular and throws away the angle, keeping only which side of the line a reading falls on.</p>
-      <p>The circle keeps the angle, so it lets us quantize both relationships precisely, how far a reading has rotated from its reference and when it has come back to it, and transmit them.</p>
-    </div>
-  </section>
-
-  <section class="step" id="two-references" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="gsample" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>The turn preserves identity</h2>
-      <p>When we both look at the lighter from different places, what reaches each of us is the light around it, a field with a value at every point, and each of us reads that field at our own points, mine on one grid and yours on a grid turned by the angle between us.</p>
-      <p>Shannon’s <span class="hotword" data-def="fieldsampling" tabindex="0" role="button">sampling theorem</span> says that a field with limited detail is fixed exactly by its values at enough points, so you and I rebuild the same lighter from different samples, and the turn between us changes which points we read and not what we rebuild.</p>
-      <p>At Level B, the meaning I send has to arrive as the meaning you understand, and here the meaning is the lighter itself, which you rebuild exactly from your own samples, so the identity arrives as it was sent.</p>
-    </div>
-  </section>
-
-  <section class="step" id="compose" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="gpair" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Composing geometric bits: hyperspheres</h2>
-      <p><span class="hotword recall" data-recall="hypercube" tabindex="0" role="button">Shannon’s bits compose by adding one perpendicular direction per bit</span>, which builds the corners of a square, a cube and a hypercube.</p>
-      <p>Geometric bits compose by holding their rotations together to one unit of length, so one rotation traces the circle, two trace the three-sphere, a sphere one dimension beyond the ones we can picture, and <i>n</i> rotations trace a sphere of 2<i>n</i> − 1 dimensions.</p>
-      <p>Every point on these spheres is a list of rotations, and a circle runs through every point, the rotation they all share, so the geometric bit stays whole inside every sphere it composes. What these compositions can do, and where they stop, is the subject of section 06.</p>
-    </div>
-  </section>
-
-  <section class="step reveal" id="everything" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-layout="full" data-scene="gscales">
-    <div class="copy">
-      <p class="intro-q">And what has the shape of a hypersphere?</p>
-      <h1 class="intro-title">Everything</h1>
-    </div>
-  </section>
-
-  <section class="step" id="universe" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="hopf" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>The shape of matter</h2>
-      <p>The three-sphere is the shape general relativity gives a closed universe, and it was the first shape Einstein gave the whole cosmos, in 1917, a space with no edge where a traveller who keeps going straight comes back to where they started.</p>
-      <p>A point of the three-sphere is two rotations held together, and if we keep only how the two compare and ignore the turn they share, each point lands on a point of an ordinary sphere, with all the points that land on the same place forming a circle. So the three-sphere is filled with circles, one for each point of the ordinary sphere and each linked with every other, which is the Hopf fibration.</p>
-      <p>Physics keeps finding it: <span class="hotword" data-def="monopole" tabindex="0" role="button">Dirac’s magnetic monopole is built on it</span>, every qubit is read on its sphere, and <span class="hotword" data-def="hopfion" tabindex="0" role="button">light can be tied into its linked circles</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="physics" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="phasor" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Everything that persists is a rotation</h2>
-      <p>Something persists when it keeps coming back to the same state, and the simplest motion that always comes back is a point going around a circle, which seen from the side rises and falls as a wave, so whatever lasts, at the scale we can hold and below it, is a rotation or several rotations combined:</p>
-      <ul class="hotlist">
-        <li><span class="hotword" data-def="osc" tabindex="0" role="button">springs, pendulums and circuits oscillate as the shadow of a rotation</span></li>
-        <li>sound and water waves are rotations spread over space and carried over time</li>
-        <li><span class="hotword" data-def="light" tabindex="0" role="button">light is an electric and a magnetic field rotating together at right angles</span></li>
-        <li><span class="hotword" data-def="amplitudes" tabindex="0" role="button">every quantum possibility carries a rotating arrow, and opposite arrows cancel</span></li>
-        <li><span class="hotword" data-def="quantization" tabindex="0" role="button">atoms keep only the orbits where the rotation closes</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="theories" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="gbloch" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Computing through motion</h2>
-      <p>Physics describes motion in three theories, and composed rotation sits at the centre of each:</p>
-      <ul class="hotlist tagged">
-        <li><b class="tagf c-brass">Classical</b><span class="hotword" data-def="actionangle" tabindex="0" role="button">every conserved motion that repeats runs on circles, each coordinate an angle advancing at its own rate</span></li>
-        <li><b class="tagf c-cyan">Quantum</b><span class="hotword" data-def="unitary" tabindex="0" role="button">Schrödinger’s equation rotates a state without changing its length</span></li>
-        <li><b class="tagf c-violet">Relativity</b><span class="hotword" data-def="relativity" tabindex="0" role="button">changing speed is a rotation in spacetime</span></li>
-      </ul>
-      <p>A quantum state is <i>n</i> rotations held to one unit of length whose shared rotation changes nothing we measure, so <span class="hotword" data-def="bloch" tabindex="0" role="button">a qubit is two geometric bits</span> and every wave function, from an atom to a molecule, lives on a hypersphere of rotations.</p>
-    </div>
-  </section>
-
-  <section class="step" id="mathematics" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="fourier" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Mathematics is already written in rotations</h2>
-      <p>Much of mathematics already works with composed rotation, and each of these branches is a tool that other fields depend on:</p>
-      <ul class="hotlist">
-        <li><span class="hotword" data-def="complexan" tabindex="0" role="button">complex analysis, the tool behind the prime number theorem, runs on rotation by a right angle</span></li>
-        <li><span class="hotword" data-def="signals" tabindex="0" role="button">Fourier analysis writes every signal as a sum of rotations</span></li>
-        <li>trigonometry, the sines and cosines in every calculation, is the circle read along two perpendicular axes</li>
-        <li><span class="hotword" data-def="lie" tabindex="0" role="button">the symmetries physics is written in are groups of rotations, the circle first among them</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="using" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="constellation" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>We already use it everywhere</h2>
-      <p>We compute with composed rotation every day, in the technology around us:</p>
-      <ul class="hotlist tagged">
-        <li><b class="tagf c-brass">Phones</b><span class="hotword" data-def="psk" tabindex="0" role="button">phones and Wi-Fi send bits as points on the circle</span></li>
-        <li><b class="tagf c-math">Power</b><span class="hotword" data-def="grid" tabindex="0" role="button">the grid runs on rotating voltage and is computed as rotations</span></li>
-        <li><b class="tagf c-coral">Medicine</b><span class="hotword" data-def="mri" tabindex="0" role="button">an MRI scan reads protons rotating in a magnetic field</span></li>
-        <li><b class="tagf c-violet">Media</b><span class="hotword" data-def="compression" tabindex="0" role="button">pictures and sound are stored as sums of waves</span></li>
-        <li><b class="tagf c-cyan">Radio</b><span class="hotword" data-def="smith" tabindex="0" role="button">antennas are matched by rotating around a disc, the Smith chart</span></li>
-        <li><b class="tagf c-mint">Motion</b><span class="hotword" data-def="quaternions" tabindex="0" role="button">robots, phones and spacecraft track which way they face with quaternions</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="closure" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="closure" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Closure, the other half of entropy</h2>
-      <div class="def">
-        <p class="def-main">Closure measures what we know: the return of a distinction to its reference.</p>
-        <p class="def-note">Entropy counts what could have been sent, and closure checks that what arrived is what was sent.</p>
-      </div>
-      <p><span class="hotword recall" data-recall="entropy" tabindex="0" role="button">Entropy measures what we do not know</span>, and closure measures what we do know, the part of a message that comes back to its reference. Shannon’s bit leaves that reference to an agreement made beforehand, and closure can check it, because the reference now travels with the message.</p>
-      
-    </div>
-  </section>
-
-  <section class="step" id="one-measure" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="clog" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Entropy and closure are one measure</h2>
-      <p>Temperature needs both hot and cold, since each is measured against the other, and information works the same way: a change is measured against something that stays the same. Entropy measures the change, how much could vary, and closure measures what stays, what comes back to its reference, so each one needs the other to mean anything.</p>
-      <p>That puts closure everywhere entropy is. A gas spreads through a room while its energy stays the same, an engine’s heat flows while the engine comes back to the same state every cycle, a cell gives away disorder to keep its own shape, and a message is counted against an alphabet both sides share, so each time entropy counts what changed, something held still to count it against.</p>
-      <p>The two sit together in <span class="hotword recall" data-recall="pi-e" tabindex="0" role="button">Euler’s identity</span>: <i>e</i> carries the change and π the return, and one full rotation holds both.</p>
-    </div>
-  </section>
-
-  <section class="step" id="closure-sciences" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="closureloops" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Closure across the sciences</h2>
-      <p><span class="hotword recall" data-recall="entropy-fields" tabindex="0" role="button">Entropy runs through every science</span>, and so does its other half, found again and again under a different name, as whatever comes back to where it started:</p>
-      <ul class="hotlist tagged">
-        <li><b class="tagf c-coral">Life</b><span class="hotword" data-def="negentropy" tabindex="0" role="button">a living thing feeds on negative entropy, the order it keeps restoring</span></li>
-        <li><b class="tagf c-cyan">Heat</b><span class="hotword" data-def="statefn" tabindex="0" role="button">energy and entropy return to the same value around every closed cycle</span></li>
-        <li><b class="tagf c-brass">Circuits</b><span class="hotword" data-def="kirchhoff" tabindex="0" role="button">the voltages around any closed loop add up to zero</span></li>
-        <li><b class="tagf c-mint">Chemistry</b><span class="hotword" data-def="hess" tabindex="0" role="button">a reaction gives the same heat by any path between the same two states</span></li>
-        <li><b class="tagf c-violet">Control</b><span class="hotword" data-def="feedback" tabindex="0" role="button">a feedback loop keeps bringing a system back to its set point</span></li>
-      </ul>
-      <p>Each field measures the same thing, how a quantity comes back to its reference after a change, and it has never had a common name or a precise construction.</p>
-    </div>
-  </section>
-
-  <section class="step" id="reading" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-scene="greading">
-    <div class="copy dense">
-      <span class="kicker">04 / The geometric bit</span>
-      <h2>Shannon’s bit and entropy are a reading of it</h2>
-      <p>Recording which side of a diameter holds the mark gives one bit, and two perpendicular diameters give four quadrants, the four corners of the square, whose labels we can keep while setting the exact angle aside.</p>
-      <p>Once those alternatives and their probabilities are given, Shannon’s entropy applies to the choice among them, and the square, the cube and <span class="hotword recall" data-recall="hypercube" tabindex="0" role="button">every computation on their corners</span> follow as before, so the bit is the circle read at its quadrants, with the rotation and the reference set aside.</p>
-    </div>
-  </section>
-
-  <section class="step" id="mirror" data-part="gbit" data-part-num="04" data-part-label="The geometric bit" data-layout="full" data-scene="mirror">
-    <div class="copy">
-      <div class="cmp">
-        <div class="c L head"><div><h3>Shannon’s bit</h3><p class="bsub">A line from 0 to 1</p></div><svg viewBox="0 0 250 104" class="hfig" aria-hidden="true">
-            <line x1="20" y1="70" x2="232" y2="70" class="ax"/><path d="M224 64 L233 70 L224 76" class="ax"/>
-            <line x1="160" y1="14" x2="160" y2="70" class="dash"/><text x="170" y="30" class="note" text-anchor="start">perpendicular,</text><text x="170" y="48" class="note" text-anchor="start">implied</text>
-            <circle cx="60" cy="70" r="6.5" class="p0"/><circle cx="160" cy="70" r="7" class="p1"/>
-            <text x="60" y="97">0</text><text x="160" y="97">1</text></svg></div>
-        <div class="c M"></div>
-        <div class="c R head"><div><h3>The geometric bit</h3><p class="bsub">A circle, Euler’s identity</p></div><svg viewBox="0 0 250 104" class="hfig" aria-hidden="true">
-            <line x1="67" y1="52" x2="183" y2="52" class="ax"/><line x1="125" y1="0" x2="125" y2="104" class="ax"/>
-            <circle cx="125" cy="52" r="44" class="ring"/><path d="M133 52 L133 44 L125 44" class="corner"/>
-            <circle cx="169" cy="52" r="5.5" class="sym"/><circle cx="81" cy="52" r="5.5" class="sym"/><circle cx="125" cy="8" r="5.5" class="per"/><circle cx="125" cy="96" r="5.5" class="per"/>
-            <text x="196" y="58">1</text><text x="54" y="58">−1</text><text x="146" y="16">i</text><text x="144" y="102">−i</text>
-            <path d="M163 30 A 44 44 0 0 0 145 13" class="turn"/></svg></div>
-        <div class="c L band">What it is</div><div class="c M"></div><div class="c R band">What it is</div>
-        <div class="c L row"><span class="mk"></span><span>A choice between two labels</span></div><div class="c M ax"><span>Built from</span></div><div class="c R row"><span class="mk"></span><span>Perpendicularity and symmetry, the shape of spacetime</span></div>
-        <div class="c L row"><span class="mk yes">✓</span><span>One axis, 0 against 1</span></div><div class="c M ax"><span>Difference</span></div><div class="c R row"><span class="mk yes">✓</span><span>Perpendicular axes, measured by <i>e</i></span></div>
-        <div class="c L row"><span class="mk no">—</span><span class="none">Assumed in the labels</span></div><div class="c M ax"><span>Sameness</span></div><div class="c R row"><span class="mk yes">✓</span><span>Symmetry, measured by <i>π</i></span></div>
-        <div class="c L row"><span class="mk"></span><span>Given, 0 or 1</span></div><div class="c M ax"><span>Discreteness</span></div><div class="c R row"><span class="mk"></span><span>Derived, the count of whole rotations</span></div>
-        <div class="c L row"><span class="mk"></span><span>Approached by adding bits</span></div><div class="c M ax"><span>Continuity</span></div><div class="c R row"><span class="mk"></span><span>Where it starts, <i>π</i> and <i>e</i></span></div>
-        <div class="c L row"><span class="mk no">—</span><span class="none">Agreed beforehand</span></div><div class="c M ax"><span>Identity</span></div><div class="c R row"><span class="mk yes">✓</span><span>Checked, <i>e</i><sup>2π<i>i</i></sup>&thinsp;<i>A</i> = <i>A</i></span></div>
-        <div class="c L row"><span class="mk no">—</span><span class="none">Random, known only by how strong it is</span></div><div class="c M ax"><span>Noise</span></div><div class="c R row"><span class="mk yes">✓</span><span>Exact and deterministic</span></div>
-        <div class="c L row"><span class="mk"></span><span>A reading of the geometric bit</span></div><div class="c M ax"><span>Relation</span></div><div class="c R row"><span class="mk"></span><span>Holds Shannon’s bit as one of its readings</span></div>
-        <div class="c L band">What it composes into</div><div class="c M"></div><div class="c R band">What it composes into</div>
-        <div class="c L fig"><div class="slot"></div><p>Hypercubes</p></div><div class="c M"></div><div class="c R fig"><div class="slot"></div><p>Hyperspheres</p></div>
-        <div class="c L band">What it measures</div><div class="c M"></div><div class="c R band">What it measures</div>
-        <div class="c L meas"><b>Entropy</b><span>What changes, what we do not know</span></div><div class="c M"></div><div class="c R meas"><b>Entropy and closure</b><span>What changes, measured against what stays</span></div>
-        <div class="c L end"></div><div class="c M"></div><div class="c R end"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="step" id="t-exist" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-layout="full" data-scene="tlaw">
-    <div class="copy">
-      <p class="intro-q">What changes once meaning is measured?</p>
-      <h1 class="intro-title">Operationalizing Identity</h1>
-      <p class="intro-sub">One science</p>
-    </div>
-  </section>
-
-  <section class="step" id="where" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gwhere" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Easier to say where it isn’t</h2>
-      <p>Look back at the last screens, physics at every scale, all three theories of motion, much of mathematics, the technology we use every day and closure in every science, and each of them runs on the same sentence, <span class="m c-math">e<sup>iπ</sup> + 1 = 0</span>, most of the time without naming it.</p>
-      <p>It is easier to say where it is not yet written: wherever we describe things without mathematical notation, in natural language and across the humanities.</p>
-      <p>And even there the line is blurring, since <span class="hotword" data-def="rope" tabindex="0" role="button">language models already write the position of every word as a rotation</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="law" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="exps" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>A physical law</h2>
-      <p>So what is it? A relation that all of these descriptions rely on, and that holds in every one of them, is what physics calls a law. Newton’s laws and the laws of thermodynamics count as physical because we can identify the quantities, measure their relationship and check that the description keeps what the measurements establish, and Euler’s identity passes the same test, since each of its symbols is a measurement anyone can repeat.</p>
-      <p>The symbols are agreed on, since the 1 could be written with any mark and the right angle is 90 only because we chose degrees, but what they point to is not: the unit comes back whole and discrete after every full rotation, and two equal steps reach its opposite in any notation. <span class="hotword" data-def="convention" tabindex="0" role="button">We put notation on the objects and relationships that are useful and coherent</span>, so the law is the relationship, the shape of information, and the symbol is the name we agreed to give it.</p>
-      <div class="def">
-        <p class="def-main">Euler’s identity is a physical law: it records the measured relationship of continuous rotation and closure.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="step" id="scale" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="anysize" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Space curves the same way everywhere</h2>
-      <p>Wrap a string around anything round, a cup, a wheel or a planet, lay it against the diameter, and it measures three diameters and a little more, 3.14159…, whatever the size, whatever unit you measure in and whoever does the measuring.</p>
-      <p>An atom, a planet and a galaxy all curve the same way, and anyone in the universe who can hold a string finds the same π, so π belongs to space itself and not to our notation, the same symmetry at every size.</p>
-    </div>
-      <div class="euler-badge" aria-hidden="true"><i>e</i><sup><i>i</i><b class="on">π</b></sup> + 1 = 0</div>
-  </section>
-
-  <section class="step" id="e-measured" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="egrow" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2><i>e</i> is measured in every lab</h2>
-      <p>Anything that changes in proportion to what it already has follows <i>e</i>: a radioactive sample loses the same fraction every second, a hot cup cools toward the room, a charged capacitor drains and a colony of bacteria grows, and every lab that times one of these finds the same <i>e</i>, 2.71828…, in any unit and whoever does the timing.</p>
-      <p>Rotation is the same accumulation with the change pointing sideways, since in <span class="m c-math">e<sup>iθ</sup></span> each step is at a right angle to where the point already is, so it neither grows nor fades and goes around instead, and the same <i>e</i> that times the decay times the rotation.</p>
-    </div>
-      <div class="euler-badge" aria-hidden="true"><b class="on"><i>e</i></b><sup><i>i</i>π</sup> + 1 = 0</div>
-  </section>
-
-  <section class="step" id="perp-space" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gplumb" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>The right angle is in space</h2>
-      <p>Hang a weight on a string and let water settle, and the string meets the surface at a right angle anywhere on Earth, so gravity gives the right angle at every point before anyone writes it down, and builders check it with a cord knotted into lengths of 3, 4 and 5.</p>
-      <p>It could not be any other angle, since rotating by a right angle is the one step that, taken twice, reaches the opposite, <span class="m c-math">i² = −1</span>, and the signs of arithmetic, the waves of physics and every rotation composed before rely on that single value.</p>
-    </div>
-      <div class="euler-badge" aria-hidden="true"><i>e</i><sup><b class="on"><i>i</i></b>π</sup> + 1 = 0</div>
-  </section>
-
-  <section class="step" id="consistent" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gconsist" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Every measurement agrees</h2>
-      <p>π is measured with a string, <i>e</i> with a clock and the right angle with a plumb line, and together they mark a few places in space, the full rotation, the half and the quarter. We decide to write 1 at the full rotation and 90° or <i>i</i> at the quarter, so the symbols are ours to choose, while the places they mark belong to space.</p>
-      <p>There are only a handful of places where a number, once placed, tells the truth about reality, and they are why multiplication, which began with counting sheep, can calculate a radio wave. Every field that composes rotation checks those same places each time it works, when an orbit is predicted, a qubit is read or a phone call arrives.</p>
-      <div class="def">
-        <p class="def-main">Separate measurements, made anywhere and at any scale, always meet in the same relation.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="step" id="gbit" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="greturn" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>What does it mean for identity to be a physical law?</h2>
-      <p>Until now, calling an apple an apple is something we agree on beforehand, <span class="hotword recall" data-recall="send" tabindex="0" role="button">the way Shannon’s bit agrees</span> on what 0 and 1 stand for. Tying identity to physics gives meaning a shape.</p>
-      <p>Plato thought every idea had a form, a perfect shape that every apple and every word for apple points back to, and he placed those forms outside the world. Here the shape is in the world, made of the same rotations as everything else, so it can be measured.</p>
-      <p>Then “is this still the same thing?” has a measured answer, like “how long is this?”: you line up what arrived against a reference, and the answer is how far it misses.</p>
-    </div>
-  </section>
-
-  <section class="step" id="shared-world" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="dnahelix" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Language is hard</h2>
-      <p>Words shift between cultures, the same word carries different feelings for different people, and no two people learned love the same way.</p>
-      <p>Every perspective is valid, so how can we account for all of them? We only need what all of them share, the part every observer agrees on, which in physics is the light cone: what can reach whom, and in what order. That shared reality is spacetime, the same space, the same light, the same apple falling from the same tree, and every meaning is built out of it, so lining up the world lines up the meanings built on it.</p>
-      <p>Life works the same way. A bacterium, a tree and you are all written with the same four bases of DNA, and nobody agrees on each creature separately, only on four letters and how they combine. We all share one reality because everything that exists is tied to everything else.</p>
-    </div>
-  </section>
-
-  <section class="step" id="runs-on-it" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gembed3d" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Does it still look weird?</h2>
-      <p>Language models already do a rough version of this. Each word becomes a point, and words with similar meanings end up close together, so apple sits near pear and love sits near care. Two languages learned separately <span class="hotword" data-def="crossling" tabindex="0" role="button">line up by a single rotation</span>, well enough to translate.</p>
-      <p>Models trained on different data, and even on pictures instead of words, <span class="hotword" data-def="platonic" tabindex="0" role="button">end up agreeing on which things relate to which</span>. The shape of meaning comes from the world they all learn from, which is how your words reach me.</p>
-    </div>
-  </section>
-
-  <section class="step" id="strain" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gstrain" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>The rest is residue</h2>
-      <p>The models find that shape by guessing it from enormous amounts of text, with no fixed reference to check against, and the guessing is expensive:</p>
-      <ul class="hotlist">
-        <li>a large model reads over ten trillion words, while a child learns a language from fewer than a hundred million, over 100,000 times less</li>
-        <li>a brain runs on about 20 watts, a dim light bulb, while <span class="hotword" data-def="aicost" tabindex="0" role="button">training a single model the size of GPT-3</span> used about 1,300 megawatt-hours, what a brain uses in over 7,000 years</li>
-      </ul>
-      <p>Most of that cost is residue: the work of guessing each relation from statistics instead of checking it. <span class="hotword" data-def="brainwatts" tabindex="0" role="button">The brain computes with rotation and return</span>, and what the models lack is the reference, something fixed to line a meaning up against and check that it came back.</p>
-    </div>
-  </section>
-
-  <section class="step" id="paradigm" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gparadigm" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>One paradigm for science</h2>
-      <p>Every science passes descriptions from one observer to another, so every science depends on Level B: when a physicist, a biologist or a programmer says “this is the same thing”, they need a way to check it.</p>
-      <p>A check needs a reference outside what it checks. Euler’s identity, as a physical law, is one: it belongs to no field and no notation, and anyone can measure it with a string, a clock and a plumb line.</p>
-      <p>Taken as the reference every science checks identity against, it puts all of them under one paradigm. <span class="hotword" data-def="kuhn" tabindex="0" role="button">Kuhn called this a paradigm shift</span>: a change in the ground a whole science stands on.</p>
-    </div>
-  </section>
-
-  <section class="step" id="almost" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-layout="full" data-scene="gconstellation">
-    <div class="copy">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Science almost does it already</h2>
-      <p class="names-sub">Euler’s identity and the complex plane are already written into the equations of all of these.</p>
-    </div>
-  </section>
-
-  <section class="step" id="truth" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="coding" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>What about incompleteness?</h2>
-      <p>In the 1920s Hilbert hoped mathematics could prove, from its own rules, that it would never contradict itself. In 1931 Gödel showed that it cannot: any system of rules strong enough for arithmetic has true statements it cannot prove, and it cannot prove its own consistency.</p>
-      <p>His proof turns sentences into numbers, <span class="hotword recall" data-recall="many-bits" tabindex="0" role="button">the same step as writing letters as numbers</span>, so the system can talk about itself. But the one who reads that number as a sentence, and sees that it is true, is Gödel, standing outside the system. <span class="hotword" data-def="incompleteness" tabindex="0" role="button">No system can check itself</span>: the check comes from outside.</p>
-      <p>For science, the outside is reality. Experiments check theories and measurement checks science, and Euler’s law is a measurement anyone can make, so the checker is the shared world itself. That is also how you can check me: measurement tests where this argument begins, and every step from there is written so that you can follow it.</p>
-    </div>
-  </section>
-
-  <section class="step" id="exists" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="interact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>To exist is to interact</h2>
-      <p>Why can everyone share one reference? Because we all share one reality, and what exists is what can enter a comparison. The lighter on the desk reflects light, resists a hand, exchanges heat and can produce a flame, and those interactions are how we encounter it. What would it mean to say that something existed physically if it could enter no interaction at all?</p>
-      <div class="def">
-        <p class="def-main">Something exists physically when it is available to interaction.</p>
-        <p class="def-note">The lighter stays on the desk when we look away, and its relationships with the desk, the air and the light carry on.</p>
-      </div>
-      <p>The observer belongs to the same picture, since the person, the instrument, the inscription and <span class="hotword recall" data-recall="thoughts" tabindex="0" role="button">the act of thinking all happen in spacetime</span>. Imagination works the same way: a blender full of carrots gives carrots, so we can imagine a blue lighter out of blue things and lighters we have met, and never a colour no interaction ever gave us.</p>
-    </div>
-  </section>
-
-  <section class="step" id="dependent" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="markov" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>Nothing is independent</h2>
-      <p>Two things are independent when knowing one tells you nothing at all about the other. Now picture something independent of everything else: no light leaves it, no heat, no push, no trace in any record or any mind. There is no way, even in principle, to tell it apart from nothing.</p>
-      <p>So whatever exists for anyone is tied to them, however weakly, and physics already says so in one place, since gravity pulls on everything that has energy, which ties every physical thing to every other, and gravity too is <span class="hotword recall" data-recall="theories" tabindex="0" role="button">written with the rotations we have been following</span>, in a more complex form.</p>
-      <p>What looks independent is only tied weakly enough to ignore, and <span class="hotword recall" data-recall="alphabet" tabindex="0" role="button">perpendicular directions</span>, where moving along one changes nothing along the other, are how that looks up close. The steady averages that statistics relies on never needed independence either, <span class="hotword" data-def="markov" tabindex="0" role="button">as Markov showed with the letters of a poem</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="s5-summary" data-part="exist" data-part-num="05" data-part-label="Operationalizing identity" data-scene="gcircle" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">05 / Operationalizing identity</span>
-      <h2>The argument so far</h2>
-      <ol class="steps">
-        <li>Identity is a physical law, measured with a string, a clock and a plumb line.</li>
-        <li>So meaning has a shape, made of relations in the one reality we all share.</li>
-        <li>Language models already approximate that shape, from statistics and at great cost.</li>
-        <li>The sciences can share it as one paradigm, and they almost do already.</li>
-        <li>Incompleteness does not stop it, since the checker is reality itself.</li>
-        <li>And reality is shared because to exist is to interact, and nothing is independent.</li>
-      </ol>
-      <p>That is a large claim with large consequences, and the next section follows them.</p>
-      <p class="aside">The paper works through the technical side of this section in full, from the measurements of the law to the formal limits of self-checking systems.</p>
-    </div>
-  </section>
-
-  <section class="step" id="t-operate" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-layout="full" data-scene="topdouble">
-    <div class="copy">
-      <p class="intro-q">How do composition and noise work in space?</p>
-      <h1 class="intro-title">Operating Geometric Bits</h1>
-      <p class="intro-sub">One object</p>
-    </div>
-  </section>
-
-  <section class="step" id="index-6" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="dust" data-layout="full">
-    <div class="copy">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>How does each part of Shannon’s theory change?</h2>
-      <p class="names-sub">Shannon’s theory has a unit, a measure, a way of combining bits, a limit and an account of noise, and this section takes each of them again with the reference kept. One change of viewpoint does the work: a thing is made of perpendicularity and symmetry, and here we look at space itself as the thing, with the same two properties, instead of at the things inside it.</p>
-      <table class="atlas">
-        <tr><th></th><th>Shannon’s theory</th><th>The geometric bit</th></tr>
-        <tr><td class="part">unit</td><td>the bit, 0 or 1</td><td>the circle, <i>e</i><sup><i>iθ</i></sup></td></tr>
-        <tr><td class="part">measure</td><td>entropy</td><td>entropy and closure</td></tr>
-        <tr><td class="part">combining</td><td>hypercubes</td><td>nested fibrations</td></tr>
-        <tr><td class="part">limit</td><td>channel capacity</td><td>the limit theorem: the four division algebras</td></tr>
-        <tr><td class="part">noise</td><td>random, known by its strength</td><td>exact and deterministic</td></tr>
-      </table>
-    </div>
-  </section>
-
-  <section class="step" id="shannon-ops" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gshannonops" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>What did Shannon do with his bit?</h2>
-      <p>Most of Shannon’s 1948 paper is about operating signals, how they combine into messages, how much a channel can carry and what noise does to what is sent, and <strong>a signal can carry anything</strong>, since every sound, every picture, light itself and the states of atoms are waves.</p>
-      <p>Shannon’s bit reads a wave, which is <span class="hotword recall" data-recall="physics" tabindex="0" role="button">a rotation seen from the side</span>, as a list of numbers, the heights of its samples, throws away the closure condition and calculates the entropy of what is left, while the geometric bit keeps the closure and composes with it.</p>
-    </div>
-  </section>
-
-  <section class="step" id="builds" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gpacking" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>What do geometric signals build?</h2>
-      <p>A geometric signal can describe everything a signal can, and it keeps the closure: it is rotations side by side, each returning to where it started, and held together to one total length the whole signal is a single point on a sphere, two rotations making the three-sphere and <i>n</i> rotations a sphere of 2<i>n</i> − 1 dimensions, <span class="hotword" data-def="shannon1949" tabindex="0" role="button">the same spheres Shannon drew his channels on in 1949</span>.</p>
-      <p>Composing signals composes these spheres, so any system written as signals is written on these spheres, each filled with copies of the smaller ones the way <span class="hotword recall" data-recall="compose" tabindex="0" role="button">the three-sphere</span> is filled with circles, with every part still carrying its reference.</p>
-    </div>
-  </section>
-
-  <section class="step" id="thing" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gthing" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>What is a thing?</h2>
-      <p>A number is a thing, and mathematics builds the numbers by rotating through <span class="hotword" data-def="expmap" tabindex="0" role="button">the exponential map <i>e</i><sup><i>i</i>θ</sup></span>: a full turn returns to 1, and dividing the turn into <i>n</i> equal steps writes the whole numbers in base <i>n</i>, each at its remainder on the circle. In physics a particle is described by the same expression, since <span class="hotword" data-def="planewave" tabindex="0" role="button">its wave is <i>e</i><sup><i>i</i>(<i>kx</i> − ω<i>t</i>)</sup></span>, and in computation the thing is the bit, which in a geometric bit is that same rotation: an angle that says how far it has turned from 1, and whether it has come back to 1.</p>
-      <p>So a number, a particle and a bit are the same object written by one expression, and each of them stays one thing because its rotation keeps returning to where it started, which is what Euler’s identity <i>e</i><sup>2π<i>i</i></sup> = 1 says. Drawn with time as a third axis, the rotation is <span class="hotword" data-def="eulerhelix" tabindex="0" role="button">Euler’s helix</span>, which seen end-on is the circle and seen from the side is the wave, and since each full turn counts one, <strong><span class="hotword" data-def="quantumclosure" tabindex="0" role="button">the quantum numbers of physics count turns</span> the way the whole numbers do</strong>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="harmony" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gharmony" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Wave or particle?</h2>
-      <p>The rotation that makes a thing has two sides:</p>
-      <ul class="hotlist">
-        <li>seen as it moves, it is a <b>wave</b>: continuous, every part of the turn the same as every other, which is symmetry</li>
-        <li>seen as it is counted, it is a <b>particle</b>: one whole return at a time, each a single distinction, which is perpendicularity</li>
-      </ul>
-      <p>Wave and particle, the continuous and the discrete, sameness and difference, closure and entropy are one pair under different names, and the pair is something we observe in space, whatever model describes it: information theory calls it closure and entropy, physics wave–particle duality, mathematics the continuous and the discrete, music a vibration and its notes, and in space itself it is symmetry and perpendicularity.</p>
-    </div>
-  </section>
-
-  <section class="step" id="physics-harmony" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gphysharm" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Physics is already harmony</h2>
-      <p>In 1926 Schrödinger called his paper on quantum mechanics “Quantization as an eigenvalue problem”, which means finding the waves that fit in a space: the shape of a space decides which waves fit in it, and the waves that fit are the only states a particle held in that space can have. Physics already measures them:</p>
-      <ul class="hotlist">
-        <li>on a <b>circle</b>, a whole number of waves around: the notes of a string</li>
-        <li>on a <b>sphere</b>, the shapes of an electron around a nucleus, in groups of 1, 3, 5 and 7: the orbitals of chemistry</li>
-        <li>on the <b>three-sphere</b>, the energy levels of hydrogen (Fock, 1935), holding 1, 4, 9 and 16 of those shapes: with spin, the shells of the periodic table</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="step" id="one-object" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gsame" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Physics, mathematics and computation are one object</h2>
-      <p>Everything we have looked at, the numbers, the particles, the notes, the orbitals and the bits, sits in one structure in space, the nested spheres, each filled with copies of the one below, and physics, mathematics and computation are each a projection of it.</p>
-      <p class="plain">Physics, mathematics and computation are one object, and that object is information.</p>
-    </div>
-  </section>
-
-  <section class="step" id="no-one" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gcompose" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>No isolated things</h2>
-      <p>A thing, at its smallest, is circles composed: a single geometric bit is a circle, but <span class="hotword recall" data-recall="dependent" tabindex="0" role="button">to exist is to interact</span> and <span class="hotword" data-def="threebody" tabindex="0" role="button">nothing exists alone</span>, so every thing we meet, from a particle to a planet, is circles composed into each other, each one linked through the others.</p>
-      <p>The one object is something larger, the space where all of these compositions can be, the spheres of the next cards, each filled with copies of the one below, and every thing is a part of it, told apart from the others by where it sits.</p>
-    </div>
-  </section>
-
-  <section class="step" id="why-spheres" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gnested" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Why circles and spheres?</h2>
-      <p>Because composing things has to keep what makes each of them a thing, perpendicularity and symmetry, and circles and spheres are the shapes that keep both: on them every motion stays at a right angle to the centre, and every point is the same as every other.</p>
-      <p>Space, the place where things can be, is itself a thing, so it has the same shape, and <span class="hotword" data-def="curvedspace" tabindex="0" role="button">space and time are measured to be curved</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="rungs" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gonion" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>The nested fibrations</h2>
-      <p>Composing rotations into each other is multiplying them, the way a quarter turn followed by another quarter turn is <i>i</i> × <i>i</i> = −1, a half turn.</p>
-      <div class="def">
-        <p class="def-main">Multiplying keeps perpendicularity and symmetry in exactly four number systems, the real numbers ℝ, the complex numbers ℂ, the quaternions ℍ and the octonions 𝕆, called the division algebras.</p>
-        <p class="def-note">The limit theorem, <span class="hotword" data-def="hurwitz" tabindex="0" role="button">proved by Hurwitz in 1898</span>.</p>
-      </div>
-      <p>Each division algebra fills a sphere with copies of the sphere below, <span class="hotword" data-def="hopffib" tabindex="0" role="button">a Hopf fibration</span>, and <span class="hotword" data-def="adams" tabindex="0" role="button">Adams proved in 1960</span> that only these four nest this way, and the nested fibrations they make, the layers in the drawing, are the one object that physics, mathematics and computation project.</p>
-      <p><span class="hotword" data-def="whythree" tabindex="0" role="button">Everything we perceive is ℍ</span>, three directions of space and one of time.</p>
-    </div>
-  </section>
-
-  <section class="step" id="cuts" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gpizza" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>A fractal structure</h2>
-      <p><strong>Why do we cut a pizza into four or eight slices?</strong> Because those cuts keep both properties at once, the same two we find in every composition: each cut is at a right angle to another, and every slice is the same as the others.</p>
-      <p>Four slices take one cross, and eight take two crosses, the second a copy of the first turned half a right angle, so the structure repeats inside itself, the way each number system is two copies of the one before: the complex numbers are two real numbers, the quaternions two complex numbers and the octonions two quaternions.</p>
-      <p>With two crosses, which one is the reference? Measuring from one or from the other gives different answers, so the order in which we group the steps starts to matter: multiplying into the second copy of the quaternions reverses the order of the first, <i>a</i>(<i>bℓ</i>) = (<i>ba</i>)<i>ℓ</i>, which is what losing associativity means. At sixteen slices the four crosses can no longer all keep their right angles, two things can multiply to nothing, and the doubling stops after four levels.</p>
-    </div>
-  </section>
-
-  <section class="step" id="standard-model" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gfurey" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Where are the particles and forces?</h2>
-      <p>The particles and forces of the Standard Model, the theory behind every particle physics experiment so far, sit inside the four division algebras. The symmetry of each force is one of the layers: electromagnetism turns by the unit circle of ℂ, the weak force by the unit three-sphere of ℍ, and the strong force by the symmetries of 𝕆 that keep one direction fixed.</p>
-      <p>Cohl Furey, building on Geoffrey Dixon, has shown that one generation of quarks and leptons, with their electric and colour charges, comes out of the four multiplied together, ℝ ⊗ ℂ ⊗ ℍ ⊗ 𝕆, and has carried the construction toward all three generations. So the layers built from perpendicularity and symmetry carry the physics already measured, <span class="hotword" data-def="rungforces" tabindex="0" role="button">force by force</span>.</p>
-    </div>
-  </section>
-
-  <section class="step" id="string" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gstring" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>The string in string theory</h2>
-      <p>With the one object at its center, string theory works: the string is the geometric bit, the smallest piece of the object, and its dimensions are the layers, since <span class="hotword" data-def="superstrings" tabindex="0" role="button">superstrings exist only in 3, 4, 6 and 10 dimensions</span>, two more than the 1, 2, 4 and 8 of ℝ, ℂ, ℍ and 𝕆.</p>
-      <p>The six extra directions that string theory curls up too small to see then have a place: the string vibrates in the eight directions of the octonions, the layer of the object above ours.</p>
-    </div>
-  </section>
-
-  <section class="step" id="ruliad" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gruliad" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>The Ruliad</h2>
-      <p>Stephen Wolfram reached one object from computation, the Ruliad, every possible rule followed in every possible way, and argues that any observer who persists through time, as we do, samples both our physics and our mathematics from it.</p>
-      <p>Persisting is keeping identity, and keeping identity while composing leaves only the division algebras and their nested fibrations, so they are what a persisting observer finds in the Ruliad, and Jonathan Gorard has shown that its branching histories already have the geometry of quantum states, which for one qubit is the sphere at the base of the complex Hopf fibration.</p>
-      <p>So the Standard Model, string theory and the Ruliad reach the same object from three sides: from the particles we measure, from the unification of the forces and from computation.</p>
-    </div>
-  </section>
-
-  <section class="step" id="what-is-it" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-layout="full" data-scene="dust">
-    <div class="copy">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>One object, many projections</h2>
-      <p class="names-sub">Press play to hear two notes at 2 : 3, a fifth, and to see the same two rotations at the same time as gears, as a curve, as a knot and as a count of whole turns.</p>
-      <div class="embed"><iframe src="animations/one-object.html" loading="lazy" title="One object, in every form at once"></iframe></div>
-    </div>
-  </section>
-
-  <section class="step" id="no-abstract" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="gnames" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>The unreasonable effectiveness of mathematics</h2>
-      <p>In 1960 <span class="hotword" data-def="wigner" tabindex="0" role="button">Eugene Wigner</span> called the success of mathematics in physics unreasonable, since mathematicians develop it for its own beauty and the laws of physics keep turning out to be written in it. The fifth shows why, since mechanics, geometry, arithmetic and music were each reading the same two rotations, an object in space that physics measures as well.</p>
-      <p>Mathematics has two parts, the object, which is that structure in space, and the symbols we write to represent it, such as 2 : 3, <i>e</i><sup><i>i</i>θ</sup> or ℍ. The symbols are a choice, while the object is the same for everyone who measures it, and mathematics looks abstract when its symbols are taken for the object.</p>
-      <p>So mathematics is simply the precise version of language: a word such as circle points at the object loosely, and an equation such as <span style="white-space: nowrap"><i>e</i><sup><i>i</i>θ</sup> = cos θ + <i>i</i> sin θ</span> points at it exactly, which is why a calculation made on paper holds in the world.</p>
-    </div>
-  </section>
-
-  <section class="step" id="noise-field" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-scene="glattice" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Noise is the field</h2>
-      <p>Noise looks random only when we leave out what caused it, and Shannon’s theory leaves it out on purpose, keeping only how strong the noise is compared with the signal.</p>
-      <p>What changes a message on its way is something acting on it, which physics calls a field, and once the field is kept the change has a definite outcome: <span class="hotword" data-def="holonomy" tabindex="0" role="button">carried around a small loop</span>, anything the field acts on comes back turned by exactly what the field does inside the loop, which is how <span class="hotword" data-def="wilson" tabindex="0" role="button">the strong force is computed</span>.</p>
-      <p class="plain">So with the field kept, what we called noise is a description of the field, an interaction with a deterministic outcome.</p>
-    </div>
-  </section>
-
-  <section class="step" id="compared" data-part="operate" data-part-num="06" data-part-label="Operating geometric bits" data-layout="full" data-scene="dust">
-    <div class="copy">
-      <span class="kicker">06 / Operating geometric bits</span>
-      <h2>Two layers, compared exactly</h2>
-      <p class="names-sub">Two layers of one field, unrolled and walked across: each comes back moved along its own circles, and the two moves differ by exactly the field between the layers.</p>
-      <div class="embed"><iframe src="animations/closure.html" loading="lazy" title="Two layers, compared exactly"></iframe></div>
-    </div>
-  </section>
-
-  <section class="step" id="t-conclusion" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-layout="full" data-scene="tclose">
-    <div class="copy">
-      <p class="intro-q">What follows from it?</p>
-      <h1 class="intro-title">Conclusion</h1>
-      <p class="intro-sub">One language</p>
-    </div>
-  </section>
-
-  <section class="step" id="argument" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-layout="full" data-scene="dust">
-    <div class="copy">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>The argument, in five steps</h2>
-      <div class="chain">
-        <div class="link" style="--i:0"><span class="n">1</span><span class="dot"></span><b>The agreement</b><span class="t">Shannon sent any message by agreeing on the reference beforehand and counting the distinctions.</span></div>
-        <div class="link" style="--i:1"><span class="n">2</span><span class="dot"></span><b>The circle</b><span class="t">We put the reference back: information is invariance over change, and its smallest form is the circle, made of perpendicularity and symmetry.</span></div>
-        <div class="link out" style="--i:2"><span class="n">3</span><span class="dot"></span><b>One science</b><span class="t">Euler’s identity checks the circle’s return and is measured the same everywhere, so identity is a physical law.</span></div>
-        <div class="link out" style="--i:3"><span class="n">4</span><span class="dot"></span><b>One object</b><span class="t">Geometric bits compose into the nested fibrations, four by the limit theorem, and noise with its field kept describes them.</span></div>
-        <div class="link out" style="--i:4"><span class="n">5</span><span class="dot"></span><b>One language</b><span class="t">So Levels B and C become checks, and every field can be written with Euler’s identity.</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="step" id="levelc" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="greply" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>What about Level C?</h2>
-      <p>Weaver’s third level asks whether the meaning that arrived changes what the receiver does, the way the sender intended.</p>
-      <p>If I ask you for the lighter and you hand it to me, your action is a reply: it travels back to me, and I compare it with what I meant.</p>
-      <p><b>So Level C is Level B run in the other direction</b>, a meaning sent back and checked against the same reference, and once Level B can be checked, Level C can be checked the same way.</p>
-    </div>
-  </section>
-
-  <section class="step" id="gbit-gives" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="glanes" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>Levels B and C, solved</h2>
-      <p><span class="hotword recall" data-recall="gives" tabindex="0" role="button">Shannon solved Level A</span> in 1948 by agreeing on the symbols beforehand. <b>The geometric bit carries the reference with the message, so the receiver can check the meaning instead of assuming it</b>, and the reply can be checked the same way.</p>
-      <div class="levelbars">
-        <div class="lb checked"><span>Level A · the technical problem</span><em>solved, 1948</em></div>
-        <div class="lb checked"><span>Level B · the semantic problem</span><em>solved</em></div>
-        <div class="lb checked"><span>Level C · the effectiveness problem</span><em>solved</em></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="step" id="one-language" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="glanguage" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>One language</h2>
-      <p>Every field describes something that stays the same through change, physics a conserved quantity, mathematics a number, biology a living shape, psychology a meaning that holds, and that sameness is measured the same way everywhere.</p>
-      <div class="def">
-        <p class="def-main">Every field can be written in one language, the shape of information.</p>
-      </div>
-      <p>Physics, mathematics and computation already read the one object, and with Levels B and C solved meaning joins them, since a word and a reply can be checked against the same reference as a particle.</p>
-    </div>
-  </section>
-
-  <section class="step" id="all-information" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="ginfo" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>Everything we touch is information</h2>
-      <p>We only meet reality through interactions, and every interaction carries information: light, heat, a push, a reading on an instrument.</p>
-      <p><b>So the reality available to us is information</b>, and physics and DNA are information too, as far as anything about them can reach us.</p>
-      <p>That is why one structure kept appearing, and why one language reaches all of it: a particle is what stays itself through its interactions, a genome is what stays itself through copying, and a word is what stays itself through being said.</p>
-    </div>
-  </section>
-
-  <section class="step" id="life" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="gliving" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>What keeps a living thing itself?</h2>
-      <p><b>A living thing stays itself while every molecule in it is replaced, by comparing what it is with what it should be and correcting the difference.</b></p>
-      <p>A flatworm cut in pieces regrows its whole shape, and <span class="hotword" data-def="levinbio" tabindex="0" role="button">Michael Levin’s group</span> found that shape stored as a pattern of voltages across its cells, so that rewriting the pattern gives worms that keep regrowing two heads with their genes unchanged.</p>
-      <p>Levin argues that such patterns come from a Platonic space of forms, from the facts about triangles and prime numbers to kinds of bodies and minds, with living things as interfaces to it, and <span class="hotword" data-def="stepney" tabindex="0" role="button">Stepney, Levin and colleagues</span> have shown how time unwinds a living system’s loops of self-reference into developmental spirals.</p>
-      <p><b>In space that spiral is the circle carried through time, Euler’s helix, and the forms are the one object itself</b>, so a living thing is a part of the object that keeps checking its own return.</p>
-    </div>
-  </section>
-
-  <section class="step" id="humanities" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="grelations" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>Identity in the humanities</h2>
-      <p><b>The mind is a product of the memories held in the brain, memories are stored as information, and information is physical, so thoughts have shapes</b>, and the relations a person draws between them can be measured like any other relations.</p>
-      <p>Relational frame theory, which grew out of Skinner’s account of <span class="hotword" data-def="verbalbehavior" tabindex="0" role="button">verbal behaviour</span> into the leading experimental account of how people derive meaning, is built on the identity principle: sameness, <i>A</i>&nbsp;=&nbsp;<i>A</i>, is its basic relation, and from it people derive relations nobody taught them.</p>
-      <p>Its applied side, acceptance and commitment therapy, has been tested in more than a thousand randomized trials, and the theory is used to teach language to autistic children and in schools.</p>
-      <p><b>So the frontier of psychology’s study of language already stands on <i>A</i>&nbsp;=&nbsp;<i>A</i></b>, and with a measured reference it becomes a check: a person understood when the relations they derive come back to where they started.</p>
-    </div>
-  </section>
-
-  <section class="step" id="machine-meaning" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="gshape" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>Meaning a machine can check</h2>
-      <p>Language models already hold meanings as shapes, guessed from statistics, and <b>written in the nested fibrations a meaning becomes a shape carried with its reference</b>.</p>
-      <p>A machine could send it, the receiver could line it up, and whatever fails to line up would be measured, so the machine would know how much of the meaning arrived, which is Level B checked between machines.</p>
-      <p>That is the next technical step, and it is where <span class="hotword recall" data-recall="strain" tabindex="0" role="button">the 20-watt question</span> points: computing with the reference instead of guessing around it.</p>
-    </div>
-  </section>
-
-  <section class="step" id="theory-of-theories" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-layout="full" data-scene="dust">
-    <div class="copy letter">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>The shape of cooperation</h2>
-      <p>I came to this as a psychology graduate, from a field split into schools that each describe the same mind from their own side, and the question that held them together for me was how two people can know they understood each other.</p>
-      <p>Following it led to Shannon, and from there to the shape of information, and I am certainly not the first to arrive here, since artists and mystics have long said that everything is connected, and science is only now developing the rigor to match them.</p>
-      <p><b>If meaning can be checked, a disagreement becomes a distance two people can measure and close together</b>, so consensus does not have to be imposed: given genuine interaction, people can reach it, and that is what cooperation needs.</p>
-      <p>I wanted to answer what gives words their meanings, so we could all agree on what consciousness, justice or love were, and this continues forward into neuroscience from now on.</p>
-    </div>
-  </section>
-
-  <section class="step" id="names" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-layout="full" data-scene="dust">
-    <div class="copy">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>Theories that meet here</h2>
-      <p class="names-sub">Each of these reached part of the same object from its own field.</p>
-      <div class="names groups"><div class="ng"><h4>physics</h4><div class="nm"><b>Bohr</b><span class="yr">1928</span><span>wave and particle are two sides of one thing</span></div><div class="nm"><b>Landauer</b><span class="yr">1961</span><span>information is physical, and erasing it costs energy</span></div><div class="nm"><b>Penrose, Rovelli and Smolin</b><span class="yr">1971–95</span><span>space built from networks of rotations and the loops between them</span></div><div class="nm"><b>Wu and Yang</b><span class="yr">1975</span><span>a field is exactly what loops do to whatever is carried around them</span></div><div class="nm"><b>Berry</b><span class="yr">1984</span><span>carried around a loop, a system comes back turned by the area it encloses</span></div><div class="nm"><b>Wheeler</b><span class="yr">1990</span><span>“it from bit”: every physical thing arises from information</span></div><div class="nm"><b>Rovelli</b><span class="yr">1996</span><span>properties exist only between interacting systems</span></div></div><div class="ng"><h4>mathematics and matter</h4><div class="nm"><b>Klein</b><span class="yr">1872</span><span>a geometry is what stays the same under its moves</span></div><div class="nm"><b>Noether</b><span class="yr">1918</span><span>every symmetry carries something conserved</span></div><div class="nm"><b>Hestenes</b><span class="yr">1966</span><span>physics written in one algebra of rotations</span></div><div class="nm"><b>Spencer-Brown and Kauffman</b><span class="yr">1969–87</span><span>a distinction that refers to itself oscillates, and its value behaves like <i>i</i></span></div><div class="nm"><b>Dixon and Furey</b><span class="yr">1994–2026</span><span>the Standard Model built from ℝ&nbsp;⊗&nbsp;ℂ&nbsp;⊗&nbsp;ℍ&nbsp;⊗&nbsp;𝕆</span></div><div class="nm"><b>Connes and Chamseddine</b><span class="yr">1996–2007</span><span>the Standard Model from the algebra ℂ&nbsp;⊕&nbsp;ℍ&nbsp;⊕&nbsp;M₃(ℂ)</span></div><div class="nm"><b>Homotopy type theory</b><span class="yr">2013</span><span>identity is a path, and equal means connected</span></div></div><div class="ng"><h4>computation, life and mind</h4><div class="nm"><b>von Neumann</b><span class="yr">1948–66</span><span>a machine that copies itself must carry its own description</span></div><div class="nm"><b>Maturana and Varela</b><span class="yr">1972</span><span>a living thing is one that keeps producing itself</span></div><div class="nm"><b>Friston</b><span class="yr">2006</span><span>a brain keeps itself by checking what arrives against what it expects</span></div><div class="nm"><b>Levin</b><span class="yr">2017–26</span><span>a body’s shape is a stored pattern its cells keep returning to</span></div><div class="nm"><b>Wolfram and Gorard</b><span class="yr">2020</span><span>physics from rules acting on relations, its branching shaped like quantum states</span></div><div class="nm"><b>Huh and colleagues</b><span class="yr">2024</span><span>models trained apart converge on one structure of relations</span></div><div class="nm"><b>Senchal</b><span class="yr">2025</span><span>an observer sampling the Ruliad finds reality in nested domains</span></div></div><div class="ng"><h4>perception and language</h4><div class="nm"><b>Ehrenfels</b><span class="yr">1890</span><span>a melody moved to another key, every note changed, stays the same melody</span></div><div class="nm"><b>Frege</b><span class="yr">1892</span><span><i>a</i> = <i>a</i> and <i>a</i> = <i>b</i>: one thing under two names, the morning and the evening star</span></div><div class="nm"><b>Piaget</b><span class="yr">1941</span><span>a child understands a quantity once it stays the same through a change of shape</span></div><div class="nm"><b>Cassirer</b><span class="yr">1944</span><span>seeing a thing as constant is finding what a group of changes leaves the same</span></div><div class="nm"><b>Shepard and Metzler</b><span class="yr">1971</span><span>people compare two shapes by turning one onto the other in mind</span></div><div class="nm"><b>Relational frame theory</b><span class="yr">2001</span><span>meaning is the relations people derive, starting from sameness</span></div><div class="nm"><b>Mikolov and colleagues</b><span class="yr">2013–18</span><span>two languages’ word maps line up by a single rotation</span></div></div></div>
-    </div>
-  </section>
-
-
-
-  <section class="step" id="what-stays" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="greading" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>The place of information theory</h2>
-      <p>Nothing that works today has to be thrown away, since Shannon’s bit, entropy, binary computers and the language models all stay correct as <span class="hotword recall" data-recall="reading" tabindex="0" role="button">readings of the circle with the reference set aside</span>, the way Newton’s physics stays correct inside Einstein’s at everyday speeds.</p>
-      <p><b>Information theory, which Shannon built as engineering for sending signals, then stands under every other science</b>, since every science describes what stays the same through change, and that is what information is.</p>
-    </div>
-  </section>
-
-  <section class="step" id="seed" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="tadopt" data-fig="compact">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>A paradigm shift, a plea for action</h2>
-      <p>Shannon named a bit that telegraphs had been sending for decades, and once it had a name everyone could agree on it, which is why every phone and network today <span class="hotword recall" data-recall="gives" tabindex="0" role="button">speaks the same bits</span>.</p>
-      <p>Euler’s identity is in the same place, since every science <span class="hotword recall" data-recall="where" tabindex="0" role="button">already uses it</span> without calling it the unit of information.</p>
-      <p><b>A model can be right and never be followed, and free will guarantees that the agreement step can never be skipped.</b></p>
-    </div>
-  </section>
-
-
-  <section class="step" id="coda" data-part="conclusion" data-part-num="07" data-part-label="Conclusion" data-scene="coda">
-    <div class="copy dense">
-      <span class="kicker">07 / Conclusion</span>
-      <h2>When I say A, you get A</h2>
-      <p>Thank you for reading this far, genuinely. This was not a light journey, from a lighter on a desk to the shape of information, and your attention through it means more than conventional acknowledgments capture.</p>
-      <p>We began by asking what it takes to communicate something, to mean something, and if you followed the argument here, nodding or shaking your head, it has already happened once: <b>when I say <i>A</i>, you get <i>A</i>, and both of us can check it</b>.</p>
-      <p>Every interaction is an attempt to bridge the gap between two minds, so I look forward to any that follows from this, because it is through difference that we realize our unity, and mathematics only works when we count together.</p>
-      <div class="support">
-        <p>All of this was made on personal time and released for free. If it is useful to you, any support is appreciated.</p>
-        <div class="support-row">
-        <a class="small-button kofi" href="https://ko-fi.com/waltersilva" target="_blank" rel="noopener">Support me on Ko-fi</a>
-        <details class="addresses-more"><summary>Crypto and PIX</summary>
-        <dl class="addresses">
-          <dt>BTC</dt><dd><code>155jaKugGGhdwX2Dp55bfHWpWbWD3Gr3PG</code></dd>
-          <dt>ETH (ERC-20)</dt><dd><code>0x31f0253180b03c16a0aa2d7091311d7363ef22a4</code></dd>
-          <dt>SOL</dt><dd><code>HdGFaL6A8z8AetnyPn6vKPU4QJGaSHBtoqPK32qbe6wV</code></dd>
-          <dt>PIX (Brazil)</dt><dd><code>walter.h057@gmail.com</code></dd>
-        </dl>
-        </details>
+      <div class="cat-card" data-layer="0">
+        <div class="cat-q">How do I represent a cat?</div>
+        <div class="cat-stage" id="cat0"></div>
+        <div class="cat-foot">
+          <div class="cat-read">Different marks <span>· same referent</span></div>
         </div>
       </div>
-      <div class="colophon">
-        <span><a href="https://github.com/faltz009/geometrical-theory-of-communication">The repository &amp; Lean 4 proof</a> · <a href="https://github.com/faltz009/geometrical-theory-of-communication/tree/main/noiseless-dimensional-folding">noiseless dimensional folding</a> · <a href="https://github.com/faltz009/Closure-SDK">Closure SDK</a>, the protocol’s implementation</span>
-        <span>To collaborate, or just to write: <a href="mailto:walter.h057@gmail.com">walter.h057@gmail.com</a> · CC BY-NC-SA 4.0</span>
+    </div>
+
+    <!-- COLUMN 2: S³ -->
+    <div class="col" data-i="1">
+      <div class="sphere-head">
+        <canvas class="sphere" data-pos="1" aria-label="S3 Hopf sphere of linked circles"></canvas>
+        <h2><span>S³</span>Things</h2>
+        <div class="sub"><b>4D</b> · Interaction &amp; Order</div>
+      </div>
+
+      <div class="exp">
+        <div class="mini-box" aria-label="Shared medium where order matters">
+          <div class="mini-kicker">Shared medium · 3 + 1</div>
+          <div class="mini-mid">
+            <span class="seq-chip">A<i>→</i>B</span>
+            <span class="mini-neq">≠</span>
+            <span class="seq-chip">B<i>→</i>A</span>
+          </div>
+          <div class="mini-foot">interaction creates order &amp; causality</div>
+        </div>
+        <p class="lead"><em>A thing</em> that interacts.</p>
+        <p>Our shared physical medium — matter moving through space and time. Here things meet and leave a history, where <strong>order and causality</strong> actually happen.</p>
+        <div class="phys-strip"><span>Physics · SU(2)</span><b>Matter, 3D spin &amp; localized particles</b></div>
+      </div>
+
+      <div class="cat-card" data-layer="1">
+        <div class="cat-q">Which cat?</div>
+        <div class="cat-stage" id="cat1"></div>
+        <div class="cat-foot">
+          <div class="cat-read">One particular body <span>· one history</span></div>
+        </div>
       </div>
     </div>
+
+    <!-- COLUMN 3: S⁷ -->
+    <div class="col" data-i="2">
+      <div class="sphere-head">
+        <canvas class="sphere" data-pos="2" aria-label="S7 Hopf fibration"></canvas>
+        <h2><span>S⁷</span>Concepts</h2>
+        <div class="sub"><b>8D</b> · Context &amp; Grouping</div>
+      </div>
+
+      <div class="exp">
+        <div class="mini-box" aria-label="Grouping changes meaning">
+          <div class="mini-kicker">Network of things · 4 + 4</div>
+          <div class="mini-mid">
+            <span class="grp-chip"><b>(</b>A·B<b>)</b>·C</span>
+            <span class="mini-neq blue">≠</span>
+            <span class="grp-chip">A·<b>(</b>B·C<b>)</b></span>
+          </div>
+          <div class="mini-foot">same parts · different grouping</div>
+        </div>
+        <p class="lead">The <em>Platonic space</em> of concepts.</p>
+        <p>One thing alone is never enough; concepts live in how things group together. Weird in physics, effortless in a mind holding <strong>multiple models and contexts</strong> at once.</p>
+        <div class="phys-strip"><span>Physics · S⁷ / SU(3)</span><b>Quantum entanglement &amp; bound states</b></div>
+      </div>
+
+      <div class="cat-card" data-layer="2">
+        <div class="cat-q">What makes a cat a cat?</div>
+        <div class="cat-stage" id="cat2"></div>
+        <div class="cat-foot">
+          <div class="cat-read">Same objects <span>· shifting boundary</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMN 4: S¹⁵ -->
+    <div class="col" data-i="3">
+      <div class="sphere-head">
+        <canvas class="sphere" data-pos="3" aria-label="S15 Hopf fibration"></canvas>
+        <h2><span>S¹⁵</span>Thingness</h2>
+        <div class="sub"><b>16D</b> · Irreducibility &amp; Horizon</div>
+      </div>
+
+      <div class="exp">
+        <div class="mini-box" aria-label="Complementary views and the vacuum grid">
+          <div class="mini-kicker">The vacuum grid · 8 + 8</div>
+          <div class="mini-mid">
+            <div class="obs-ring"><span>VIEW</span><b>A</b></div>
+            <span class="mini-perp">⊥</span>
+            <div class="obs-ring alt"><span>PARTNER</span><b>A′</b></div>
+          </div>
+          <div class="mini-foot">irreducibility · primes · vacuum (ζ)</div>
+        </div>
+        <p class="lead">What it takes to be <em>anything at all</em>.</p>
+        <p>Strip away every specific thing and only the rules for being distinguishable remain — <strong>irreducibility, primes, and complementarity</strong>, folding back into one symbol on S¹.</p>
+        <div class="phys-strip"><span>Physics · G₂ / ζ</span><b>Horizons, criticality &amp; the Casimir vacuum</b></div>
+      </div>
+
+      <div class="cat-card" data-layer="3">
+        <div class="cat-q">One cat twice, or two cats once?</div>
+        <div class="cat-stage" id="cat3"></div>
+        <div class="cat-foot">
+          <div class="cat-read">Eyes match <span>· markings reveal two</span></div>
+        </div>
+      </div>
+    </div>
+
   </section>
 
-</main>
+  <footer class="colophon">
+    <span>A Geometrical Theory of Communication</span>
+    <span>·</span>
+    <a href="https://github.com/faltz009/geometrical-theory-of-communication" target="_blank" rel="noopener">Formal Lean 4 proof &amp; repository ↗</a>
+    <span>·</span>
+    <a href="https://github.com/faltz009/geometrical-theory-of-communication/tree/main/noiseless-dimensional-folding" target="_blank" rel="noopener">Noiseless dimensional folding ↗</a>
+  </footer>
+</div>
 
-<script src="scenes.js?v=2026-10-09-3"></script>
-<script src="engine.js?v=2026-10-09-3"></script>
+<script>
+const {PI,cos,sin,sqrt,min,max,floor}=Math,T=PI*2;
+let seed=192;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+
+/* Background starfield */
+const stars=document.querySelector('#stars');
+function drawStars(){
+ const ctx=stars.getContext('2d'),w=stars.width=max(1,Math.round(stars.clientWidth*1.4)),h=stars.height=max(1,Math.round(stars.clientHeight*1.4));
+ seed=192;ctx.clearRect(0,0,w,h);ctx.fillStyle='#a8e1ff';
+ for(let i=0;i<w*h/1250;i++){
+  const r=.42+random()**4*1.25;ctx.globalAlpha=.09+random()*.46;
+  ctx.beginPath();ctx.arc(random()*w,random()*h,r,0,T);ctx.fill();
+ }
+}
+new ResizeObserver(drawStars).observe(stars);
+
+/* True multi-latitude Hopf particle renderer (S¹ -> S³ sphere of circles -> S⁷ -> S¹⁵) */
+const colors=['#54f6dc','#ffca70','#4df4d9','#6cb8ff','#bd92ff'];
+const palettes=[[[0,115,245],[40,255,222]],[[255,119,24],[255,237,137]],[[16,143,253],[46,255,214]],[[44,88,255],[78,215,255]],[[99,49,255],[217,147,255]]];
+const noise=()=>random()+random()+random()-1.5;
+const clip=x=>min(1,max(0,x));
+const ease=x=>{x=clip(x);return x*x*(3-2*x)};
+
+const points=[],wires=[];
+function strand(level,path,count,spread,colorMix,brightness,opacity){
+ const curve=[];
+ for(let j=0;j<=140;j++)curve.push(path(j*T/140));
+ wires.push({level,curve,opacity});
+ const [lo,hi]=palettes[level];
+ for(let i=0;i<count;i++){
+  const [x,y,z]=path(T*random());
+  const a=random(),power=brightness*(.17+random()**3*2.25)*(a>.987?4:1);
+  const m=clip(colorMix+noise()*.27),r=spread*(.13+random()**4*3.8)*(a<.095?5.8:1);
+  points.push(x+noise()*r,y+noise()*r,z+noise()*r,...lo.map((v,k)=>(v+(hi[k]-v)*m)*power),a,level);
+ }
+}
+const D4=2.45;
+function hopfS3(alpha,phi,t){
+ const ca=cos(alpha),sa=sin(alpha);
+ const x1=ca*cos(t),x2=ca*sin(t),x3=sa*cos(t+phi),x4=sa*sin(t+phi);
+ const sc=1/(1-x4/D4);
+ return [x1*sc,x2*sc,x3*sc];
+}
+strand(1,t=>hopfS3(0,0,t),15000,.017,.61,.93,1);
+for(const {alpha,n,pts,cMix,op,phase} of [
+ {alpha:.28,n:8,pts:640,cMix:.88,op:.44,phase:0},
+ {alpha:.54,n:10,pts:720,cMix:.68,op:.48,phase:.31},
+ {alpha:.80,n:12,pts:780,cMix:.48,op:.52,phase:.16},
+ {alpha:1.06,n:10,pts:720,cMix:.28,op:.48,phase:.47},
+ {alpha:1.32,n:6,pts:600,cMix:.12,op:.46,phase:.26}
+]){
+ for(let j=0;j<n;j++){
+  const phi=phase+j*T/n;
+  strand(2,t=>hopfS3(alpha,phi,t),pts,.011,clip(cMix+.18*cos(phi)),.97,op);
+ }
+}
+function shells(level,radius,n,tilt){
+ for(let i=0;i<n;i++){
+  const u=i*T/n,cu=cos(u),su=sin(u),b=.56*radius,rad=.44*radius;
+  for(let j=0;j<8;j++){
+   const v=j*PI/8;
+   strand(level,t=>{
+    const x=b+rad*cos(t)*cos(v),y=rad*sin(t),z=rad*cos(t)*sin(v),h=y*cu+x*su;
+    return [x*cu-y*su,h*cos(tilt)-z*sin(tilt),h*sin(tilt)+z*cos(tilt)];
+   },230,radius*.012,.5+.48*cos(u),.9,j===0?.62:.19);
+  }
+ }
+}
+shells(3,2.08,14,-.25);
+shells(4,3.48,19,.44);
+const data=new Float32Array(points);points.length=0;
+
+function renderSphereTo(targetCanvas,pos){
+ const W=560,H=560,d=1.35,X=W*.5,Y=H*.5,R=W*.45;
+ targetCanvas.width=W;targetCanvas.height=H;
+ const ctx=targetCanvas.getContext('2d');
+ const off=document.createElement('canvas');off.width=W;off.height=H;const fg=off.getContext('2d');
+ const blur=document.createElement('canvas');blur.width=W/4;blur.height=H/4;const glow=blur.getContext('2d');
+ const buffer=fg.createImageData(W,H),pixels=buffer.data;
+ const open=clip(pos),step=min(2,floor(pos)),frac=pos-step;
+ const interp=(a,b,c,e)=>{const k=[a,b,c,e];return k[step]*(1-frac)+k[step+1]*frac};
+ const zoom=Math.exp(interp(Math.log(.98),Math.log(.84),-Math.log(2.10),-Math.log(3.60)));
+ const a=interp(0,-.44,.16,-.15),b=interp(.14,1.06,.68,.34),r=interp(0,-.28,.15,-.25);
+ const co=cos(a),so=sin(a),cb=cos(b),sb=sin(b),cr=cos(r),sr=sin(r);
+ const xx=co*cr-so*cb*sr,xy=-so*cr-co*cb*sr,xz=sb*sr;
+ const yx=co*sr+so*cb*cr,yy=-so*sr+co*cb*cr,yz=-sb*cr;
+ const zx=so*sb,zy=co*sb,zz=cb;
+ const pt=(x,y,z)=>{const depth=zoom*(zx*x+zy*y+zz*z),m=zoom*R*6/(6-depth);return [X+m*(xx*x+xy*y+xz*z),Y+m*(yx*x+yy*y+yz*z)]};
+ const vis=[0,1,ease(pos/.85),ease((pos-1)/.85),ease((pos-2)/.85)];
+ const wt=[0,1-.78*open-.13*clip(pos-1),1-.64*clip(pos-1)-.20*clip(pos-2),1-.60*clip(pos-2),1];
+ const gain=min(1.65,max(.24,R/300)),bright=[];
+ for(let i=0;i<data.length;i+=8){
+  const level=data[i+7];if(!vis[level])break;
+  const x=data[i],y=data[i+1],z=data[i+2],depth=zoom*(zx*x+zy*y+zz*z),m=zoom*R*6/(6-depth);
+  const u=X+m*(xx*x+xy*y+xz*z),v=Y+m*(yx*x+yy*y+yz*z),ix=floor(u),iy=floor(v);
+  if(ix<1||iy<1||ix>=W-2||iy>=H-2)continue;
+  const dx=u-ix,dy=v-iy,l=gain*wt[level]*vis[level]*max(.18,.92+depth*.76),j=(ix+iy*W)*4;
+  for(let h=0;h<4;h++){
+   const idx=j+(h&1)*4+(h>>1)*4*W,f=l*(h&1?dx:1-dx)*(h>1?dy:1-dy);
+   pixels[idx]+=data[i+3]*f;pixels[idx+1]+=data[i+4]*f;pixels[idx+2]+=data[i+5]*f;pixels[idx+3]=255;
+  }
+  if(data[i+6]>.998)bright.push([u,v,l,i,level]);
+ }
+ fg.putImageData(buffer,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+ ctx.drawImage(off,0,0);
+ glow.drawImage(off,0,0,blur.width,blur.height);
+ for(const w of [1.2,4.6]){
+  glow.filter='blur('+w+'px)';glow.globalCompositeOperation='lighter';glow.drawImage(blur,0,0);
+  glow.filter='none';glow.globalCompositeOperation='source-over';ctx.globalAlpha=.45;ctx.drawImage(blur,0,0,W,H);
+ }
+ ctx.globalAlpha=1;
+ const spot=(x,y,rad,col,al=1)=>{const g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'#fff');g.addColorStop(.13,col);g.addColorStop(.4,col+'65');g.addColorStop(1,col+'00');ctx.globalAlpha=al;ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,2*rad,2*rad);ctx.globalAlpha=1};
+ const dot=(x,y,rad,col)=>{ctx.beginPath();ctx.arc(x,y,rad,0,T);ctx.fillStyle=col;ctx.fill()};
+ const line=(col,al,w=1)=>{ctx.globalAlpha=al;ctx.strokeStyle=col;ctx.lineWidth=w*d;ctx.stroke();ctx.globalAlpha=1};
+ for(const [u,v,l,i,level] of bright)spot(u,v,R*.029,colors[level],min(1,(.68+.25*sin(i))*l));
+ for(const {level,curve,opacity} of wires){
+  if(!vis[level])break;
+  ctx.beginPath();for(const q of curve)ctx.lineTo(...pt(...q));
+  line(colors[level],vis[level]*opacity*(level===1?1:1-.32*clip(pos-level+1)),level===1?1.6:.78);
+ }
+ if(open<1){
+  ctx.globalCompositeOperation='source-over';
+  for(let j=0;j<2;j++){
+   const p1=pt(...hopfS3(0,0,j*PI/2)),p2=pt(...hopfS3(0,0,j*PI/2+PI));
+   ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p2);line('#ffedcd',.32,.92);
+   if(j===0)for(const [x,y] of [p1,p2]){dot(x,y,6.5*d,'#100d0b');dot(x,y,3.8*d,colors[1])}
+  }
+  const [x0,y0]=pt(0,0,0);dot(x0,y0,2.4*d,'#fff6df');
+ }
+ ctx.globalCompositeOperation='lighter';
+ const [px,py]=pt(...hopfS3(0,0,-.59));
+ spot(px,py,30*d,colors[1]);dot(px,py,4.2*d,'#fff');
+}
+document.querySelectorAll('canvas.sphere').forEach(c=>renderSphereTo(c,Number(c.dataset.pos)));
+
+/* Astra's exact cat worked-example widgets */
+const symbolCat=`<svg viewBox="0 0 240 222" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M50 100 Q32 66 37 21 Q39 11 48 17 Q79 33 92 52 Q117 43 148 52 Q168 28 192 17 Q202 12 203 21 Q208 66 190 100 C204 125 206 142 194 161 C179 184 145 202 120 202 C95 202 61 184 46 161 Q29 134 50 100Z"/>
+<path d="M53 45 58 71 M187 45 182 71 M103 66 107 79 M120 63 120 82 M137 66 133 79" stroke-width="2.3" opacity=".7"/>
+<path d="M67 109 Q81 101 99 118 Q76 127 67 109ZM173 109 Q159 101 141 118 Q164 127 173 109Z"/>
+<path d="M83 109V119M157 109V119" stroke-width="5"/>
+<path d="M112 141 Q120 137 128 141 L120 149Z" fill="currentColor"/>
+<path d="M120 149V156 Q111 167 99 160M120 156 Q129 167 141 160 M79 143 12 132 M79 151 7 154 M81 160 24 177 M161 143 228 132 M161 151 233 154 M159 160 216 177" stroke-width="2.6"/>
+</svg>`;
+function catDrawing(kind){
+ const markings=kind==='tux'?`<path class="bib" d="M26 39 Q40 45 54 39 Q53 51 40 62 Q27 51 26 39Z"/><path class="bib" d="M28 87Q34 84 40 87V94H28Z M40 87Q46 85 52 87V94H40Z"/>`:'';
+ const eyes=kind==='toy'?'<path d="M25 19l6 6m0-6-6 6m24-6 6 6m0-6-6 6"/>':'<g class="eyes"><path d="M23 21q5-4 11 2-7 4-11-2Zm34 0q-5-4-11 2 7 4 11-2Z"/><path fill="none" stroke="#111925" d="M29 20v5m22-5v5"/></g>';
+ return `<svg class="animal ${kind}" viewBox="0 0 80 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M57 91C76 90 66 68 76 64Q81 63 77 70C74 77 81 97 51 95"/>
+ <path d="M26 39Q20 49 21 62C7 72 9 94 24 94H56C71 94 73 72 59 62Q60 49 54 39"/>
+ ${markings}
+ <path d="M21 62Q29 64 29 84M59 62Q51 64 51 84M27 56Q32 69 29 86Q25 91 29 94M53 56Q48 69 51 86Q55 91 51 94M40 66V94"/>
+ <path d="M19 17 18 3Q18 1 20 2L31 10Q40 7 49 10L60 2Q62 1 62 3L61 17C69 31 56 42 40 42S11 31 19 17Z"/>
+ ${eyes}
+ <path d="M37 28h6l-3 3Zm3 3q-2 4-6 2m6-2q2 4 6 2M25 29 8 27M25 32 9 36M55 29 72 27M55 32 71 36"/>
+ ${kind==='toy'?'<path stroke-dasharray="3 4" stroke-width="2.4" d="M23 49Q40 56 57 49M21 62Q40 69 59 62M22 76Q40 83 58 76"/><path d="M39 43 29 39v11l10-5 12 5V39Z" fill="currentColor"/>':''}
+ </svg>`;
+}
+
+document.getElementById('cat0').innerHTML=
+ '<div class="s1-trio">'+
+  '<div class="s1-item">'+symbolCat+'<small>Icon</small></div>'+
+  '<div class="s1-item"><span class="word">cat</span><small>Word</small></div>'+
+  '<div class="s1-item"><span class="bit">1</span><small>Bit</small></div>'+
+ '</div>';
+
+document.getElementById('cat1').innerHTML=
+ '<div class="s3-indiv">'+
+  catDrawing('tux')+
+  '<div class="s3-traits">'+
+   '<div class="s3-trait"><i></i><span>Amber eyes</span></div>'+
+   '<div class="s3-trait"><i></i><span>White chest</span></div>'+
+   '<div class="s3-trait"><i></i><span>White paws</span></div>'+
+  '</div>'+
+ '</div>';
+
+document.getElementById('cat2').innerHTML=
+ '<div class="s7-wrap">'+
+  '<div class="s7-legend"><span class="leg-solid">━ Living</span><span class="leg-dash">╌ Cat-shaped</span></div>'+
+  '<div class="category"><div class="bound-outer"></div><div class="bound-inner"></div>'+['tux','kitten','toy'].map(catDrawing).join('')+'</div>'+
+ '</div>';
+
+document.getElementById('cat3').innerHTML=
+ '<div class="s15-split">'+
+  '<div class="s15-half"><span class="s15-tag">Eyes only</span><div class="s15-eyes">'+catDrawing('tux')+catDrawing('black')+'</div></div>'+
+  '<span class="s15-div">⊥</span>'+
+  '<div class="s15-half"><span class="s15-tag bright">Full view</span><div class="s15-full">'+catDrawing('tux')+catDrawing('black')+'</div></div>'+
+ '</div>';
+</script>
 </body>
 </html>

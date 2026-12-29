@@ -4,11 +4,11 @@
 
 Pure Lean 4.37.1 core · Zero Mathlib · Zero external dependencies · Zero `sorry` · Zero custom axioms · Zero `Classical.choice` or `propext` (**315 / 322 literally axiom-free**).
 
-- **Interactive Presentation:** [faltz009.github.io/geometrical-theory-of-communication](https://faltz009.github.io/geometrical-theory-of-communication/) (served from [docs/](docs/))
+- **Visual Overview:** [faltz009.github.io/geometrical-theory-of-communication](https://faltz009.github.io/geometrical-theory-of-communication/) (served from [docs/](docs/))
 - **Noiseless Dimensional Folding & Noisy-Channel Suite:** [noiseless-dimensional-folding/](noiseless-dimensional-folding/README.md)
 - **Protocol Implementation:** [Closure SDK](https://github.com/faltz009/Closure-SDK)
 
-![The Shape of the Geometric Tower — Concentric Hopf Fibration Tower](assets/the-shape.png)
+![How much geometry do you need to preserve a meaning? — The Four Layers of Information](assets/four-layers-of-meaning.png)
 
 ---
 
@@ -171,7 +171,7 @@ The core layers form a clean import chain (`RelationalLaws → QuarterTurn → C
 - [IdentityGenerator.lean](IdentityGenerator.lean), [Audit.lean](Audit.lean) & [FullAudit.lean](FullAudit.lean) — root library, headline audit, and automated 322-theorem axiom gate (zero `sorry`, zero custom axioms, zero `Classical.choice`, zero `propext`).
 - [noiseless-dimensional-folding/](noiseless-dimensional-folding/README.md) — animated demonstration, observer-irreducibility guide & verification suite covering **Noiseless Dimensional Folding (`S¹ → S³ → S⁷ → S¹⁵ → 2ⁿ`)**, **Any-Block Octonionic Fold-Back Decoding**, **exact orthogonal ML noise projection & the Irreducibility–Uncheckability Duality**, **sharp worst-case view bounds**, and the **universal `β_c = 2` sedenion folding transition**.
 - [important-theorems/](important-theorems/README.md) — extended derivations, numerical phase-transition verifications, and open research directions.
-- [docs/](docs/) — static interactive scrolling presentation served at [faltz009.github.io/geometrical-theory-of-communication](https://faltz009.github.io/geometrical-theory-of-communication/).
+- [docs/](docs/) — self-contained visual overview served at [faltz009.github.io/geometrical-theory-of-communication](https://faltz009.github.io/geometrical-theory-of-communication/) (previous scrolling deck preserved under [docs/deck/](docs/deck/)).
 
 ---
 

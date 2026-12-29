@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 1000" width="1760" height="1000" font-family="DejaVu Sans, Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="bgGlow" cx="28%" cy="51%" r="58%">
+      <stop offset="0%" stop-color="#132238" stop-opacity="1"/>
+      <stop offset="55%" stop-color="#0D1526" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#080D18" stop-opacity="1"/>
+    </radialGradient>
+
+    <radialGradient id="s15Fill" cx="50%" cy="50%" r="50%">
+      <stop offset="72%" stop-color="#F59E0B" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.14"/>
+    </radialGradient>
+    <radialGradient id="s7Fill" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#A78BFA" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.18"/>
+    </radialGradient>
+    <radialGradient id="s3Fill" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="#FBBF24" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.22"/>
+    </radialGradient>
+    <radialGradient id="s1Fill" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.30"/>
+    </radialGradient>
+
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowUp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <!-- Background & subtle grid -->
+  <rect width="1760" height="1000" fill="url(#bgGlow)"/>
+  <g stroke="#18243A" stroke-width="1" opacity="0.45">
+    <line x1="0" y1="100" x2="1760" y2="100"/>
+    <line x1="0" y1="200" x2="1760" y2="200"/>
+    <line x1="0" y1="300" x2="1760" y2="300"/>
+    <line x1="0" y1="400" x2="1760" y2="400"/>
+    <line x1="0" y1="500" x2="1760" y2="500"/>
+    <line x1="0" y1="600" x2="1760" y2="600"/>
+    <line x1="0" y1="700" x2="1760" y2="700"/>
+    <line x1="0" y1="800" x2="1760" y2="800"/>
+    <line x1="0" y1="900" x2="1760" y2="900"/>
+    <line x1="160" y1="0" x2="160" y2="1000"/>
+    <line x1="320" y1="0" x2="320" y2="1000"/>
+    <line x1="480" y1="0" x2="480" y2="1000"/>
+    <line x1="640" y1="0" x2="640" y2="1000"/>
+    <line x1="800" y1="0" x2="800" y2="1000"/>
+    <line x1="960" y1="0" x2="960" y2="1000"/>
+    <line x1="1120" y1="0" x2="1120" y2="1000"/>
+    <line x1="1280" y1="0" x2="1280" y2="1000"/>
+    <line x1="1440" y1="0" x2="1440" y2="1000"/>
+    <line x1="1600" y1="0" x2="1600" y2="1000"/>
+  </g>
+
+  <!-- Title Bar -->
+  <text x="58" y="52" fill="#F8FAFC" font-size="25" font-weight="700" letter-spacing="1.1">A GEOMETRICAL THEORY OF INFORMATION &amp; REPRESENTATION</text>
+  <text x="58" y="80" fill="#94A3B8" font-size="14.8">The Identity Generator: Difference → Order → Context → Complementarity (S¹ ⊂ S³ ⊂ S⁷ ⊂ S¹⁵)</text>
+  <line x1="58" y1="96" x2="1702" y2="96" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- ================================================================== -->
+  <!-- LEFT SIDE: CONCENTRIC HOPF ONION (cx = 445, cy = 505)              -->
+  <!-- ================================================================== -->
+
+  <!-- Faint 32D+ outer halo -->
+  <circle cx="445" cy="505" r="382" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="3,7" opacity="0.65"/>
+  <text x="46" y="176" fill="#64748B" font-size="11.5" font-style="italic" text-anchor="start">32D+: nothing new breaks</text>
+  <text x="46" y="192" fill="#64748B" font-size="11.5" font-style="italic" text-anchor="start">(2ᵏ observers repeat recovery)</text>
+
+  <!-- Shell 4: S15 (16D Sedenions) — r = 356 -->
+  <circle cx="445" cy="505" r="356" fill="url(#s15Fill)" stroke="#F59E0B" stroke-width="2.6"/>
+
+  <!-- Exact 45° / -45° 1/2 Balance Diagonals -->
+  <line x1="193" y1="757" x2="697" y2="253" stroke="#F59E0B" stroke-width="1.7" stroke-dasharray="6,5" opacity="0.8"/>
+  <line x1="193" y1="253" x2="697" y2="757" stroke="#38BDF8" stroke-width="1.7" stroke-dasharray="6,5" opacity="0.8"/>
+
+  <!-- Shell 3: S7 (8D Octonions — Every Possible Combination) — r = 256 -->
+  <circle cx="445" cy="505" r="256" fill="url(#s7Fill)" stroke="#A78BFA" stroke-width="2.5"/>
+
+  <!-- Shell 2: S3 (4D Quaternions — Physical Realization) — r = 158 -->
+  <circle cx="445" cy="505" r="158" fill="url(#s3Fill)" stroke="#FBBF24" stroke-width="2.4"/>
+  <ellipse cx="445" cy="505" rx="158" ry="48" fill="none" stroke="#FBBF24" stroke-width="1.1" opacity="0.38"/>
+  <ellipse cx="445" cy="505" rx="48" ry="158" fill="none" stroke="#FBBF24" stroke-width="1.1" opacity="0.38"/>
+
+  <!-- Shell 1 (Core): S1 (2D Complex — One Closed Measurement) — r = 64 -->
+  <circle cx="445" cy="505" r="64" fill="url(#s1Fill)" stroke="#38BDF8" stroke-width="3"/>
+  <line x1="381" y1="505" x2="509" y2="505" stroke="#7DD3FC" stroke-width="1.8"/>
+  <line x1="445" y1="441" x2="445" y2="569" stroke="#7DD3FC" stroke-width="1.8"/>
+  <polyline points="445,492 458,492 458,505" fill="none" stroke="#E0F2FE" stroke-width="1.6"/>
+  <text x="496" y="499" fill="#E0F2FE" font-size="12.5" font-weight="700">1</text>
+  <text x="452" y="458" fill="#E0F2FE" font-size="12.5" font-weight="700">i</text>
+  <text x="388" y="499" fill="#7DD3FC" font-size="11.5">-1</text>
+  <text x="451" y="562" fill="#7DD3FC" font-size="11.5">-i</text>
+
+  <!-- 90-degree angle marker between the two 45° diagonals -->
+  <polyline points="434,516 445,527 456,516" fill="none" stroke="#FDE68A" stroke-width="1.6" opacity="0.9"/>
+
+  <!-- Clean Shell Badges -->
+  <rect x="323" y="135" width="244" height="26" rx="5" fill="#0B1220" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="445" y="152" fill="#FCD34D" font-size="12.2" font-weight="700" text-anchor="middle">S¹⁵ (16D) · COMPLEMENTARITY</text>
+
+  <rect x="331" y="236" width="228" height="24" rx="5" fill="#0B1220" stroke="#A78BFA" stroke-width="1.2"/>
+  <text x="445" y="252" fill="#DDD6FE" font-size="11.8" font-weight="700" text-anchor="middle">S⁷ (8D) · LOSSLESS CEILING</text>
+
+  <rect x="341" y="335" width="208" height="24" rx="5" fill="#0B1220" stroke="#FBBF24" stroke-width="1.2"/>
+  <text x="445" y="351" fill="#FEF08A" font-size="11.8" font-weight="700" text-anchor="middle">S³ (3+1) · CAUSAL ORDER</text>
+
+  <rect x="399" y="576" width="92" height="22" rx="4" fill="#0B1220" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="445" y="591" fill="#BAE6FD" font-size="11.5" font-weight="700" text-anchor="middle">S¹ (1 ⊥ i)</text>
+
+  <!-- 45° / 1/2 Balance Diagonal Label -->
+  <rect x="498" y="378" width="136" height="22" rx="4" fill="#0B1220" stroke="#F59E0B" stroke-width="1" opacity="0.95"/>
+  <text x="566" y="393" fill="#FDE68A" font-size="11" font-weight="700" text-anchor="middle">45° · 1/2 LINE (ζ)</text>
+
+  <!-- Opposite -A node (180° from A) -->
+  <circle cx="697" cy="253" r="7" fill="#0B1220" stroke="#94A3B8" stroke-width="2"/>
+  <circle cx="697" cy="253" r="2.5" fill="#94A3B8"/>
+  <text x="710" y="247" fill="#94A3B8" font-size="12" font-weight="700">-A (180°)</text>
+  <text x="710" y="262" fill="#64748B" font-size="11">still blind</text>
+
+  <!-- Observer A node (lower-left 225°) -->
+  <circle cx="193" cy="757" r="10" fill="#0B1220" stroke="#F59E0B" stroke-width="2.5"/>
+  <circle cx="193" cy="757" r="4" fill="#FCD34D"/>
+  <text x="176" y="778" fill="#FCD34D" font-size="13" font-weight="700" text-anchor="end">Reference A = (u, v)</text>
+  <text x="176" y="795" fill="#94A3B8" font-size="11.5" text-anchor="end">sees one bright 3+1 face</text>
+  <text x="176" y="811" fill="#94A3B8" font-size="11.5" text-anchor="end">blind to its twin (A·X = 0)</text>
+
+  <!-- Partner A' node (lower-right 315° — EXACT 90° from A) -->
+  <circle cx="697" cy="757" r="10" fill="#0B1220" stroke="#38BDF8" stroke-width="2.5"/>
+  <circle cx="697" cy="757" r="4" fill="#7DD3FC"/>
+  <text x="713" y="782" fill="#7DD3FC" font-size="13" font-weight="700" text-anchor="start">Partner A' = (u, -v)</text>
+  <text x="713" y="799" fill="#94A3B8" font-size="11.5" text-anchor="start">90° complementary frame</text>
+  <text x="713" y="815" fill="#94A3B8" font-size="11.5" text-anchor="start">sees A's blind spot at 100%</text>
+
+  <!-- 90° Orthogonality Arc between A and A' -->
+  <path d="M 355 854 Q 445 890 535 854" fill="none" stroke="#E2E8F0" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <rect x="380" y="857" width="130" height="22" rx="4" fill="#0B1220" stroke="#64748B" stroke-width="1"/>
+  <text x="445" y="872" fill="#F8FAFC" font-size="11.5" font-weight="700" text-anchor="middle">A ⊥ A' (EXACT 90°)</text>
+
+  <!-- Closure Loop Arrow: S15 -> S7 -> S3 -> S1 -->
+  <path d="M 183 744 C 86 642, 94 474, 198 465 C 250 460, 290 490, 378 503" fill="none" stroke="#F59E0B" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+  <rect x="40" y="456" width="158" height="54" rx="6" fill="#0B1220" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="119" y="474" fill="#FCD34D" font-size="11.2" font-weight="700" text-anchor="middle">THE LOOP</text>
+  <text x="119" y="490" fill="#E2E8F0" font-size="10.8" text-anchor="middle">S¹⁵ → S⁷ → S³ → S¹</text>
+  <text x="119" y="504" fill="#94A3B8" font-size="9.6" text-anchor="middle">G₂ folds 16D back to 1 ⊥ i</text>
+
+  <!-- Clean leader lines from each shell to its card -->
+  <polyline points="640,204 845,192 945,192" fill="none" stroke="#F59E0B" stroke-width="1.7" opacity="0.85"/>
+  <circle cx="640" cy="204" r="4.5" fill="#F59E0B"/>
+
+  <polyline points="682,405 845,392 945,392" fill="none" stroke="#A78BFA" stroke-width="1.7" opacity="0.85"/>
+  <circle cx="682" cy="405" r="4.5" fill="#A78BFA"/>
+
+  <polyline points="592,560 845,582 945,582" fill="none" stroke="#FBBF24" stroke-width="1.7" opacity="0.85"/>
+  <circle cx="592" cy="560" r="4.5" fill="#FBBF24"/>
+
+  <polyline points="500,538 835,738 945,738" fill="none" stroke="#38BDF8" stroke-width="1.7" opacity="0.85"/>
+  <circle cx="500" cy="538" r="4.5" fill="#38BDF8"/>
+
+  <!-- UPWARD ENGINE SPINE BETWEEN ONION AND CARDS (rendered cleanly on top!) -->
+  <line x1="896" y1="840" x2="896" y2="145" stroke="#64748B" stroke-width="2" marker-end="url(#arrowUp)"/>
+  <g transform="translate(896, 495) rotate(-90)">
+    <rect x="-198" y="-13" width="396" height="26" rx="5" fill="#0B1220" stroke="#475569" stroke-width="1.2"/>
+    <text x="0" y="4" fill="#E2E8F0" font-size="11.5" font-weight="700" text-anchor="middle" letter-spacing="0.6">KEEP PERPENDICULARITY &amp; SYMMETRY → DOUBLE</text>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- RIGHT SIDE: 4 CLEAR HYPOTHESIS & PROOF CARDS (x = 945)             -->
+  <!-- ================================================================== -->
+
+  <!-- Card 4: S15 (16D — Complementarity, Zeta & Phase Transitions) -->
+  <rect x="945" y="114" width="757" height="172" rx="10" fill="#0F172A" stroke="#F59E0B" stroke-width="1.9"/>
+  <rect x="945" y="114" width="8" height="172" rx="3" fill="#F59E0B"/>
+  <text x="974" y="149" fill="#FCD34D" font-size="18" font-weight="700">4. S¹⁵ (16D = 8 + 8) — Complementarity, Zeta &amp; Phase Transitions</text>
+  <text x="974" y="185" fill="#E2E8F0" font-size="14.4">Every imaginary balanced orthogonal pair looks identical under G₂: content drops</text>
+  <text x="974" y="208" fill="#E2E8F0" font-size="14.4">out, leaving irreducible identity. One view goes blind (A · X = 0); 90° A' sees 100%.</text>
+  <text x="974" y="242" fill="#FDE68A" font-size="14" font-weight="600">One 1/2-balance zero law governs Zeta/primality (Re(s) = 1/2) &amp; phase transitions (T꜀).</text>
+  <text x="974" y="268" fill="#94A3B8" font-size="12.6">Above 16D, 2ᵏ frames fold any 2ⁿ space without loss (orthogonal ⟺ 1/2-balanced).</text>
+
+  <!-- HURWITZ CEILING DIVIDER -->
+  <line x1="945" y1="302" x2="1702" y2="302" stroke="#F43F5E" stroke-width="1.6" stroke-dasharray="6,4" opacity="0.85"/>
+  <rect x="1176" y="290" width="296" height="23" rx="4" fill="#0B1220" stroke="#F43F5E" stroke-width="1.1"/>
+  <text x="1324" y="305" fill="#FDA4AF" font-size="11.5" font-weight="700" text-anchor="middle">HURWITZ CEILING · LIMIT OF ONE REFERENCE</text>
+
+  <!-- Card 3: S7 (8D = 4 + 4 — Context & Abstraction) -->
+  <rect x="945" y="322" width="757" height="156" rx="10" fill="#0F172A" stroke="#A78BFA" stroke-width="1.9"/>
+  <rect x="945" y="322" width="8" height="156" rx="3" fill="#A78BFA"/>
+  <text x="974" y="357" fill="#DDD6FE" font-size="18" font-weight="700">3. S⁷ (8D = 4 + 4) — Concepts &amp; Context</text>
+  <text x="974" y="394" fill="#E2E8F0" font-size="14.4">Identity + opposition + context: two 3 + 1 frames whose relation survives rotation.</text>
+  <text x="974" y="427" fill="#DDD6FE" font-size="14" font-weight="600">Order at S³ becomes grouping at S⁷ ((ab)ℓ = a(bℓ) ⟺ ab = ba) — zero blind spots.</text>
+  <text x="974" y="455" fill="#CBD5E1" font-size="13.2">Widest lossless lens into an unbounded 2ⁿ space; 16D's zeros are its symmetries (G₂).</text>
+
+  <!-- Card 2: S3 (3 + 1 = 2 + 2 — Sequential Spacetime) -->
+  <rect x="945" y="502" width="757" height="156" rx="10" fill="#0F172A" stroke="#FBBF24" stroke-width="1.9"/>
+  <rect x="945" y="502" width="8" height="156" rx="3" fill="#FBBF24"/>
+  <text x="974" y="537" fill="#FEF08A" font-size="18" font-weight="700">2. S³ (4D = 2 + 2) — Sequential Spacetime (3 + 1)</text>
+  <text x="974" y="574" fill="#E2E8F0" font-size="14.4">Order matters (ab ≠ ba), while parenthesization leaves the result unchanged.</text>
+  <text x="974" y="607" fill="#FEF08A" font-size="14" font-weight="600">The ONLY shell in the infinite 2ⁿ tower with both (ab ≠ ba, (ab)c = a(bc)) — why 3 + 1.</text>
+  <text x="974" y="635" fill="#CBD5E1" font-size="13.2">Inside any single 16D frame, one bright 3 + 1 world instantiates while its twin hides.</text>
+
+  <!-- Card 1: S1 (2D = 1 + 1 — The Minimal Measurement) -->
+  <rect x="945" y="682" width="757" height="196" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.9"/>
+  <rect x="945" y="682" width="8" height="196" rx="3" fill="#38BDF8"/>
+  <text x="974" y="717" fill="#BAE6FD" font-size="18" font-weight="700">1. S¹ (2D = 1 + 1) — The Minimal Measurement (1 ⊥ i)</text>
+  <text x="974" y="754" fill="#E2E8F0" font-size="14.5">To exist is to interact: fix a reference (1), move perpendicularly (i = linearization),</text>
+  <text x="974" y="778" fill="#E2E8F0" font-size="14.5">and close the loop (e<tspan baseline-shift="super" font-size="10.5">iπ</tspan> + 1 = 0). Unique minimum distinction with exact -1.</text>
+  <text x="974" y="814" fill="#BAE6FD" font-size="14" font-weight="600">Generates every Boolean gate &amp; Turing step — observer and information swap roles.</text>
+  <text x="974" y="852" fill="#7DD3FC" font-size="12.2">Machine-checked in pure Lean 4.37.1 · 5 linear layers · 300 theorems · zero Mathlib · zero sorry · zero custom axioms.</text>
+
+  <!-- ================================================================== -->
+  <!-- BOTTOM SUMMARY BAR                                                 -->
+  <!-- ================================================================== -->
+  <rect x="58" y="918" width="1644" height="54" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1.4"/>
+  <text x="880" y="950" fill="#F8FAFC" font-size="14.2" font-weight="600" text-anchor="middle">
+    <tspan fill="#38BDF8">S¹ · Difference (1+1)</tspan><tspan fill="#64748B">&#160;&#160;⟶&#160;&#160;</tspan><tspan fill="#FEF08A">S³ · Order (3+1)</tspan><tspan fill="#64748B">&#160;&#160;⟶&#160;&#160;</tspan><tspan fill="#C4B5FD">S⁷ · Context (4+4)</tspan><tspan fill="#64748B">&#160;&#160;⟶&#160;&#160;</tspan><tspan fill="#FBBF24">S¹⁵ · Complementarity, Zeta &amp; Criticality (8+8)</tspan>
+  </text>
+</svg>

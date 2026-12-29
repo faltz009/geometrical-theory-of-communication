@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noiseless Dimensional Folding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #03080b; overflow: hidden; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+
+  #controls {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    width: min(980px, calc(100vw - 28px));
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+    padding: 9px 16px; border-radius: 24px;
+    background: rgba(7, 16, 22, 0.84); border: 1px solid rgba(155, 206, 214, 0.22);
+    backdrop-filter: blur(8px);
+    font: 500 13px/1 "Segoe UI", Ubuntu, Roboto, Arial, sans-serif;
+    color: #c6d3d0; z-index: 10; box-sizing: border-box;
+  }
+  #controls.hidden { display: none; }
+  #playBtn {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(86, 245, 219, 0.4);
+    background: rgba(86, 245, 219, 0.08); color: #56f5db; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex: none; padding: 0;
+  }
+  #playBtn:hover { background: rgba(86, 245, 219, 0.18); }
+  #trackWrap { position: relative; flex: 1 1 180px; height: 28px; display: flex; align-items: center; cursor: pointer; }
+  #track { position: relative; width: 100%; height: 4px; border-radius: 2px; background: rgba(184, 234, 244, 0.18); }
+  #fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px; background: #56f5db; box-shadow: 0 0 8px rgba(86, 245, 219, 0.6); }
+  #knob {
+    position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%;
+    background: #eef1ea; border: 2px solid #56f5db; transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(86, 245, 219, 0.8); pointer-events: none;
+  }
+  .marker {
+    position: absolute; top: 50%; width: 2px; height: 10px; background: rgba(255, 206, 121, 0.55);
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  #chapters { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; flex: none; }
+  .chap {
+    border: 1px solid rgba(155, 206, 214, 0.22); background: transparent; color: #9db2b0;
+    border-radius: 999px; padding: 5px 8px; font: 600 11px/1 "Segoe UI", Ubuntu, Roboto, Arial, sans-serif;
+    letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+  }
+  .chap:hover, .chap.active { border-color: #56f5db; color: #eef1ea; background: rgba(86, 245, 219, 0.14); }
+  #timeLbl { min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; color: #9db2b0; flex: none; }
+  @media (max-width: 720px) {
+    #controls { bottom: 12px; padding: 8px 12px; border-radius: 18px; }
+    #chapters { width: 100%; order: 3; }
+    .chap { padding: 5px 7px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="controls">
+  <button id="playBtn" title="Play / Pause (Space)" aria-label="Play or pause">❚❚</button>
+  <div id="trackWrap">
+    <div id="track">
+      <div id="fill"></div>
+      <div id="knob"></div>
+    </div>
+  </div>
+  <div id="chapters"></div>
+  <div id="timeLbl">0.0 / 78s</div>
+</div>
+<script>
+/* Noiseless Dimensional Folding — Landscape 16:9 & Auto-Responsive Mobile Portrait 9:16 (?ratio=9:16).
+   First-principles structure:
+     Condition: Difference (perpendicularity, 90°) + Sameness (symmetry) -> closed into Euler's minimal loop (S¹).
+     Stacking rule: each doubling pairs two copies of the previous frame under one shared scalar (1),
+                    turning the second reference 90° into the new perpendicular direction:
+                    S¹ (1+1) -> S³ (3+1) -> S⁷ (7+1) -> S¹⁵ (15+1).
+     0.0 –  5.0s:  Preamble — big centered question over low-opacity background unfolding & folding Hopf tower.
+     5.0 – 15.5s:  S¹ (1 + 1) — Minimal identity (Euler's loop): 90° vs blending (< 90°).
+    15.5 – 26.5s:  S¹ -> S³ (3 + 1) — Order collapses on one loop & flat 3D collides -> 4D Hopf fibration.
+    26.5 – 40.5s:  S³ -> S⁷ (7 + 1) — Grouping collapses inside one 4D frame -> 8D nested fibration separates them.
+     40.5 – 49.0s:  S¹⁵ (15 + 1) — Zero divisors: two nonzero numbers multiply and give zero (A · B = 0).
+     49.0 – 56.5s:  S¹⁵ Complementarity — a second 90° perspective recovers 100% of what vanished.
+     56.5 – 64.5s:  Folding Into One Pole — with every distinction preserved, BOTH paired 16D views fold together
+                    into ONE single pole (1) of a fresh minimal loop, with i open at 90° for any other identity.
+     64.5 – 72.0s:  Lossless Unfolding & Recursion — pole 1 unfolds right back out into the exact 16D pair (0% lost),
+                    then doubles into 32D (4 complementary views) to show the same rule repeating at every dimension.
+     72.0 – 78.0s:  Recursive Folding at Any Dimension — all 4 views (32D) fold cleanly back into ONE single pole (1):
+                    any 2ⁿ identity whose required distinctions are preserved folds into one pole and unfolds without loss.
+   Space pauses; Left/Right arrows step ±2s; click or drag scrub bar; ?t=seconds freezes; ?ratio=9:16 previews portrait. */
+
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const PI = Math.PI, TAU = PI * 2;
+const { cos, sin, sqrt, min, max, floor, atan2 } = Math;
+
+const COL = {
+  gold: "#ffce79", mint: "#56f5db", blue: "#77bdff", violet: "#c4a2ff",
+  coral: "#ff8e72", ice: "#b8eaf4", paper: "#eef1ea", soft: "#c6d3d0", dim: "#738987"
+};
+const LEVEL_COL = ["#54f6dc", "#ffca70", "#4df4d9", "#6cb8ff", "#bd92ff"];
+const PALETTES = [
+  [[0, 115, 245], [40, 255, 222]],
+  [[255, 119, 24], [255, 237, 137]],   // Level 1: S¹ gold
+  [[16, 143, 253], [46, 255, 214]],    // Level 2: S³ mint/cyan
+  [[44, 88, 255], [78, 215, 255]],     // Level 3: S⁷ blue
+  [[99, 49, 255], [217, 147, 255]]     // Level 4: S¹⁵ violet
+];
+const SERIF = '"EB Garamond", Georgia, serif';
+const LABEL = '"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", Arial, sans-serif';
+
+const q = new URLSearchParams(location.search);
+const FREEZE = q.has("t") ? parseFloat(q.get("t")) : null;
+const RENDER_W = q.has("rw") ? parseInt(q.get("rw"), 10) : null;
+const RENDER_H = q.has("rh") ? parseInt(q.get("rh"), 10) : null;
+const FORCE_RATIO = q.get("ratio") || "";
+const SHORTS_SAFE = q.get("safe") === "shorts";
+const HEADLESS = !!(RENDER_W && RENDER_H);
+
+const controlsEl = document.getElementById("controls");
+if (HEADLESS) controlsEl.classList.add("hidden");
+
+const off = document.createElement("canvas"), fg = off.getContext("2d");
+const blur = document.createElement("canvas"), glowCtx = blur.getContext("2d");
+const miniC = document.createElement("canvas"), miniCtx = miniC.getContext("2d");
+const miniBlur = document.createElement("canvas"), miniBlurCtx = miniBlur.getContext("2d");
+const MINI_SZ = 460;
+miniC.width = MINI_SZ; miniC.height = MINI_SZ;
+miniBlur.width = MINI_SZ / 4; miniBlur.height = MINI_SZ / 4;
+const miniBuf = miniCtx.createImageData(MINI_SZ, MINI_SZ);
+const miniPix = miniBuf.data;
+
+let PORTRAIT = false, VW = 1920, VH = 1080;
+let STAGE_X = 960, STAGE_Y = 448, STAGE_RAD = 338;
+let W = 1920, H = 1080, scaleUI = 1, oxUI = 0, oyUI = 0;
+let CX = 960, CY = 448, RAD = 338;
+let buffer = null, pixels = null;
+
+function resize() {
+  if (HEADLESS) {
+    W = cv.width = off.width = RENDER_W;
+    H = cv.height = off.height = RENDER_H;
+    PORTRAIT = FORCE_RATIO === "9:16" || (RENDER_H > RENDER_W);
+  } else {
+    const dpr = min(2, max(1.2, devicePixelRatio || 1));
+    W = cv.width = off.width = Math.round(innerWidth * dpr);
+    H = cv.height = off.height = Math.round(innerHeight * dpr);
+    PORTRAIT = FORCE_RATIO === "9:16" || (FORCE_RATIO !== "16:9" && innerHeight > innerWidth * 1.05);
+  }
+  if (PORTRAIT) {
+    VW = 1080; VH = 1920;
+    STAGE_X = 540; STAGE_Y = SHORTS_SAFE ? 876 : 905; STAGE_RAD = SHORTS_SAFE ? 324 : 336;
+  } else {
+    VW = 1920; VH = 1080;
+    STAGE_X = 960; STAGE_Y = 448; STAGE_RAD = 338;
+  }
+  scaleUI = min(W / VW, H / VH);
+  oxUI = (W - VW * scaleUI) / 2;
+  oyUI = (H - VH * scaleUI) / 2;
+  CX = oxUI + STAGE_X * scaleUI;
+  CY = oyUI + STAGE_Y * scaleUI;
+  RAD = STAGE_RAD * scaleUI;
+  buffer = fg.createImageData(W, H);
+  pixels = buffer.data;
+  blur.width = max(1, floor(W / 4));
+  blur.height = max(1, floor(H / 4));
+}
+addEventListener("resize", resize); resize();
+
+const PRE = 5.0; // Preamble: big centered question over dim unfolding/folding background
+const P = 78.0;  // Complete 78s loop including single-pole fold, lossless unfold, and recursive 32D -> 2ⁿ fold
+let paused = FREEZE !== null, tP = FREEZE !== null ? FREEZE : 0, t0 = performance.now() - tP * 1000;
+
+const clip = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const sm = u => { u = clip(u); return u * u * (3 - 2 * u); };
+const seg = (t, a, b) => sm((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+
+/* ---------- Interactive Scrub Bar & Chapter Buttons ---------- */
+const CHAPTERS = [
+  { name: "Intro",       t: 0.0         },
+  { name: "2D",          t: PRE         },
+  { name: "4D",          t: PRE + 10.5  },
+  { name: "4D→8D",       t: PRE + 21.5  },
+  { name: "8D",          t: PRE + 28.0  },
+  { name: "16D",         t: PRE + 35.5  },
+  { name: "2 Views",     t: PRE + 44.0  },
+  { name: "Fold",        t: PRE + 51.5  },
+  { name: "Unfold · 2ⁿ", t: PRE + 59.5  }
+];
+const playBtn = document.getElementById("playBtn");
+const trackWrap = document.getElementById("trackWrap");
+const trackEl = document.getElementById("track");
+const fillEl = document.getElementById("fill");
+const knobEl = document.getElementById("knob");
+const timeLbl = document.getElementById("timeLbl");
+const chapWrap = document.getElementById("chapters");
+
+const chapBtns = CHAPTERS.map(ch => {
+  if (ch.t > 0) {
+    const mk = document.createElement("div");
+    mk.className = "marker";
+    mk.style.left = `${(ch.t / P) * 100}%`;
+    trackEl.appendChild(mk);
+  }
+  const b = document.createElement("button");
+  b.className = "chap";
+  b.textContent = ch.name;
+  b.addEventListener("click", () => seekTo(ch.t + 0.1));
+  chapWrap.appendChild(b);
+  return { ...ch, el: b };
+});
+
+function setPaused(val) {
+  paused = val;
+  playBtn.textContent = paused ? "▶" : "❚❚";
+  if (!paused) t0 = performance.now() - tP * 1000;
+}
+function seekTo(sec) {
+  tP = ((sec % P) + P) % P;
+  t0 = performance.now() - tP * 1000;
+  drawFrame(tP);
+  updateControlsUI(tP);
+}
+function updateControlsUI(t) {
+  if (HEADLESS) return;
+  const pct = (t / P) * 100;
+  fillEl.style.width = `${pct}%`;
+  knobEl.style.left = `${pct}%`;
+  timeLbl.textContent = `${t.toFixed(1)} / ${P.toFixed(0)}s`;
+  let activeIdx = 0;
+  for (let i = 0; i < chapBtns.length; i++) if (t >= chapBtns[i].t) activeIdx = i;
+  chapBtns.forEach((c, i) => c.el.classList.toggle("active", i === activeIdx));
+}
+
+playBtn.addEventListener("click", () => setPaused(!paused));
+let dragging = false;
+function scrubFromEvent(e) {
+  const rect = trackEl.getBoundingClientRect();
+  const u = clip((e.clientX - rect.left) / rect.width);
+  seekTo(u * P);
+}
+trackWrap.addEventListener("pointerdown", e => {
+  dragging = true;
+  trackWrap.setPointerCapture(e.pointerId);
+  scrubFromEvent(e);
+});
+trackWrap.addEventListener("pointermove", e => { if (dragging) scrubFromEvent(e); });
+trackWrap.addEventListener("pointerup", () => { dragging = false; });
+addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); setPaused(!paused); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); seekTo(tP + 2.0); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); seekTo(tP - 2.0); }
+});
+
+/* ---------- Build ONE single connected Hopf fibration scene ---------- */
+let seed = 192;
+function rand() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+const noise = () => rand() + rand() + rand() - 1.5;
+
+const rawPts = [], wires = [];
+
+function strand(level, path, count, spread, colorMix, brightness, opacity) {
+  const curve = [];
+  for (let j = 0; j <= 120; j++) curve.push(path(j * TAU / 120));
+  wires.push({ level, curve, opacity });
+  const [lo, hi] = PALETTES[level];
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = path(TAU * rand());
+    const a = rand();
+    const power = brightness * (0.20 + rand() ** 3 * 2.1) * (a > 0.985 ? 3.4 : 1);
+    const m = clip(colorMix + noise() * 0.25);
+    const r = spread * (0.14 + rand() ** 4 * 3.2) * (a < 0.08 ? 4.8 : 1);
+    rawPts.push(
+      x + noise() * r, y + noise() * r, z + noise() * r,
+      (lo[0] + (hi[0] - lo[0]) * m) * power,
+      (lo[1] + (hi[1] - lo[1]) * m) * power,
+      (lo[2] + (hi[2] - lo[2]) * m) * power,
+      a, level
+    );
+  }
+}
+
+/* True Hopf fibration S¹ ↪ S³ → S² projected directly from 4D S³ (x1²+x2²+x3²+x4² = 1) into 3D.
+   Unlike a single-latitude torus shadow, sampling latitudes alpha ∈ (0, π/2) across all of S²
+   weaves interlocking linked Hopf circles from the golden equator S¹ (alpha = 0) all the way
+   through the central polar axis (alpha -> π/2), forming a true sphere S³ made of circles. */
+const D4 = 2.45;
+function hopfS3(alpha, phi, th) {
+  const ca = cos(alpha), sa = sin(alpha);
+  const x1 = ca * cos(th);
+  const x2 = ca * sin(th);
+  const x3 = sa * cos(th + phi);
+  const x4 = sa * sin(th + phi);
+  const k = 1.0 / (1.0 - x4 / D4);
+  return [x1 * k, x2 * k, x3 * k];
+}
+
+// Level 1: S¹ — exact unit circle at alpha = 0 (North pole fiber of S³), centered at origin!
+strand(1, th => hopfS3(0, 0, th), 6800, 0.017, 0.62, 0.96, 1.0);
+
+// Level 2: S³ — multi-latitude interlocking Hopf circles filling the entire 3-sphere (NOT a hollow torus!)
+const S3_LATITUDES = [
+  { alpha: 0.30, n:  8, pts: 260, cMix: 0.88, op: 0.44, phase: 0.00 }, // tight loops linked around golden S¹
+  { alpha: 0.58, n: 10, pts: 290, cMix: 0.68, op: 0.48, phase: 0.31 }, // inner spherical weave
+  { alpha: 0.84, n: 12, pts: 310, cMix: 0.48, op: 0.52, phase: 0.16 }, // Clifford-equator linked circles
+  { alpha: 1.10, n: 10, pts: 290, cMix: 0.28, op: 0.48, phase: 0.47 }, // tall circles arching over the poles
+  { alpha: 1.34, n:  6, pts: 270, cMix: 0.12, op: 0.46, phase: 0.26 }  // steep polar circles threading the core of S¹
+];
+for (const { alpha, n, pts, cMix, op, phase } of S3_LATITUDES) {
+  for (let j = 0; j < n; j++) {
+    const phi = phase + j * TAU / n;
+    strand(2, th => hopfS3(alpha, phi, th), pts, 0.011, clip(cMix + 0.18 * cos(phi)), 0.96, op);
+  }
+}
+
+function shells(level, radius, n, tilt, ptsPerStrand) {
+  for (let i = 0; i < n; i++) {
+    const u = i * TAU / n, cu = cos(u), su = sin(u), b = 0.56 * radius, rad = 0.44 * radius;
+    for (let j = 0; j < 7; j++) {
+      const v = j * PI / 7;
+      strand(level, th => {
+        const x = b + rad * cos(th) * cos(v), y = rad * sin(th), z = rad * cos(th) * sin(v);
+        const h = y * cu + x * su;
+        return [x * cu - y * su, h * cos(tilt) - z * sin(tilt), h * sin(tilt) + z * cos(tilt)];
+      }, ptsPerStrand, radius * 0.012, 0.5 + 0.48 * cos(u), 0.94, j === 0 ? 0.62 : 0.19);
+    }
+  }
+}
+shells(3, 2.04, 14, -0.25, 110);
+shells(4, 3.45, 18, 0.44, 90);
+
+const data = new Float32Array(rawPts);
+rawPts.length = 0;
+
+function buildCam(pos, t, tilt3D = 0, extraRoll = 0) {
+  const open = clip(pos);
+  const step = min(2, floor(pos)), frac = pos - step;
+  const interp = (a, b, c, d) => { const k = [a, b, c, d]; return k[step] * (1 - frac) + k[step + 1] * frac; };
+
+  const zoom = Math.exp(interp(Math.log(1.04), Math.log(0.92), -Math.log(2.12), -Math.log(3.68)));
+  const centerY = 0;
+  const rotA = interp(0, -0.42, 0.16, -0.14) + 0.16 * sin(t * 0.20) * open + tilt3D * 0.42;
+  const rotB = interp(0, 1.06, 0.68, 0.34) + 0.05 * sin(t * 0.30) * open + tilt3D * 0.72;
+  const rotR = interp(0, -0.28, 0.14, -0.22) + extraRoll;
+
+  const co = cos(rotA), so = sin(rotA), cb = cos(rotB), sb = sin(rotB), cr = cos(rotR), sr = sin(rotR);
+  const A = co * cr - so * cb * sr, B = -so * cr - co * cb * sr, C = sb * sr;
+  const D = co * sr + so * cb * cr, E = -so * sr + co * cb * cr, F = -sb * cr;
+  const G = so * sb, I = co * sb, J = cb;
+  return {
+    pos, open, zoom, centerY,
+    xx: A, xy: B, xz: C,
+    yx: D, yy: E, yz: F,
+    zx: G, zy: I, zz: J
+  };
+}
+
+function renderTowerTo(targetCtx, bufCtx, imgBuf, pixArr, blurC, blurCtx, cw, ch, cx, cy, rad, cam, alpha, {
+  maxLevel = 4, wireScale = 1, tintCyan = 0
+} = {}) {
+  if (alpha <= 0.008) return;
+  const pos = cam.pos, open = cam.open, zoom = cam.zoom, centerY = cam.centerY;
+  const { xx, xy, xz, yx, yy, yz, zx, zy, zz } = cam;
+
+  const visibility = [0, 1, sm(pos / 0.85), sm((pos - 1) / 0.85), sm((pos - 2) / 0.85)];
+  const weights = [
+    0,
+    1 - 0.72 * open - 0.14 * clip(pos - 1),
+    1 - 0.64 * clip(pos - 1) - 0.24 * clip(pos - 2),
+    1 - 0.56 * clip(pos - 2),
+    1
+  ];
+  const gain = min(1.85, max(0.35, rad / 225)) * alpha;
+  const bright = [];
+  pixArr.fill(0);
+
+  for (let i = 0; i < data.length; i += 8) {
+    const level = data[i + 7];
+    if (level > maxLevel) break;
+    const vLev = visibility[level];
+    if (vLev <= 0.005) break;
+    const x = data[i], y = data[i + 1] - centerY, z = data[i + 2];
+    const depth = zoom * (zx * x + zy * y + zz * z);
+    const m = zoom * rad * 6 / (6 - depth);
+    const u = cx + m * (xx * x + xy * y + xz * z);
+    const v = cy + m * (yx * x + yy * y + yz * z);
+    const ix = floor(u), iy = floor(v);
+    if (ix < 1 || iy < 1 || ix >= cw - 2 || iy >= ch - 2) continue;
+    const dx = u - ix, dy = v - iy;
+    const lum = gain * weights[level] * vLev * max(0.20, 0.94 + depth * 0.72);
+    const j = (ix + iy * cw) * 4;
+    let rC = data[i + 3], gC = data[i + 4], bC = data[i + 5];
+    if (tintCyan > 0 && level === 4) {
+      rC = lerp(rC, bC * 0.28, tintCyan);
+      gC = lerp(gC, bC * 0.98, tintCyan);
+      bC = lerp(bC, bC * 1.05, tintCyan);
+    }
+    for (let h = 0; h < 4; h++) {
+      const idx = j + (h & 1) * 4 + (h >> 1) * 4 * cw;
+      const f = lum * (h & 1 ? dx : 1 - dx) * (h > 1 ? dy : 1 - dy);
+      pixArr[idx]     += rC * f;
+      pixArr[idx + 1] += gC * f;
+      pixArr[idx + 2] += bC * f;
+      pixArr[idx + 3] = 255;
+    }
+    if (data[i + 6] > 0.9968) bright.push([u, v, lum, level]);
+  }
+
+  bufCtx.putImageData(imgBuf, 0, 0);
+  targetCtx.save();
+  targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+  targetCtx.globalCompositeOperation = "lighter";
+  targetCtx.drawImage(bufCtx.canvas, 0, 0);
+
+  blurCtx.clearRect(0, 0, blurC.width, blurC.height);
+  blurCtx.drawImage(bufCtx.canvas, 0, 0, blurC.width, blurC.height);
+  for (const bw of [1.4, 4.2]) {
+    blurCtx.filter = `blur(${bw}px)`;
+    blurCtx.globalCompositeOperation = "lighter";
+    blurCtx.drawImage(blurC, 0, 0);
+    blurCtx.filter = "none";
+    blurCtx.globalCompositeOperation = "source-over";
+    targetCtx.globalAlpha = 0.44 * alpha;
+    targetCtx.drawImage(blurC, 0, 0, cw, ch);
+  }
+  targetCtx.globalAlpha = 1;
+
+  for (const [u, v, lum, level] of bright) {
+    const col = (tintCyan > 0 && level === 4) ? COL.mint : LEVEL_COL[level];
+    const r = rad * 0.030;
+    const gr = targetCtx.createRadialGradient(u, v, 0, u, v, r);
+    gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.14, col);
+    gr.addColorStop(0.42, col + "65"); gr.addColorStop(1, col + "00");
+    targetCtx.globalAlpha = min(1, 0.78 * lum);
+    targetCtx.fillStyle = gr;
+    targetCtx.fillRect(u - r, v - r, 2 * r, 2 * r);
+  }
+
+  targetCtx.globalCompositeOperation = "source-over";
+  for (const { level, curve, opacity } of wires) {
+    if (level > maxLevel) break;
+    const vLev = visibility[level];
+    if (vLev <= 0.005) break;
+    targetCtx.beginPath();
+    for (let j = 0; j < curve.length; j++) {
+      const [x, y0, z] = curve[j];
+      const y = y0 - centerY;
+      const depth = zoom * (zx * x + zy * y + zz * z);
+      const m = zoom * rad * 6 / (6 - depth);
+      const px = cx + m * (xx * x + xy * y + xz * z);
+      const py = cy + m * (yx * x + yy * y + yz * z);
+      j ? targetCtx.lineTo(px, py) : targetCtx.moveTo(px, py);
+    }
+    targetCtx.strokeStyle = (tintCyan > 0 && level === 4) ? COL.mint : LEVEL_COL[level];
+    targetCtx.globalAlpha = alpha * vLev * opacity * (level === 1 ? 0.95 : 0.85 - 0.28 * clip(pos - level + 1));
+    targetCtx.lineWidth = (level === 1 ? 1.8 : 0.88) * wireScale;
+    targetCtx.stroke();
+  }
+  targetCtx.restore();
+}
+
+/* ---------- 2D UI primitives (logical VW x VH) ---------- */
+function setLogical() { ctx.setTransform(scaleUI, 0, 0, scaleUI, oxUI, oyUI); }
+
+function dotUI(x, y, r, col, a = 1, glow = 14) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.fillStyle = col;
+  if (glow > 0) {
+    ctx.globalAlpha = a * 0.16; ctx.beginPath(); ctx.arc(x, y, r + glow * 0.85, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.28; ctx.beginPath(); ctx.arc(x, y, r + glow * 0.35, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore();
+}
+
+function ringUI(x, y, r, col, a = 1, w = 2.0, dash = null) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.restore();
+}
+
+function lineUI(x1, y1, x2, y2, col, a = 1, w = 2.2, dash = null, glow = 0) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w;
+  if (dash) ctx.setLineDash(dash);
+  if (glow > 0) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+
+function arrowUI(x1, y1, x2, y2, col, a = 1, w = 3.2, head = 15, glow = 10) {
+  if (a <= 0.01) return;
+  const ang = atan2(y2 - y1, x2 - x1);
+  lineUI(x1, y1, x2, y2, col, a, w, null, glow);
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col;
+  if (glow > 0) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * cos(ang - 0.36), y2 - head * sin(ang - 0.36));
+  ctx.lineTo(x2 - head * cos(ang + 0.36), y2 - head * sin(ang + 0.36));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function textUI(s, x, y, { font = `400 28px ${SERIF}`, col = COL.paper, align = "center", a = 1 } = {}) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align;
+  ctx.fillText(s, x, y); ctx.restore();
+}
+
+function wrapTextUI(s, x, y, maxW, lineH, { font = `400 34px ${SERIF}`, col = COL.paper, align = "center", a = 1 } = {}) {
+  if (a <= 0.01) return { lines: 0, topY: y };
+  ctx.save(); ctx.globalAlpha = a; ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align;
+  const words = s.split(" "), lines = [];
+  let cur = "";
+  for (const w of words) {
+    const test = cur ? cur + " " + w : w;
+    if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  // Rebalance unbalanced 2-line wraps (avoid a short dangling tail like "zero (A · B = 0).")
+  if (lines.length === 2 && (lines[1].split(" ").length <= 2 || lines[1].length < lines[0].length * 0.36)) {
+    const all = s.split(" ");
+    let bestSplit = Math.ceil(all.length / 2), bestDiff = Infinity;
+    for (let k = 1; k < all.length; k++) {
+      const w1 = ctx.measureText(all.slice(0, k).join(" ")).width;
+      const w2 = ctx.measureText(all.slice(k).join(" ")).width;
+      if (w1 <= maxW && w2 <= maxW && Math.abs(w1 - w2) < bestDiff) {
+        bestDiff = Math.abs(w1 - w2);
+        bestSplit = k;
+      }
+    }
+    lines[0] = all.slice(0, bestSplit).join(" ");
+    lines[1] = all.slice(bestSplit).join(" ");
+  }
+  const startY = y - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((ln, i) => ctx.fillText(ln, x, startY + i * lineH));
+  ctx.restore();
+  return { lines: lines.length, topY: startY };
+}
+
+function tagUI(s, x, y, col = COL.mint, align = "left", a = 1, size = 15) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.font = `600 ${size}px ${LABEL}`; ctx.fillStyle = col; ctx.textAlign = align;
+  ctx.shadowColor = col; ctx.shadowBlur = 8;
+  ctx.fillText([...s.toUpperCase()].join(String.fromCharCode(8202)), x, y); ctx.restore();
+}
+
+function pillUI(s, x, y, col, align = "center", a = 1) {
+  if (a <= 0.01) return;
+  ctx.save();
+  const fs = PORTRAIT ? 31 : 24;
+  ctx.font = `500 ${fs}px ${SERIF}`;
+  const tw = ctx.measureText(s).width;
+  const padX = PORTRAIT ? 18 : 14, h = PORTRAIT ? 44 : 34;
+  const bx = align === "center" ? x - tw / 2 - padX : align === "right" ? x - tw - padX : x - padX;
+  const by = y - (PORTRAIT ? 31 : 24);
+  ctx.globalAlpha = a * 0.86; ctx.fillStyle = "#040b10";
+  ctx.beginPath(); ctx.roundRect(bx, by, tw + padX * 2, h, 9); ctx.fill();
+  ctx.globalAlpha = a * 0.50; ctx.strokeStyle = col; ctx.lineWidth = PORTRAIT ? 1.5 : 1.2; ctx.stroke();
+  ctx.globalAlpha = a; ctx.fillStyle = col; ctx.textAlign = align;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+
+/* ---------- Top-Left Condition Box + Persistent Stacking "+1 Scalar" Box ---------- */
+function drawConditionAndStack(t, diffOk, fadeAll) {
+  // Hidden during the centered Preamble (t < PRE), fades cleanly in at t = PRE!
+  const uiA = seg(t, PRE - 0.25, PRE + 0.45) * fadeAll;
+  if (uiA <= 0.01) return;
+
+  const bx = PORTRAIT ? 36 : 56;
+  const by = PORTRAIT ? (SHORTS_SAFE ? 98 : 52) : 48;
+  const bw = PORTRAIT ? 492 : 408;
+  const bh = PORTRAIT ? 312 : 212;
+
+  // --- Box 1: Condition — Minimal Identity (Difference + Sameness -> Euler's loop) ---
+  ctx.save();
+  ctx.globalAlpha = uiA;
+  ctx.fillStyle = "rgba(8, 17, 24, 0.82)";
+  ctx.strokeStyle = "rgba(155, 206, 214, 0.26)";
+  ctx.lineWidth = PORTRAIT ? 1.6 : 1.3;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 16); ctx.fill(); ctx.stroke();
+
+  const ix = bx + (PORTRAIT ? 22 : 24);
+  tagUI(PORTRAIT ? "condition · identity" : "condition · preserve identity", ix, by + (PORTRAIT ? 38 : 34), COL.mint, "left", uiA, PORTRAIT ? 17 : 15);
+
+  // Difference = perpendicularity (90°)
+  const r1y = by + (PORTRAIT ? 104 : 78);
+  const pillH = PORTRAIT ? 74 : 50;
+  const pillTopOff = PORTRAIT ? 38 : 26;
+  const dCol = diffOk ? COL.mint : COL.coral;
+  ctx.save();
+  ctx.globalAlpha = uiA * (diffOk ? 0.14 : 0.24); ctx.fillStyle = dCol;
+  ctx.beginPath(); ctx.roundRect(ix - 8, r1y - pillTopOff, bw - (PORTRAIT ? 28 : 32), pillH, 10); ctx.fill();
+  ctx.globalAlpha = uiA * (diffOk ? 0.40 : 0.82); ctx.strokeStyle = dCol; ctx.lineWidth = PORTRAIT ? 1.8 : 1.4; ctx.stroke();
+  ctx.restore();
+  textUI("Difference", ix + 10, r1y - (PORTRAIT ? 4 : 3), { font: `600 ${PORTRAIT ? 31 : 24}px ${SERIF}`, col: COL.paper, align: "left", a: uiA });
+  textUI(PORTRAIT ? "90° right angle" : "perpendicularity (90°)", ix + 10, r1y + (PORTRAIT ? 24 : 18), { font: `400 ${PORTRAIT ? 23 : 18.5}px ${SERIF}`, col: COL.soft, align: "left", a: uiA });
+  textUI(diffOk ? "✓" : "✗", bx + bw - (PORTRAIT ? 28 : 32), r1y + (PORTRAIT ? 11 : 7), { font: `600 ${PORTRAIT ? 34 : 28}px ${LABEL}`, col: dCol, align: "right", a: uiA });
+
+  // Sameness = symmetry
+  const r2y = by + (PORTRAIT ? 194 : 138);
+  ctx.save();
+  ctx.globalAlpha = uiA * 0.12; ctx.fillStyle = COL.gold;
+  ctx.beginPath(); ctx.roundRect(ix - 8, r2y - pillTopOff, bw - (PORTRAIT ? 28 : 32), pillH, 10); ctx.fill();
+  ctx.globalAlpha = uiA * 0.36; ctx.strokeStyle = COL.gold; ctx.lineWidth = PORTRAIT ? 1.6 : 1.3; ctx.stroke();
+  ctx.restore();
+  textUI("Sameness", ix + 10, r2y - (PORTRAIT ? 4 : 3), { font: `600 ${PORTRAIT ? 31 : 24}px ${SERIF}`, col: COL.paper, align: "left", a: uiA });
+  textUI("symmetry", ix + 10, r2y + (PORTRAIT ? 24 : 18), { font: `400 ${PORTRAIT ? 23 : 18.5}px ${SERIF}`, col: COL.soft, align: "left", a: uiA });
+  textUI("✓", bx + bw - (PORTRAIT ? 28 : 32), r2y + (PORTRAIT ? 11 : 7), { font: `600 ${PORTRAIT ? 34 : 28}px ${LABEL}`, col: COL.gold, align: "right", a: uiA });
+
+  // Together -> minimal closed identity (Euler's loop)
+  textUI("Closed together → Euler's loop", bx + bw / 2, by + (PORTRAIT ? 280 : 194), {
+    font: `italic 400 ${PORTRAIT ? 24 : 19}px ${SERIF}`, col: COL.ice, align: "center", a: uiA * 0.92
+  });
+  ctx.restore();
+
+  // --- Box 2: Persistent Stacking "+1 Scalar" Ladder (rows ACCUMULATE & STAY, never swapping!) ---
+  const u = t - PRE;
+  const sbx = PORTRAIT ? (bx + bw + 24) : bx;
+  const sby = PORTRAIT ? by : (by + bh + 16);
+  const sbw = PORTRAIT ? (VW - 36 - sbx) : bw;
+  const sbh = PORTRAIT ? bh : 272;
+
+  // How many rungs have unlocked so far (0..4) — once unlocked, every rung STAYS stacked!
+  let unlocked = 0;
+  if (u >= 15.8) unlocked = 1;
+  if (u >= 27.8) unlocked = 2;
+  if (u >= 35.5) unlocked = 3;
+  if (u >= 63.0) unlocked = 4;
+
+  // Which row is currently highlighted: follows climb, highlights S¹ when folded onto pole 1,
+  // S¹⁵ when unfolding back out into 16D pair, and 2ⁿ when scaling to 32D/2ⁿ!
+  let curRow = unlocked;
+  if (u >= 51.5 && u < 59.8) curRow = 0;
+  else if (u >= 59.8 && u < 63.0) curRow = 3;
+  else if (u >= 63.0 && u < 67.2) curRow = 4;
+  else if (u >= 67.2) curRow = 0;
+
+  const stackRows = [
+    { sym: "S¹",  expr: "1 + 1",          exprP: "1 + 1",       prop: "Distinction", col: COL.gold   },
+    { sym: "S³",  expr: "S¹ + S¹ → 3+1",  exprP: "S¹+S¹ → 3+1", prop: "Order",       col: COL.mint   },
+    { sym: "S⁷",  expr: "S³ + S³ → 7+1",  exprP: "S³+S³ → 7+1", prop: "Context",     col: COL.blue   },
+    { sym: "S¹⁵", expr: "S⁷ + S⁷ → 15+1", exprP: "S⁷+S⁷ → 15+1",prop: "Identity",    col: COL.violet },
+    { sym: "2ⁿ",  expr: "2ᵏ views · any dim", exprP: "2ᵏ views · 2ⁿ", prop: "Recursive", col: COL.ice }
+  ];
+
+  ctx.save();
+  ctx.globalAlpha = uiA;
+  ctx.fillStyle = "rgba(8, 17, 24, 0.82)";
+  ctx.strokeStyle = "rgba(155, 206, 214, 0.26)";
+  ctx.lineWidth = PORTRAIT ? 1.6 : 1.3;
+  ctx.beginPath(); ctx.roundRect(sbx, sby, sbw, sbh, 16); ctx.fill(); ctx.stroke();
+
+  const six = sbx + (PORTRAIT ? 20 : 22);
+  tagUI(PORTRAIT ? "stacking · +1 scalar" : "stacking · previous whole → +1", six, sby + (PORTRAIT ? 38 : 34), COL.gold, "left", uiA, PORTRAIT ? 17 : 15);
+
+  const rowGap = PORTRAIT ? 48 : 42;
+  const rowY0 = sby + (PORTRAIT ? 86 : 74);
+  for (let i = 0; i < stackRows.length; i++) {
+    const r = stackRows[i];
+    const ry = rowY0 + i * rowGap;
+    const isCur = i === curRow;
+    const isReached = i <= unlocked;
+    const ra = uiA * (isCur ? 1.0 : isReached ? 0.82 : 0.26);
+
+    if (isCur) {
+      ctx.save();
+      ctx.globalAlpha = uiA * 0.16; ctx.fillStyle = r.col;
+      ctx.beginPath(); ctx.roundRect(six - 8, ry - (PORTRAIT ? 26 : 20), sbw - 24, PORTRAIT ? 38 : 30, 8); ctx.fill();
+      ctx.restore();
+    }
+
+    textUI(r.sym, six, ry + 2, { font: `600 ${PORTRAIT ? 27 : 21}px ${SERIF}`, col: isReached ? r.col : COL.dim, align: "left", a: ra });
+    textUI(PORTRAIT ? r.exprP : r.expr, six + (PORTRAIT ? 62 : 54), ry + 2, { font: `500 ${PORTRAIT ? 24 : 20.5}px ${SERIF}`, col: isCur ? COL.paper : COL.soft, align: "left", a: ra });
+    textUI(r.prop, sbx + sbw - (PORTRAIT ? 20 : 22), ry + 2, { font: `italic 400 ${PORTRAIT ? 23 : 20}px ${SERIF}`, col: isCur ? r.col : COL.soft, align: "right", a: ra });
+  }
+  ctx.restore();
+}
+
+/* ---------- Centered Subtitles BELOW the Geometry (100% Word-for-Word Matched to Narration) ---------- */
+const SUBS = [
+  [PRE,        PRE +  5.2, "S¹ · DISTINCTION & CLOSURE", COL.gold,
+    "To have an identity, you need difference (90°) and sameness (symmetry). Closed together, they form Euler's loop."],
+  [PRE +  5.2, PRE + 10.5, "S¹ · PERPENDICULARITY", COL.coral,
+    "If you tilt the axes closer than 90°, moving one drags the other — difference breaks. Only at 90° can each move alone."],
+  [PRE + 10.5, PRE + 16.0, "S¹ → S³ · WHY ORDER FORCES 4D", COL.coral,
+    "Want to keep order? One loop can't: step A then B matches step B then A. Flat 3D fits one more right angle, then runs out of room."],
+  [PRE + 16.0, PRE + 21.5, "S³ · SPHERE OF LINKED CIRCLES", COL.mint,
+    "So combine two loops under one shared scalar: the fourth axis locks them into a 4D sphere of linked circles — where order survives."],
+  [PRE + 21.5, PRE + 28.0, "S³ → S⁷ · WHY CONTEXT FORCES 8D", COL.coral,
+    "Want to keep context — how steps are grouped? One 4D frame can't: both groupings collapse onto the exact same point."],
+  [PRE + 28.0, PRE + 35.5, "S⁷ · CONTEXT & COMPARISON", COL.blue,
+    "So combine two 4D frames under one shared scalar into 8D: both groupings stay distinct — the last space where one view sees everything."],
+  [PRE + 35.5, PRE + 44.0, "S¹⁵ · ZERO DIVISORS", COL.coral,
+    "Double again into 16D, and zero divisors appear: two nonzero numbers multiply and give zero (A\u00A0·\u00A0B\u00A0=\u00A00) — breaking identity."],
+  [PRE + 44.0, PRE + 51.5, "S¹⁵ · COMPLEMENTARY RECOVERY", COL.mint,
+    "One view goes blind on zero divisors. Add a second view at 90°, and 100% of what vanished returns — two views preserve identity."],
+  [PRE + 51.5, PRE + 59.5, "FOLDING INTO ONE POLE", COL.gold,
+    "Once every distinction is preserved, both paired 16D views fold into one pole — becoming a single symbol on a minimal loop."],
+  [PRE + 59.5, PRE + 67.0, "UNFOLDING & RECURSION", COL.mint,
+    "Unfold that pole and nothing is lost. The same rule repeats recursively: 16D takes 2 views, 32D takes 4, any 2ⁿ takes 2ᵏ views."],
+  [PRE + 67.0, P,          "NOISELESS AT ANY DIMENSION", COL.gold,
+    "Folding works at any rung and any dimension: keep required distinctions, and any 2ⁿ space folds into one pole — and unfolds without loss."]
+];
+
+/* ---------- Main frame renderer ---------- */
+function drawFrame(t) {
+  t = ((t % P) + P) % P;
+  const fadeAll = t > P - 1.0 ? (P - t) / 1.0 : min(1, t / 0.5);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#03080b";
+  ctx.fillRect(0, 0, W, H);
+
+  const bg = ctx.createRadialGradient(CX, CY, 0, CX, CY, RAD * 2.5);
+  bg.addColorStop(0, "rgba(32, 82, 106, 0.16)");
+  bg.addColorStop(1, "rgba(3, 8, 11, 0)");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const u = t - PRE;
+
+  // Preamble (t < PRE): Hopf tower calmly unfolds & folds at LOW OPACITY behind the BIG CENTERED QUESTION!
+  const prePos = t < PRE ? 3.0 * Math.sin(PI * sm(t / PRE)) : 0;
+  const preDim = t < PRE ? lerp(0.28, 1.0, seg(t, PRE - 0.7, PRE)) : 1.0;
+
+  const unfoldPos = u < 0
+    ? prePos
+    : seg(u, 16.0, 19.5) + seg(u, 28.0, 31.5) + seg(u, 35.5, 39.0);
+  const splitTwoU   = seg(u, 44.0, 46.2);
+  const fold16U     = seg(u, 51.5, 55.2);   // Beat 5A: 2 paired 16D views fold into pole 1
+  const unfold16U   = seg(u, 59.5, 62.0);   // Beat 5B part 1: pole 1 unfolds back out into exact 16D pair
+  const split32U    = seg(u, 63.0, 65.2);   // Beat 5B part 2: doubles into 4 complementary views (32D)
+  const foldAllU    = seg(u, 67.2, 69.6);   // Beat 5C: all 4 views (32D) fold back into pole 1
+  const tilt3D      = seg(u, 10.5, 12.0) * (1 - seg(u, 16.0, 18.0));
+
+  const ptUI = (cam, x, y0, z) => {
+    const y = y0 - cam.centerY;
+    const depth = cam.zoom * (cam.zx * x + cam.zy * y + cam.zz * z);
+    const m = cam.zoom * RAD * 6 / (6 - depth);
+    const px = CX + m * (cam.xx * x + cam.xy * y + cam.xz * z);
+    const py = CY + m * (cam.yx * x + cam.yy * y + cam.yz * z);
+    return [(px - oxUI) / scaleUI, (py - oyUI) / scaleUI];
+  };
+
+  const [cxS1, cyS1] = ptUI(buildCam(0, t, 0, 0), 0, 0, 0);
+  const [rxS1, ryS1] = ptUI(buildCam(0, t, 0, 0), ...hopfS3(0, 0, 0));
+  const R_S1 = Math.hypot(rxS1 - cxS1, ryS1 - cyS1);
+
+  const drawMini16 = (destX_UI, destY_UI, sizePx, alphaM, camM, tintCyan) => {
+    if (alphaM <= 0.01) return;
+    miniCtx.clearRect(0, 0, MINI_SZ, MINI_SZ);
+    renderTowerTo(miniCtx, miniCtx, miniBuf, miniPix, miniBlur, miniBlurCtx,
+      MINI_SZ, MINI_SZ, MINI_SZ / 2, MINI_SZ / 2, MINI_SZ * 0.43, camM, alphaM * 0.88, {
+        maxLevel: 4, wireScale: 0.78, tintCyan
+      });
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 1;
+    const dx = oxUI + destX_UI * scaleUI - sizePx / 2;
+    const dy = oyUI + destY_UI * scaleUI - sizePx / 2;
+    ctx.drawImage(miniC, dx, dy, sizePx, sizePx);
+    ctx.restore();
+  };
+
+  if (splitTwoU <= 0.005) {
+    const camMain = buildCam(unfoldPos, t, tilt3D, 0);
+    renderTowerTo(ctx, fg, buffer, pixels, blur, glowCtx, W, H, CX, CY, RAD, camMain, fadeAll * preDim, {
+      maxLevel: 4, wireScale: scaleUI
+    });
+  } else {
+    // 1. Golden minimal loop S¹ blooms while folded onto pole 1 (Beat 5A AND Beat 5C), fades softly while unfolded (Beat 5B)
+    const loop5A = seg(u, 52.2, 54.8) * (1 - seg(u, 59.6, 61.4));
+    const loop5C = seg(u, 67.6, 69.4);
+    const newLoopA = max(loop5A, loop5C) * fadeAll;
+    if (newLoopA > 0.01) {
+      const camLoop = buildCam(0, t, 0, 0);
+      renderTowerTo(ctx, fg, buffer, pixels, blur, glowCtx, W, H, CX, CY, RAD, camLoop, newLoopA, {
+        maxLevel: 1, wireScale: scaleUI
+      });
+    }
+
+    // 2. Smooth fold -> unfold -> 32D (4 views) -> fold trajectory onto ONE single pole (1)
+    const pole1X = cxS1 + R_S1, pole1Y = cyS1;
+    const twoCX = PORTRAIT ? STAGE_X : 1120;
+    const sideOffset = PORTRAIT ? 255 : 310;
+    const dx4 = PORTRAIT ? 210 : 250;
+    const dy4 = PORTRAIT ? 185 : 165;
+
+    // Effective fold weight (0 when open as 2 views or 4 views, 1 when folded onto pole 1)
+    const fNet = max(fold16U * (1 - unfold16U), foldAllU);
+
+    // Positions when unfolded: 2 views (16D) smoothly expand vertically into 4 views (32D)
+    const base1X = lerp(STAGE_X, lerp(twoCX - sideOffset, twoCX - dx4, split32U), splitTwoU);
+    const base1Y = lerp(STAGE_Y, STAGE_Y - dy4, split32U);
+    const base2X = lerp(STAGE_X, lerp(twoCX + sideOffset, twoCX + dx4, split32U), splitTwoU);
+    const base2Y = lerp(STAGE_Y, STAGE_Y - dy4, split32U);
+    const base3X = twoCX - dx4, base3Y = STAGE_Y + dy4;
+    const base4X = twoCX + dx4, base4Y = STAGE_Y + dy4;
+
+    const p1X = lerp(base1X, pole1X, fNet), p1Y = lerp(base1Y, pole1Y, fNet);
+    const p2X = lerp(base2X, pole1X, fNet), p2Y = lerp(base2Y, pole1Y, fNet);
+    const p3X = lerp(base3X, pole1X, foldAllU), p3Y = lerp(base3Y, pole1Y, foldAllU);
+    const p4X = lerp(base4X, pole1X, foldAllU), p4Y = lerp(base4Y, pole1Y, foldAllU);
+
+    const open2Sz = lerp(RAD * 2.25, RAD * (PORTRAIT ? 1.25 : 1.46), splitTwoU);
+    const open4Sz = RAD * (PORTRAIT ? 0.96 : 1.02);
+    const openSz = lerp(open2Sz, open4Sz, split32U);
+    const poleSz = R_S1 * 0.78 * scaleUI;
+
+    const sz1 = lerp(openSz, poleSz, fNet);
+    const sz2 = lerp(lerp(RAD * 1.0, openSz, splitTwoU), poleSz * 0.90, fNet);
+    const sz34 = lerp(open4Sz * 0.72, open4Sz, split32U);
+    const sz3 = lerp(sz34, poleSz * 0.84, foldAllU);
+    const sz4 = lerp(sz34, poleSz * 0.80, foldAllU);
+
+    const cam16A = buildCam(3.0, t, 0, 0);
+    const cam16B = buildCam(3.0, t + 2.4, 0, PI / 2);
+
+    // Keep combined glow jewel-like when 2 or 4 views sit together on pole 1
+    const foldedAlpha2 = lerp(1.0, 0.54, fold16U * (1 - unfold16U));
+    const foldedAlpha4 = lerp(1.0, 0.34, foldAllU);
+    const a12 = fadeAll * min(foldedAlpha2, foldedAlpha4);
+    const a34 = fadeAll * split32U * lerp(0.92, 0.32, foldAllU);
+
+    drawMini16(p1X, p1Y, sz1, a12, cam16A, 0);
+    drawMini16(p2X, p2Y, sz2, a12 * splitTwoU, cam16B, 0.78);
+    if (a34 > 0.01) {
+      const cam16C = buildCam(3.0, t + 4.8, 0, PI);
+      const cam16D = buildCam(3.0, t + 7.2, 0, 3 * PI / 2);
+      drawMini16(p3X, p3Y, sz3, a34, cam16C, 0.42);
+      drawMini16(p4X, p4Y, sz4, a34, cam16D, 0.95);
+    }
+  }
+
+  setLogical();
+
+  /* ===== PREAMBLE (0.0 – 5.0s): BIG CENTERED OPENING QUESTION OVER LOW-OPACITY BACKGROUND ===== */
+  const preTextA = (1 - seg(t, PRE - 0.8, PRE)) * fadeAll;
+  if (preTextA > 0.01) {
+    tagUI("noiseless dimensional folding", STAGE_X, STAGE_Y - (PORTRAIT ? 172 : 96), COL.mint, "center", preTextA, PORTRAIT ? 21 : 15);
+    wrapTextUI(
+      "How do you move up and down dimensions without losing information — and what survives at each step?",
+      STAGE_X, STAGE_Y + (PORTRAIT ? 10 : 12),
+      PORTRAIT ? 920 : 1340,
+      PORTRAIT ? 80 : 66,
+      { font: `400 ${PORTRAIT ? 64 : 54}px ${SERIF}`, col: COL.paper, align: "center", a: preTextA }
+    );
+  }
+
+  /* ===== Live Condition Box + Stacking "+1 Scalar" Box ===== */
+  const tilt1U = seg(u, 4.4, 5.8) * (1 - seg(u, 8.2, 9.5));
+  const broken1 = tilt1U > 0.15;
+  const broken2 = u >= 12.4 && u < 16.5;
+  const broken3 = u >= 23.6 && u < 29.5;
+  const broken4 = u >= 39.2 && u < 45.6;
+  const diffOk = !(broken1 || broken2 || broken3 || broken4);
+  drawConditionAndStack(t, diffOk, fadeAll);
+
+  /* ===== OVERLAY 1 (u = 0.0 – 10.5s): 90° vs Blending right on Euler's loop ===== */
+  const a1 = seg(t, PRE - 0.15, PRE + 0.5) * (1 - seg(u, 9.7, 10.6)) * fadeAll;
+  if (a1 > 0.01) {
+    const cam0 = buildCam(0, t, 0, 0);
+    const [cx0, cy0] = ptUI(cam0, 0, 0, 0);
+    const [rx0, ry0] = ptUI(cam0, ...hopfS3(0, 0, 0));
+    const R0 = Math.hypot(rx0 - cx0, ry0 - cy0);
+
+    const deg = lerp(90, 38, tilt1U);
+    const phi = deg * PI / 180;
+
+    arrowUI(cx0, cy0, cx0 + R0, cy0, COL.gold, a1, 3.2, 15, 10);
+    const ax2x = cx0 + R0 * cos(phi), ax2y = cy0 - R0 * sin(phi);
+    const col2 = tilt1U > 0.12 ? COL.coral : COL.mint;
+    arrowUI(cx0, cy0, ax2x, ax2y, col2, a1, 3.2, 15, 10);
+
+    if (tilt1U < 0.08) {
+      ctx.save(); ctx.globalAlpha = a1 * 0.92; ctx.strokeStyle = COL.mint; ctx.lineWidth = 2.4;
+      ctx.strokeRect(cx0, cy0 - 30, 30, 30); ctx.restore();
+      textUI("90°", cx0 + 48, cy0 - 36, { font: `500 ${PORTRAIT ? 36 : 28}px ${SERIF}`, col: COL.mint, align: "left", a: a1 });
+    } else {
+      ctx.save(); ctx.globalAlpha = a1 * 0.92; ctx.strokeStyle = COL.coral; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(cx0, cy0, 56, -phi, 0); ctx.stroke(); ctx.restore();
+      textUI(`${Math.round(deg)}°`, cx0 + 84, cy0 - 26, { font: `500 ${PORTRAIT ? 36 : 28}px ${SERIF}`, col: COL.coral, align: "left", a: a1 });
+    }
+
+    const s = 0.56 + 0.28 * sin(u * 2.0);
+    const px = cx0 + s * R0 * cos(phi), py = cy0 - s * R0 * sin(phi);
+    const projX = cx0 + s * R0 * cos(phi);
+    lineUI(px, py, projX, cy0, tilt1U > 0.08 ? COL.coral : COL.mint, a1 * 0.78, 1.8, [6, 6]);
+    dotUI(px, py, 9.5, col2, a1, 16);
+
+    if (Math.abs(projX - cx0) > 4) {
+      lineUI(cx0, cy0, projX, cy0, COL.coral, a1 * 0.95, 6.2, null, 12);
+      dotUI(projX, cy0, 7.5, COL.coral, a1, 14);
+      textUI("blends — difference broken", (cx0 + projX) * 0.5, cy0 + 62, {
+        font: `italic 400 ${PORTRAIT ? 35 : 27}px ${SERIF}`, col: COL.coral, a: a1 * clip(tilt1U * 2.2)
+      });
+    } else {
+      ringUI(cx0, cy0, 12, COL.mint, a1 * 0.95, 2.4);
+      textUI("moves alone — zero overlap", cx0, cy0 + 64, {
+        font: `italic 400 ${PORTRAIT ? 35 : 27}px ${SERIF}`, col: COL.mint, a: a1 * (1 - clip(tilt1U * 3))
+      });
+    }
+  }
+
+  /* ===== OVERLAY 2 (u = 10.5 – 16.8s): 3D tripod inside tilted loop & 4th direction colliding ===== */
+  const a2 = seg(u, 10.5, 11.6) * (1 - seg(u, 15.8, 16.8)) * fadeAll;
+  if (a2 > 0.01) {
+    const camT = buildCam(0, t, tilt3D, 0);
+    const [cx0, cy0] = ptUI(camT, 0, 0, 0);
+    const [rx0, ry0] = ptUI(camT, ...hopfS3(0, 0, 0));
+    const R3 = Math.hypot(rx0 - cx0, ry0 - cy0) * 0.95;
+    const yw = 0.38 + (u - 10.5) * 0.09, tl = 0.48;
+    const p3 = v => {
+      const cy = cos(yw), sy = sin(yw);
+      const x1 = v[0] * cy - v[1] * sy, y1 = v[0] * sy + v[1] * cy, z1 = v[2];
+      const ct = cos(tl), st = sin(tl);
+      const y2 = y1 * ct - z1 * st, z2 = y1 * st + z1 * ct;
+      const k = 1 / (1 + y2 * 0.10);
+      return [cx0 + x1 * R3 * k, cy0 - z2 * R3 * k];
+    };
+    const rise3 = seg(u, 10.5, 12.0);
+    const try4 = seg(u, 12.2, 13.2);
+    const o = p3([0, 0, 0]);
+    const e1 = p3([1, 0, 0]), e2 = p3([0, 1, 0]), e3 = p3([0, 0, rise3]);
+
+    ringUI(cx0, cy0, R3, COL.ice, a2 * rise3 * 0.30, 1.3);
+    arrowUI(o[0], o[1], e1[0], e1[1], COL.gold, a2, 3.4, 14, 10);
+    arrowUI(o[0], o[1], e2[0], e2[1], COL.mint, a2, 3.4, 14, 10);
+    arrowUI(o[0], o[1], e3[0], e3[1], COL.blue, a2 * rise3, 3.4, 14, 10);
+
+    if (try4 > 0.01) {
+      const sw = (u - 12.2) * 0.65;
+      const raw = [0.64 + 0.15 * cos(sw), -0.54 + 0.15 * sin(sw), 0.54 + 0.14 * cos(sw * 0.8 + 1)];
+      const nrm = Math.hypot(...raw);
+      const u4 = raw.map(v => v / nrm);
+      const tip = p3(u4);
+      const sh1 = p3([u4[0], 0, 0]), sh2 = p3([0, u4[1], 0]), sh3 = p3([0, 0, u4[2]]);
+      for (const sh of [sh1, sh2, sh3]) {
+        lineUI(tip[0], tip[1], sh[0], sh[1], COL.coral, a2 * try4 * 0.55, 1.5, [5, 5]);
+        lineUI(o[0], o[1], sh[0], sh[1], COL.coral, a2 * try4 * 0.92, 5.2, null, 10);
+        dotUI(sh[0], sh[1], 5.2, COL.coral, a2 * try4, 10);
+      }
+      arrowUI(o[0], o[1], tip[0], tip[1], COL.coral, a2 * try4, 3.6, 15, 14);
+      ringUI(tip[0], tip[1], 15 + 4 * sin(t * 4.5), COL.coral, a2 * try4 * 0.85, 2.0, [5, 5]);
+    }
+  }
+
+  /* ===== OVERLAY 3 (u = 21.5 – 35.0s): S³ -> S⁷ BREAKING STEP (Grouping collapse -> 8D separation) ===== */
+  const a3 = seg(u, 21.6, 22.6) * (1 - seg(u, 34.4, 35.4)) * fadeAll;
+  if (a3 > 0.01) {
+    const collapse = seg(u, 22.0, 24.2);
+    const split8D = seg(u, 28.2, 31.6);
+
+    const colPt = [STAGE_X + 145, STAGE_Y - 12];
+    const p1_start = [STAGE_X - 165, STAGE_Y - 135];
+    const p2_start = [STAGE_X - 155, STAGE_Y + 140];
+    const p1_8d = [STAGE_X - 215, STAGE_Y - 95];
+    const p2_8d = [STAGE_X + 215, STAGE_Y + 85];
+
+    const p1 = split8D > 0.005
+      ? [lerp(colPt[0], p1_8d[0], split8D), lerp(colPt[1], p1_8d[1], split8D)]
+      : [lerp(p1_start[0], colPt[0], collapse), lerp(p1_start[1], colPt[1], collapse)];
+    const p2 = split8D > 0.005
+      ? [lerp(colPt[0], p2_8d[0], split8D), lerp(colPt[1], p2_8d[1], split8D)]
+      : [lerp(p2_start[0], colPt[0], collapse), lerp(p2_start[1], colPt[1], collapse)];
+
+    const preA = a3 * (1 - seg(u, 24.6, 25.4));
+    if (preA > 0.01) {
+      lineUI(p1_start[0], p1_start[1], p1[0], p1[1], COL.gold, preA * 0.65, 2.2, [6, 6]);
+      lineUI(p2_start[0], p2_start[1], p2[0], p2[1], COL.coral, preA * 0.65, 2.2, [6, 6]);
+      pillUI("(A · B) · C", p1[0], p1[1] - 32, COL.gold, "center", preA);
+      pillUI("A · (B · C)", p2[0], p2[1] + 44, COL.coral, "center", preA);
+    }
+
+    const hitA = seg(u, 23.8, 24.6) * (1 - seg(u, 28.4, 29.4)) * a3;
+    if (hitA > 0.01) {
+      const pulse = 0.5 + 0.5 * sin(t * 5);
+      ringUI(colPt[0], colPt[1], 24 + 10 * pulse, COL.coral, hitA * 0.72, 2.4, [6, 5]);
+      dotUI(colPt[0], colPt[1], 11.5, COL.coral, hitA, 22);
+      if (PORTRAIT) {
+        pillUI("(A·B)·C = A·(B·C) — collapsed in 4D", STAGE_X, STAGE_Y + 340, COL.coral, "center", hitA);
+      } else {
+        lineUI(colPt[0] + 34, colPt[1], colPt[0] + 74, colPt[1], COL.coral, hitA * 0.75, 1.8, [4, 4]);
+        pillUI("(A·B)·C = A·(B·C)  — collapsed in 4D", colPt[0] + 84, colPt[1] + 8, COL.coral, "left", hitA);
+      }
+    } else {
+      const colB = split8D > 0.25 ? COL.mint : COL.coral;
+      dotUI(p1[0], p1[1], 10.5, COL.gold, a3, 20);
+      dotUI(p2[0], p2[1], 10.5, colB, a3, 20);
+      if (split8D > 0.35) {
+        const sep8A = a3 * seg(u, 29.6, 31.2);
+        lineUI(p1[0], p1[1], p2[0], p2[1], COL.blue, sep8A * 0.55, 2.0, [6, 6]);
+        ringUI(p1[0], p1[1], 18, COL.gold, sep8A * 0.72, 2.0);
+        ringUI(p2[0], p2[1], 18, COL.mint, sep8A * 0.72, 2.0);
+        pillUI("(A · B) · C", p1[0] - (PORTRAIT ? 0 : 28), p1[1] - 34, COL.gold, PORTRAIT ? "center" : "right", sep8A);
+        pillUI("A · (B · C)", p2[0] + (PORTRAIT ? 0 : 28), p2[1] + 44, COL.mint, PORTRAIT ? "center" : "left", sep8A);
+      }
+    }
+  }
+
+  /* ===== OVERLAY 4 (u = 38.5 – 44.6s): 16D ZERO DIVISORS (A · B = 0) ===== */
+  const zdA = seg(u, 38.6, 39.6) * (1 - seg(u, 43.8, 44.7)) * fadeAll;
+  if (zdA > 0.01) {
+    const meet = seg(u, 39.4, 41.6);
+    const span = lerp(235, 0, meet);
+    const pL = [STAGE_X - span, STAGE_Y];
+    const pR = [STAGE_X + span, STAGE_Y];
+
+    if (meet < 0.92) {
+      const sepA = zdA * (1 - seg(u, 41.0, 41.7));
+      lineUI(pL[0], pL[1], STAGE_X, STAGE_Y, COL.coral, sepA * 0.65, 2.2, [6, 6]);
+      lineUI(pR[0], pR[1], STAGE_X, STAGE_Y, COL.gold, sepA * 0.65, 2.2, [6, 6]);
+      dotUI(pL[0], pL[1], 11, COL.coral, sepA, 22);
+      dotUI(pR[0], pR[1], 11, COL.gold, sepA, 22);
+      pillUI("A ≠ 0", pL[0], pL[1] - 32, COL.coral, "center", sepA);
+      pillUI("B ≠ 0", pR[0], pR[1] - 32, COL.gold, "center", sepA);
+    }
+
+    const zeroHit = seg(u, 41.0, 42.0) * zdA;
+    if (zeroHit > 0.01) {
+      const pulse = 0.5 + 0.5 * sin(t * 5);
+      ctx.save(); ctx.globalAlpha = zeroHit * 0.82; ctx.fillStyle = "#03080b";
+      ctx.beginPath(); ctx.arc(STAGE_X, STAGE_Y, 32, 0, TAU); ctx.fill(); ctx.restore();
+      ringUI(STAGE_X, STAGE_Y, 46 + 12 * pulse, COL.coral, zeroHit * 0.58, 2.2, [6, 6]);
+      ringUI(STAGE_X, STAGE_Y, 32, COL.coral, zeroHit * 0.96, 3.2);
+      textUI("0", STAGE_X, STAGE_Y + 12, { font: `600 36px ${SERIF}`, col: COL.coral, a: zeroHit });
+      pillUI("A · B = 0   (zero divisor)", STAGE_X, STAGE_Y + 86, COL.coral, "center", zeroHit);
+    }
+  }
+
+  /* ===== OVERLAY 4b (u = 45.0 – 52.0s): TWO-MEASUREMENT 16D COMPLEMENTARY RECOVERY ===== */
+  const twoA = seg(u, 45.0, 46.2) * (1 - seg(u, 51.2, 52.1)) * fadeAll;
+  if (twoA > 0.01) {
+    const twoCX = PORTRAIT ? STAGE_X : 1120;
+    const sideOffset = PORTRAIT ? 255 : 310;
+    const lx = twoCX - sideOffset, rx = twoCX + sideOffset, cy = STAGE_Y;
+    const pulse = 0.5 + 0.5 * sin(t * 4.8);
+
+    ctx.save(); ctx.globalAlpha = twoA * 0.82; ctx.fillStyle = "#03080b";
+    ctx.beginPath(); ctx.arc(lx, cy, 26, 0, TAU); ctx.fill(); ctx.restore();
+    ringUI(lx, cy, 26, COL.coral, twoA * 0.95, 2.8);
+    textUI("0", lx, cy + 10, { font: `600 30px ${SERIF}`, col: COL.coral, a: twoA });
+    pillUI(PORTRAIT ? "view 1: A·B = 0" : "view 1:  A · B = 0  (blind)", lx, cy + (PORTRAIT ? 235 : 265), COL.coral, "center", twoA);
+
+    ringUI(rx, cy, 32 + 9 * pulse, COL.mint, twoA * 0.58, 2.2);
+    dotUI(rx, cy, 13, COL.gold, twoA, 26);
+    pillUI(PORTRAIT ? "view 2 (90°): 100%" : "view 2 (90°):  A' · B ≠ 0  (100% recovered)", rx, cy + (PORTRAIT ? 235 : 265), COL.mint, "center", twoA);
+
+    ctx.save(); ctx.globalAlpha = twoA * 0.82; ctx.strokeStyle = COL.gold; ctx.lineWidth = 2.2; ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.moveTo(lx + (PORTRAIT ? 150 : 205), cy); ctx.quadraticCurveTo(twoCX, cy - 84, rx - (PORTRAIT ? 150 : 205), cy); ctx.stroke();
+    ctx.restore();
+    dotUI(twoCX, cy - 42, 5.5, COL.gold, twoA, 12);
+    textUI("90° partner", twoCX, cy - 64, { font: `500 ${PORTRAIT ? 34 : 26}px ${SERIF}`, col: COL.gold, a: twoA });
+  }
+
+  /* ===== OVERLAY 5A (u = 54.6 – 59.6s): BOTH PAIRED 16D VIEWS FOLDED INTO ONE SINGLE POLE (1) ===== */
+  const fUI5A = seg(u, 54.6, 55.6) * (1 - seg(u, 59.0, 59.8)) * fadeAll;
+  if (fUI5A > 0.01) {
+    const pole1 = [cxS1 + R_S1, cyS1];
+    const poleI = [cxS1, cyS1 - R_S1];
+
+    lineUI(cxS1, cyS1, pole1[0], pole1[1], COL.gold, fUI5A * 0.90, 2.8, null, 8);
+    lineUI(cxS1, cyS1, poleI[0], poleI[1], COL.mint, fUI5A * 0.80, 2.4, [7, 6], 6);
+    ringUI(poleI[0], poleI[1], 14, COL.mint, fUI5A * 0.92, 2.2);
+    dotUI(poleI[0], poleI[1], 5.5, COL.mint, fUI5A, 12);
+
+    ctx.save(); ctx.globalAlpha = fUI5A * 0.95; ctx.strokeStyle = COL.mint; ctx.lineWidth = 2.4;
+    ctx.strokeRect(cxS1, cyS1 - 30, 30, 30); ctx.restore();
+    textUI("90°", cxS1 + 48, cyS1 - 36, { font: `500 ${PORTRAIT ? 36 : 28}px ${SERIF}`, col: COL.mint, align: "left", a: fUI5A });
+
+    if (PORTRAIT) {
+      lineUI(pole1[0], pole1[1] + 92, pole1[0], pole1[1] + 150, COL.gold, fUI5A * 0.70, 1.6, [4, 4]);
+      pillUI("1 ← folded 16D identity", pole1[0] - 46, pole1[1] + 190, COL.gold, "center", fUI5A);
+      pillUI("i ← any other identity (90°)", poleI[0], poleI[1] - 48, COL.mint, "center", fUI5A);
+    } else {
+      lineUI(pole1[0] + 90, pole1[1], pole1[0] + 132, pole1[1], COL.gold, fUI5A * 0.70, 1.6, [4, 4]);
+      pillUI("1  ←  folded 16D identity (both views)", pole1[0] + 142, pole1[1] + 8, COL.gold, "left", fUI5A);
+      lineUI(poleI[0] + 24, poleI[1], poleI[0] + 74, poleI[1], COL.mint, fUI5A * 0.70, 1.6, [4, 4]);
+      pillUI("i  ←  any other identity at 90°", poleI[0] + 86, poleI[1] + 8, COL.mint, "left", fUI5A);
+    }
+  }
+
+  /* ===== OVERLAY 5B (u = 60.8 – 67.2s): LOSSLESS UNFOLDING -> RECURSIVE 32D (4 VIEWS) ===== */
+  const unfA = seg(u, 60.8, 61.6) * (1 - seg(u, 63.2, 64.0)) * fadeAll;
+  if (unfA > 0.01) {
+    const twoCX = PORTRAIT ? STAGE_X : 1120;
+    pillUI("unfolded from pole 1  ·  0% lost", twoCX, STAGE_Y - (PORTRAIT ? 260 : 270), COL.mint, "center", unfA);
+  }
+  const recA = seg(u, 63.8, 64.8) * (1 - seg(u, 66.8, 67.6)) * fadeAll;
+  if (recA > 0.01) {
+    const twoCX = PORTRAIT ? STAGE_X : 1120;
+    const dx4 = PORTRAIT ? 210 : 250;
+    const dy4 = PORTRAIT ? 185 : 165;
+    // Subtle dashed frame linking the 4 complementary 32D views
+    ctx.save(); ctx.globalAlpha = recA * 0.48; ctx.strokeStyle = COL.ice; ctx.lineWidth = 1.6; ctx.setLineDash([6, 6]);
+    ctx.strokeRect(twoCX - dx4, STAGE_Y - dy4, dx4 * 2, dy4 * 2);
+    ctx.restore();
+    pillUI(
+      PORTRAIT ? "32D: 4 views  →  2ⁿ: 2ᵏ views" : "32D: 4 complementary views  →  2ⁿ: 2ᵏ views (same rule)",
+      twoCX, STAGE_Y + dy4 + (PORTRAIT ? 195 : 190), COL.ice, "center", recA
+    );
+  }
+
+  /* ===== OVERLAY 5C (u = 69.0 – 73.0s): ANY 2ⁿ IDENTITY FOLDED INTO ONE POLE (1) ===== */
+  const fUI5C = seg(u, 69.0, 70.0) * fadeAll;
+  if (fUI5C > 0.01) {
+    const pole1 = [cxS1 + R_S1, cyS1];
+    const poleI = [cxS1, cyS1 - R_S1];
+
+    lineUI(cxS1, cyS1, pole1[0], pole1[1], COL.gold, fUI5C * 0.90, 2.8, null, 8);
+    lineUI(cxS1, cyS1, poleI[0], poleI[1], COL.mint, fUI5C * 0.80, 2.4, [7, 6], 6);
+    ringUI(poleI[0], poleI[1], 14, COL.mint, fUI5C * 0.92, 2.2);
+    dotUI(poleI[0], poleI[1], 5.5, COL.mint, fUI5C, 12);
+
+    ctx.save(); ctx.globalAlpha = fUI5C * 0.95; ctx.strokeStyle = COL.mint; ctx.lineWidth = 2.4;
+    ctx.strokeRect(cxS1, cyS1 - 30, 30, 30); ctx.restore();
+    textUI("90°", cxS1 + 48, cyS1 - 36, { font: `500 ${PORTRAIT ? 36 : 28}px ${SERIF}`, col: COL.mint, align: "left", a: fUI5C });
+
+    if (PORTRAIT) {
+      lineUI(pole1[0], pole1[1] + 92, pole1[0], pole1[1] + 150, COL.gold, fUI5C * 0.70, 1.6, [4, 4]);
+      pillUI("1 ← any 2ⁿ identity (0% lost)", pole1[0] - 46, pole1[1] + 190, COL.gold, "center", fUI5C);
+      pillUI("i ← any other identity (90°)", poleI[0], poleI[1] - 48, COL.mint, "center", fUI5C);
+    } else {
+      lineUI(pole1[0] + 90, pole1[1], pole1[0] + 132, pole1[1], COL.gold, fUI5C * 0.70, 1.6, [4, 4]);
+      pillUI("1  ←  any 2ⁿ identity (fold ⇄ unfold)", pole1[0] + 142, pole1[1] + 8, COL.gold, "left", fUI5C);
+      lineUI(poleI[0] + 24, poleI[1], poleI[0] + 74, poleI[1], COL.mint, fUI5C * 0.70, 1.6, [4, 4]);
+      pillUI("i  ←  any other identity at 90°", poleI[0] + 86, poleI[1] + 8, COL.mint, "left", fUI5C);
+    }
+  }
+
+  /* ===== Centered Explanation Subtitle BELOW the Geometry ===== */
+  if (HEADLESS && !SHORTS_SAFE) {
+    const pw = PORTRAIT ? 200 : 240, px0 = VW - 56 - pw, py0 = PORTRAIT ? 28 : 60;
+    lineUI(px0, py0, px0 + pw, py0, COL.dim, 0.32 * fadeAll, 2);
+    lineUI(px0, py0, px0 + pw * (t / P), py0, COL.mint, 0.82 * fadeAll, 2.2);
+  }
+
+  const subY = PORTRAIT ? (SHORTS_SAFE ? 1480 : HEADLESS ? 1565 : 1500) : (HEADLESS ? 952 : 918);
+  const subMaxW = PORTRAIT ? (SHORTS_SAFE ? 940 : 960) : 1480;
+  for (const [a, b, eyebrow, col, line] of SUBS) {
+    const fadeIn = seg(t, a - 0.15, a + 0.45);
+    const fadeOut = b >= P ? 1 : (1 - seg(t, b - 0.45, b + 0.15));
+    const ha = fadeIn * fadeOut * fadeAll;
+    if (ha > 0.01) {
+      const m = wrapTextUI(line, STAGE_X, subY, subMaxW, PORTRAIT ? 58 : 42, {
+        font: `400 ${PORTRAIT ? 48 : 32}px ${SERIF}`, col: COL.paper, align: "center", a: ha
+      });
+      tagUI(eyebrow, STAGE_X, m.topY - (PORTRAIT ? 56 : 44), col, "center", ha, PORTRAIT ? 21 : 15);
+    }
+  }
+}
+
+window.drawFrame = drawFrame;
+window.LOOP_DURATION = P;
+
+function tick(now) {
+  if (!paused && !dragging && FREEZE === null) {
+    tP = (((now - t0) / 1000) % P + P) % P;
+  }
+  drawFrame(tP);
+  updateControlsUI(tP);
+  if (FREEZE === null) requestAnimationFrame(tick);
+}
+
+playBtn.textContent = paused ? "▶" : "❚❚";
+requestAnimationFrame(tick);
+addEventListener("resize", () => { drawFrame(tP); updateControlsUI(tP); });
+if (document.fonts) document.fonts.ready.then(() => { drawFrame(tP); updateControlsUI(tP); });
+</script>
+</body>
+</html>

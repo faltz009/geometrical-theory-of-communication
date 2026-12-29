@@ -1,0 +1,5 @@
+name = "geometrical-theory-of-communication"
+defaultTargets = ["IdentityGenerator"]
+
+[[lean_lib]]
+name = "IdentityGenerator"

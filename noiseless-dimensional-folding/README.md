@@ -1,12 +1,24 @@
-# Noiseless Dimensional Folding & Noisy-Channel Recovery
+# Noiseless Dimensional Folding, Noisy Channels & Limits of Observer Irreducibility
 
-**How discrete identity survives across arbitrarily long compositions, arbitrarily many dimensions (`S¹ → S³ → S⁷ → S¹⁵ → 2ⁿ`), and external additive channel noise without losing a single bit.**
+**How discrete identity survives across arbitrarily long compositions, arbitrarily many dimensions (`S¹ → S³ → S⁷ → S¹⁵ → 2ⁿ`), and external additive channel noise — and the exact algebraic limits of what a single observer can see or check.**
 
 ![Noiseless dimensional folding: difference (90 degrees) and sameness (symmetry) closing into Euler's minimal loop, stacking through 2D, 4D, 8D, and 16D under one shared scalar 1, recovering 100% across 16D zero divisors with two complementary views, folding both views into a single pole, unfolding back out without loss, and repeating recursively at 32D and any 2^n dimension](folding-demo.webp)
 
 *Interactive responsive canvas (`16:9` desktop & `9:16` mobile portrait, scrub bar & chapter jumps): [folding-demo.html](folding-demo.html) (`Space` to pause, `← / →` to step, `?ratio=9:16` for vertical preview, `?t=seconds` to freeze any frame).*
 
-All algebraic results below are machine-checked in pure Lean 4 with **literally zero Lean axioms** across [../IdentityGenerator/CayleyDickson.lean](../IdentityGenerator/CayleyDickson.lean) (`104/104`), [../IdentityGenerator/HopfAndSedenions.lean](../IdentityGenerator/HopfAndSedenions.lean) (`87/87`), and [../IdentityGenerator/NoisyChannel.lean](../IdentityGenerator/NoisyChannel.lean) (`13/13`), and numerically verified across `S³`, `S⁷`, `16D`, `32D`, and `64D` in [verify_folding.py](verify_folding.py).
+All algebraic results below are machine-checked in pure Lean 4 with **literally zero Lean axioms** across [../IdentityGenerator/CayleyDickson.lean](../IdentityGenerator/CayleyDickson.lean) (`104/104`), [../IdentityGenerator/HopfAndSedenions.lean](../IdentityGenerator/HopfAndSedenions.lean) (`87/87`), and [../IdentityGenerator/NoisyChannel.lean](../IdentityGenerator/NoisyChannel.lean) (`22/22`) — **213 / 213 axiom-free** — and numerically verified across `S³`, `S⁷`, `16D`, `32D`, and `64D` in [verify_folding.py](verify_folding.py).
+
+---
+
+## Five Laws of Observer Irreducibility (Plain Summary)
+
+Think of an **observer** as a reference lens `A` interacting with a state `X` to produce a reading `A · X`. Across all `2ⁿ` dimensions, everything proved here reduces to five laws:
+
+1. **`8D` is the single-observer ceiling — not the end of the algebra.** Preserving distinguishability against just two fixed references (`1` and `ℓ`) forces the Cayley–Dickson rule and stays `100%` consistent to infinity (`two_reference_doubling_unique`, `cd_two_reference_consistent_all`). What terminates at `8D` is **single-observer irreducibility**: `8D` (`S¹ → S³ → S⁷`) is the largest world a single perspective can read with zero blind spots. Past `8D`, multi-observer reality is mathematically forced.
+2. **`8D` survives as the universal atomic decoding tile inside every `2ⁿ` space.** Above `8D`, a single worst-case observer's visibility collapses exponentially to `4n - 4 = O(log d)` dimensions, forcing any recovery scheme to use at least $\Omega(d / \log d)$ views. Yet every single `8D` octonionic block embedded anywhere inside `CD_{k+3}` retains all four alternativity cancellations across the entire `2^{k+3}` space (`embedBlock_alternativity_cancel`). Splitting a `d`-dimensional world into `d / 8 = 2ᵏ` sign-flipped views folds the full state cleanly through **any** nonzero `8D` block (`any_block_folding_decoder`), and `d / 8` is worst-case sharp (`worst_case_every_sign_necessary`).
+3. **Forced redundancy costs zero energy — signal and noise split at `90°`.** Under external additive noise `Y_s = O_s(A)X + E_s`, the reading space splits orthogonally into valid codewords (`1` part out of `2ᵏ`) and rejected pure noise (`2ᵏ - 1` parts out of `2ᵏ`). Linear decoding (`decodeReadings`) is the **unique least-squares / maximum-likelihood orthogonal projector** even on zero divisors (`decodeReadings_pythagorean_and_least_squares`), converting the `2ᵏ` views 1-for-1 into `1 / 2ᵏ` (`3k` dB) noise rejection (**`0 dB` energy penalty**).
+4. **Irreducibility ⟺ Uncheckability.** Comparing any two `8D` block decodings cancels `X` identically and gives a complete parity certificate (`all_blockSyndromes_zero_iff_codeword`). A corruption on a single observer escapes every cross-block check **if and only if** that observer is strictly necessary — the sole witness to a distinction invisible to all other observers (`irreducibility_uncheckability_duality`). **Overlap = verifiability; sole-witness irreducibility = uncheckability.**
+5. **Blind spot ≠ decoder collapse ≠ true information loss.** A single view can miss a subspace (`A · X = 0`, recovered by complementary views); a global decoder can collapse to zero (`40 Z ≡ 0 mod 5` in `32D`) while `100%` of the state remains intact in the raw readings and recovers through an `8D` block (`pathion_mod5_decoder_separation`); and only genuine rank collapse (`mod 2`) destroys information irreversibly.
 
 ---
 
@@ -65,8 +77,9 @@ $$\sum_{s_1, s_2} \|(O_{s_1}(L) g) O_{s_2}(R) - (O_{s_1}(L) g') O_{s_2}(R)\|^2 \
 - **Channel orthogonality ⟺ `1/2` balance (`observers_orthogonal_iff_balanced`):** The `2ᵏ` sign-flipped views are mutually `90°` perpendicular if and only if every recursive split down to the `8D` blocks sits in exact `1/2` balance.
 - **Sharp Hurwitz reversal (`two_observer_recovery_iff_hurwitz`):** Just `2` complementary sign-flipped views recover every state at level `n + 1` **if and only if `n ≤ 3`** (`16D` is the unique level where one sign flip `(A, A')` suffices).
 
-### 3.2 The Exact Cost of Recoverability
-- **Sufficiency (`readings_determine_int_state`):** For every nonzero integer reference `A`, all `2ᵏ` sign-flipped readings together uniquely determine every integer state `X`.
+### 3.2 The Exact Cost of Recoverability & Exponential Visibility Collapse
+- **Universal rank lower bound (exponential blindness past `8D`):** In dimension $d = 2^n$ ($n \ge 4$), a single top-blind zero divisor has kernel dimension $2^n - 4n + 4$ (Biss–Christensen–Dugger–Isaksen 2009), leaving visible rank $\operatorname{rank}(L_A) = 4n - 4 = 4(\log_2 d - 1) = O(\log d)$ (`100%` at `8D` → `75%` at `16D` → `50%` at `32D` → `31.25%` at `64D` → `0%` asymptotically). By rank subadditivity, **no** linear/algebraic observer schedule can recover a $2^n$-dimensional state from top-blind references with fewer than $\lceil 2^n / (4n - 4) \rceil = \Omega(d / \log d)$ views.
+- **Sufficiency (`readings_determine_int_state`):** For every nonzero integer reference `A`, the `2ᵏ = d / 8` sign-flipped readings together uniquely determine every integer state `X` — staying within a logarithmic factor $\frac{1}{2}(\log_2 d - 1)$ of the universal rank floor while forming an exact operator-valued tight frame.
 - **Single-sided sharp worst-case necessity (`worst_case_every_sign_necessary`):** At every depth `k`, there exists a single nonzero integer reference `A` where each of the `2ᵏ` views uniquely sees a state invisible to all other `2ᵏ - 1` views — omitting any one loses information.
 - **Two-sided necessity in `16D` (`every_sign_pair_necessary_16d`):** Any two-sided schedule fixed before choosing `L, R` requires all `4` sign pairs under either grouping.
 
@@ -97,27 +110,36 @@ This separates three distinct failure modes cleanly: **single-view blindness** (
 
 ---
 
-## 4. External Additive Channel Noise & Level B/C Laws ([`NoisyChannel.lean`](../IdentityGenerator/NoisyChannel.lean))
+## 4. External Additive Channel Noise & Observer Limits ([`NoisyChannel.lean`](../IdentityGenerator/NoisyChannel.lean))
 
 When each received reading is corrupted by an unknown external error vector `E_s`:
 
 $$Y_s = O_s(A) \cdot X + E_s,$$
 
-**13 zero-axiom Lean theorems** in [IdentityGenerator/NoisyChannel.lean](../IdentityGenerator/NoisyChannel.lean) establish the exact noisy-channel properties of the `2ᵏ`-view folding code:
+**22 zero-axiom Lean theorems** in [IdentityGenerator/NoisyChannel.lean](../IdentityGenerator/NoisyChannel.lean) establish the exact noisy-channel geometry and observer-verification limits of the `2ᵏ`-view folding code:
 
 1. **Exact Signal/Noise Separation & Pythagorean Channel Energy (`raw_decode_noisy_decomp`, `decodeReadings_noisy`, `channel_signal_plus_noise_energy`):**
    Linear decoding separates signal and noise identically (`decodeReadings(Y) = X + decodeReadings(E)`), and whenever noise is orthogonal to signal on each view (`⟨O_s(A)X, E_s⟩ = 0`), received channel energy splits cleanly by Pythagoras:
    $$\sum_s \|O_s(A) X + E_s\|^2 = 2^k \|A\|^2 \|X\|^2 + \sum_s \|E_s\|^2.$$
-2. **Zero Worst-Case Noise Amplification (`cdList_cauchy_schwarz_int`, `noisy_channel_stability_int`, `noisy_channel_per_view_bound_int`):**
+2. **Exact Orthogonal Projection, Least-Squares / ML Optimality & Zero Energy Penalty (`channel_residual_orth_codeword`, `channel_noise_pythagorean_unscaled`, `decodeReadings_pythagorean_and_least_squares`):**
+   The `(2ᵏ · 2^{k+3})`-dimensional received reading space splits into an exact orthogonal direct sum $\mathcal{R} = \mathcal{C} \oplus_\perp \mathcal{C}^\perp$ of the code space $\mathcal{C} = \{(O_s(A)\,v)_s\}$ and the rejected noise space $\mathcal{C}^\perp = \ker(\mathrm{decodeReadings})$. Setting $\hat{X} = \mathrm{decodeReadings}(Y)$ gives, for **every** candidate state $V$ (even when $A$ is a maximally blind zero divisor):
+   $$\sum_s \|Y_s - O_s(A)\, V\|^2 \;=\; \sum_s \|Y_s - O_s(A)\, \hat{X}\|^2 \;+\; 2^k \|A\|^2 \|\hat{X} - V\|^2.$$
+   Thus `decodeReadings` is the **unique Euclidean least-squares / maximum-likelihood orthogonal projector** onto $\mathcal{C}$. Because the coding rate $R_k = 1 / 2^k = 8 / d$ matches the exact $1 / 2^k$ (`3k` dB) isotropic noise projection onto $\mathcal{C}$, $R_k \times \text{Processing Gain}_k = 1$ (**`0 dB` wasted energy**).
+3. **Zero Worst-Case Noise Amplification, Exact Sharpness & `1 / 2ᵏ` Orthogonal Averaging (`cdList_cauchy_schwarz_int`, `noisy_channel_stability_int`, `noisy_channel_per_view_bound_int`, `noisy_channel_stability_eq_iff_codeword_int`, `noisy_channel_orth_averaging`):**
    Even when `A` is a zero divisor and `E_s` is adversarial across all `2ᵏ` views,
-   $$\left\|\sum_s \overline{O_s(A)}\, E_s\right\|^2 \le 2^k \|A\|^2 \sum_s \|E_s\|^2.$$
-   With per-view noise cap `‖E_s‖² ≤ N`, dividing by `(2ᵏ ‖A‖²)²` cancels `2ᵏ` completely (`‖X̂ - X‖² ≤ N / ‖A‖²`) — folding never amplifies worst-case noise at any dimension.
-3. **Exact `1 / 2ᵏ` (`3k` dB) Orthogonal Noise Averaging (`noisy_channel_orth_averaging`):**
-   When decoded channel errors are mutually orthogonal across views (`16D → 3 dB`, `32D → 6 dB`, `64D → 9 dB`), error power drops by a full factor of `2ᵏ` below the adversarial bound.
-4. **Built-In Multi-Block Algebraic Syndrome Detection (`blockSyndrome_noiseless_eq_zero`, `blockSyndrome_noisy_eq_noise_only`, `blockSyndrome_detects_corruption_16d`):**
-   Comparing any two `8D` octonionic block decodings (`decodeAnyBlock j₁ Y - decodeAnyBlock j₂ Y`) cancels `X` identically — vanishing on every noiseless transmission and certifying external corruption `E ≠ 0` independently of `X`.
+   $$\left\|\sum_s \overline{O_s(A)}\, E_s\right\|^2 \le 2^k \|A\|^2 \sum_s \|E_s\|^2,$$
+   with equality (`ratio = 1.0000`) **if and only if** the noise is a coherent codeword `(2ᵏ‖A‖²) • E_s = O_s(A) · Δ_raw`. Under a uniform per-view cap `‖E_s‖² ≤ N`, `2ᵏ` cancels completely (`‖X̂ - X‖² ≤ N / ‖A‖²`), while pairwise-orthogonal channel errors drop by a full factor of `2ᵏ` (`16D → 3 dB`, `32D → 6 dB`, `64D → 9 dB`).
+4. **Complete Multi-Block Syndrome Characterization & The Irreducibility–Uncheckability Duality (`blockSyndrome_noiseless_eq_zero`, `blockSyndrome_noisy_eq_noise_only`, `blockSyndrome_detects_corruption_16d`, `observer_eq_hadamard_blocks`, `hadamard_involution`, `all_blockSyndromes_zero_iff_codeword`, `irreducibility_uncheckability_duality`, `redundant_view_catches_all_single_view_corruption`):**
+   Comparing any two `8D` octonionic block decodings (`blockSyndrome j₁ j₂ Y = decodeAnyBlock j₁ Y - decodeAnyBlock j₂ Y`) cancels `X` identically. Whenever every `8D` block of `A` is invertible, all syndromes vanish on an error `E` **if and only if** `E` is itself a valid codeword (`∃ Δ, ∀ s, E_s = O_s(A) · Δ`) — zero false positives and zero undetected non-codeword corruptions. Consequently, for any single view $s^*$:
+   > **A nonzero corruption supported solely on view $s^*$ escapes all cross-block syndromes if and only if view $s^*$ is strictly necessary for noiseless recovery ($\exists \Delta \neq 0$ with $O_{s^*}(A)\Delta \neq 0$ and $O_s(A)\Delta = 0$ for all $s \neq s^*$).**
+   >
+   > $$\text{Undetectable single-view corruptions on } s^* \;=\; O_{s^*}(A)\!\left(\bigcap_{s \neq s^*} \ker L_{O_s(A)}\right).$$
+
+   Whenever the remaining views already see every distinction (such as any generic non-zero-divisor reference `A`), `redundant_view_catches_all_single_view_corruption` proves **100% of single-view corruptions trigger a nonzero syndrome**. Wherever an observer is genuinely irreducible (the sole witness to a distinction), corruption along that distinction is mathematically indistinguishable from the state itself changing.
 5. **Constructive Error Budget, Level B Meaning & Level C Calibration (`error_budget_quad_bound_int`, `levelB_meaning_preservation`, `levelC_calibration_contraction`):**
-   Formalizes the 4-source quadratic error budget (measurement, quantization, channel, reference alignment: `‖e_m + e_q + e_c + e_r‖² ≤ 4(‖e_m‖² + ‖e_q‖² + ‖e_c‖² + ‖e_r‖²)`), constructive Level B fibre/meaning recovery without `Classical.choice`, and exact `(1 - η)^t` Level C feedback calibration contraction.
+   Complete constructive formalizations of the 4-source quadratic error budget (`‖e_m + e_q + e_c + e_r‖² ≤ 4(‖e_m‖² + ‖e_q‖² + ‖e_c‖² + ‖e_r‖²)`), Level B fibre/meaning preservation without `Classical.choice`, and `(1 - η)^t` Level C feedback calibration contraction.
+
+*(Scope boundary: these laws establish the exact finite-dimensional algebraic geometry of single-symbol representation, zero-divisor folding, and observer verification at rate $R_k = 8/d$ with `0 dB` energy penalty. They complement — rather than replace — Shannon's asymptotic probabilistic channel-coding theorem at $N \to \infty$.)*
 
 ---
 
@@ -144,8 +166,8 @@ Why does single-view isometry break cleanly at `16D`, and how does the blind-spo
 | **Two-reference doubling uniqueness past `8D`** (`two_reference_doubling_unique`, `cd_two_reference_consistent_all`) | **New — machine-checked in Lean 4, zero axioms** (`CayleyDickson.lean`). |
 | **Tower-wide noiseless dimensional folding & perturbation propagation (`S¹ → S³ → S⁷ → 2^{k+3}D`)**: single-view exact propagation (`noise_exact_propagation_s1/s3/s7`, `noise_single_step_recovery_s3/s7`, `noise_swap_preserves_re_s3`, `noise_unit_edit_trace_s3`) and `2ᵏ`-view folded single-step & two-sided chain propagation (`hyperdim_noise_propagation_all`, `noise_chain_propagation_all`) | **New — machine-checked in Lean 4, zero axioms** (`HopfAndSedenions.lean`). |
 | **`1/2`-Balance ⟺ Orthogonality, `2`-Observer `⟺ n ≤ 3`, & Sharp Worst-Case View Bounds** (`observers_orthogonal_iff_balanced`, `two_observer_recovery_iff_hurwitz`, `worst_case_every_sign_necessary`, `every_sign_pair_necessary_16d`) | **New — machine-checked in Lean 4, zero axioms** (`HopfAndSedenions.lean`). |
-| **Any-Block Octonionic Fold-Back Decoder & `32D mod 5` Decoder Separation** (`any_block_folding_decoder`, `decode_any_block_exact`, `pathion_mod5_decoder_separation`) | **New — machine-checked in Lean 4, zero axioms** (`HopfAndSedenions.lean`). |
-| **External Additive Channel Noise Stability, `1/2ᵏ` Orthogonal Averaging, Multi-Block Syndrome Detection & Constructive Level B/C Laws** (`noisy_channel_stability_int`, `noisy_channel_orth_averaging`, `blockSyndrome_noisy_eq_noise_only`, `error_budget_quad_bound_int`, `levelB_meaning_preservation`, `levelC_calibration_contraction`) | **New — machine-checked in Lean 4, 13/13 zero axioms** (`NoisyChannel.lean`). |
+| **Any-Block Octonionic Fold-Back Decoder (`embedBlock_alternativity_cancel` — `8D` universal atomic core) & `32D mod 5` Decoder Separation** (`any_block_folding_decoder`, `decode_any_block_exact`, `pathion_mod5_decoder_separation`) | **New — machine-checked in Lean 4, zero axioms** (`HopfAndSedenions.lean`). |
+| **Exact Orthogonal ML Noise Projection, Tightness, `1/2ᵏ` Averaging, Complete Syndrome Characterization & Irreducibility–Uncheckability Duality** (`channel_residual_orth_codeword`, `decodeReadings_pythagorean_and_least_squares`, `noisy_channel_stability_eq_iff_codeword_int`, `all_blockSyndromes_zero_iff_codeword`, `irreducibility_uncheckability_duality`, `redundant_view_catches_all_single_view_corruption`) | **New — machine-checked in Lean 4, 22/22 zero axioms** (`NoisyChannel.lean`). |
 | **Complex Pfaffian partner identity `Q_4(w) = ⟨w, w'⟩ + i ⟨w, L_ℓ w'⟩` & universal codimension-`4` / `β_c = 2` horizon condensation across `16D, 32D, 64D`** | **New — derived & numerically verified** (`verify_folding.py` & `../important-theorems/scripts/phase_transition_probe.py`). |
 
 ---
@@ -153,11 +175,11 @@ Why does single-view isometry break cleanly at `16D`, and how does the blind-spo
 ## Run the Verification
 
 ```sh
-# 1. Machine-check all algebraic theorems in Lean 4 (zero Mathlib, zero sorry, 100/100 folding+channel theorems zero axioms)
+# 1. Machine-check all algebraic theorems in Lean 4 (zero Mathlib, zero sorry, 213/213 CD+folding+channel theorems zero axioms)
 cd .. && lake build && lake env lean Audit.lean && lake env lean FullAudit.lean
 
 # 2. Run the standalone numerical verification (S³ 1M-step, S⁷ both groupings,
 #    16D/32D/64D top-blind single-step & two-sided chain folding, 32D mod-5 separation,
-#    universal codimension-4 horizon check, and additive noise / 3k dB SNR / syndrome detection)
+#    universal codimension-4 horizon check, ML orthogonal projection, and Irreducibility-Uncheckability duality)
 python3 verify_folding.py
 ```

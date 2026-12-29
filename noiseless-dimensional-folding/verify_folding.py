@@ -447,14 +447,21 @@ for k in [1, 2, 3]:
     # 5b. Independent Gaussian noise across views: empirical SNR processing gain ~ 1 / 2^k (3k dB)
     sigma = 0.1
     trials = 400
+    Lm = L_cache[dim]
+    L_obs = {s: np.tensordot(mk_observer(s, A), Lm, axes=(0, 0)) for s in signs}
+    L_conj = {s: np.tensordot(cd_conj(mk_observer(s, A)), Lm, axes=(0, 0)) for s in signs}
+    normA2 = float(np.dot(A, A))
     err_sq_sum = 0.0
     for _ in range(trials):
-        Es = {s: sigma * rng.standard_normal(dim) for s in signs}
-        Ys = {s: cd_mul(mk_observer(s, A), X) + Es[s] for s in signs}
-        X_hat = sum(cd_mul(cd_conj(mk_observer(s, A)), Ys[s]) for s in signs) / (n_views * float(np.dot(A, A)))
-        err_sq_sum += float(np.dot(X_hat - X, X_hat - X))
+        acc = np.zeros(dim)
+        for s in signs:
+            Ys = L_obs[s] @ X + sigma * rng.standard_normal(dim)
+            acc += L_conj[s] @ Ys
+        X_hat = acc / (n_views * normA2)
+        diff = X_hat - X
+        err_sq_sum += float(np.dot(diff, diff))
     mean_err_sq = err_sq_sum / trials
-    expected_err_sq = (dim * (sigma ** 2)) / (n_views * float(np.dot(A, A)))
+    expected_err_sq = (dim * (sigma ** 2)) / (n_views * normA2)
     gain_db = 10.0 * np.log10((dim * (sigma ** 2)) / mean_err_sq)
     assert abs(mean_err_sq / expected_err_sq - 1.0) < 0.15
 
@@ -476,6 +483,59 @@ for k in [1, 2, 3]:
     Y_corrupt[signs[0]] = Y_corrupt[signs[0]] + e_hit
     syn_corrupt = float(np.linalg.norm(decode_block(j0, Y_corrupt) - decode_block(j1, Y_corrupt)))
     assert syn_clean < 1e-12 and syn_corrupt > 0.1
-    print(f"  {dim:2d}D (2^k={n_views}): adv_ratio={ratio_adv:.4f}<=1 | Gaussian gain={gain_db:.2f} dB (theory {10*np.log10(n_views):.2f} dB) | syndrome clean={syn_clean:.1e}, corrupt={syn_corrupt:.2f}")
+
+    # 5d. Exact orthogonal projection & least-squares / ML optimality:
+    #     sum ||Y_s - O_s(A) V||^2 = sum ||Y_s - O_s(A) X_hat||^2 + 2^k ||A||^2 ||X_hat - V||^2
+    Y_rand = {s: rng.standard_normal(dim) for s in signs}
+    V_cand = rng.standard_normal(dim)
+    X_hat_ml = sum(cd_mul(cd_conj(mk_observer(s, A)), Y_rand[s]) for s in signs) / (n_views * float(np.dot(A, A)))
+    lhs_ml = sum(float(np.sum((Y_rand[s] - cd_mul(mk_observer(s, A), V_cand)) ** 2)) for s in signs)
+    rhs_ml = (
+        sum(float(np.sum((Y_rand[s] - cd_mul(mk_observer(s, A), X_hat_ml)) ** 2)) for s in signs)
+        + n_views * float(np.dot(A, A)) * float(np.sum((X_hat_ml - V_cand) ** 2))
+    )
+    ml_err = abs(lhs_ml - rhs_ml)
+    assert ml_err < 1e-11
+    print(f"  {dim:2d}D (2^k={n_views}): adv_ratio={ratio_adv:.4f}<=1 | Gaussian gain={gain_db:.2f} dB (theory {10*np.log10(n_views):.2f} dB) | ML split err={ml_err:.1e} | syndrome clean={syn_clean:.1e}, corrupt={syn_corrupt:.2f}")
+
+# 5e. Irreducibility-Uncheckability Duality in 16D:
+#     (a) On canonical 16D zero divisor sedA, view 0 is the sole witness to ker(A'), so E_0 = A*Delta
+#         with Delta in ker(A') gives syndrome = 0 (uncheckable sole-witness corruption), whereas
+#         corruptions outside A*ker(A') trigger syndrome > 0.
+#     (b) On a generic invertible 16D reference (no sole-witness subspace), 100% of single-view
+#         corruptions trigger syndrome > 0.
+signs1 = all_obs_signs(1)
+A_zd16 = sedA.astype(np.float64) / np.linalg.norm(sedA.astype(np.float64))
+A_zd16_p = mk_observer(signs1[1], A_zd16)
+LA_p = np.tensordot(A_zd16_p, L_cache[16], axes=(0, 0))
+_, sv_p, Vt_p = np.linalg.svd(LA_p)
+ker_Ap = Vt_p[sv_p < 1e-10]
+assert ker_Ap.shape[0] == 4
+delta_sole = ker_Ap[0]
+e_sole = cd_mul(A_zd16, delta_sole)
+assert np.linalg.norm(e_sole) > 0.5 and np.linalg.norm(cd_mul(A_zd16_p, delta_sole)) < 1e-12
+
+
+def syn16(A_ref, readings):
+    decs = []
+    for j in signs1:
+        aj = get_block(j, A_ref)
+        Ej = embed_block(j, aj)
+        folded = sum(hadamard_weight(s, j) * readings[s] for s in signs1)
+        decs.append(cd_mul(cd_conj(Ej), folded) / (2.0 * float(np.dot(aj, aj))))
+    return float(np.linalg.norm(decs[0] - decs[1]))
+
+
+syn_sole = syn16(A_zd16, {signs1[0]: e_sole, signs1[1]: np.zeros(16)})
+assert syn_sole < 1e-12
+
+A_gen16 = rng.standard_normal(16)
+A_gen16 /= np.linalg.norm(A_gen16)
+min_gen_syn = min(
+    syn16(A_gen16, {signs1[0]: rng.standard_normal(16), signs1[1]: np.zeros(16)})
+    for _ in range(50)
+)
+assert min_gen_syn > 1e-2
+print(f"  16D Irreducibility-Uncheckability Duality: ZD sole-witness error syn={syn_sole:.1e} (undetectable) | generic non-ZD 50/50 single-view errors caught (min syn={min_gen_syn:.2f})")
 
 print("\nALL CHECKS PASSED.")

@@ -317,7 +317,16 @@ private def coreResults : List Name := [
   `IdentityGenerator.NoisyChannel.blockSyndrome_detects_corruption_16d,
   `IdentityGenerator.NoisyChannel.error_budget_quad_bound_int,
   `IdentityGenerator.NoisyChannel.levelB_meaning_preservation,
-  `IdentityGenerator.NoisyChannel.levelC_calibration_contraction]
+  `IdentityGenerator.NoisyChannel.levelC_calibration_contraction,
+  `IdentityGenerator.NoisyChannel.channel_residual_orth_codeword,
+  `IdentityGenerator.NoisyChannel.channel_noise_pythagorean_unscaled,
+  `IdentityGenerator.NoisyChannel.noisy_channel_stability_eq_iff_codeword_int,
+  `IdentityGenerator.NoisyChannel.decodeReadings_pythagorean_and_least_squares,
+  `IdentityGenerator.NoisyChannel.observer_eq_hadamard_blocks,
+  `IdentityGenerator.NoisyChannel.hadamard_involution,
+  `IdentityGenerator.NoisyChannel.all_blockSyndromes_zero_iff_codeword,
+  `IdentityGenerator.NoisyChannel.irreducibility_uncheckability_duality,
+  `IdentityGenerator.NoisyChannel.redundant_view_catches_all_single_view_corruption]
 
 private def functionEquality : List Name := [
   `IdentityGenerator.QuarterTurn.consInput_head_tail,
@@ -344,5 +353,5 @@ run_cmd do
       unless deps == #[`Quot.sound] && functionEquality.contains n do
         throwError "Unexpected dependencies for {n} — {deps}"
       logInfo m!"{n} uses {deps}"
-  unless coreResults.length == 313 do throwError "Expected 313 core theorems"
+  unless coreResults.length == 322 do throwError "Expected 322 core theorems"
   logInfo m!"Verified {coreResults.length} core theorems. {independent} depend on no axioms."

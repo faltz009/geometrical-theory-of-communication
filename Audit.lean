@@ -154,3 +154,12 @@ open IdentityGenerator.NoisyChannel
 #print axioms error_budget_quad_bound_int
 #print axioms levelB_meaning_preservation
 #print axioms levelC_calibration_contraction
+#print axioms channel_residual_orth_codeword
+#print axioms channel_noise_pythagorean_unscaled
+#print axioms noisy_channel_stability_eq_iff_codeword_int
+#print axioms decodeReadings_pythagorean_and_least_squares
+#print axioms observer_eq_hadamard_blocks
+#print axioms hadamard_involution
+#print axioms all_blockSyndromes_zero_iff_codeword
+#print axioms irreducibility_uncheckability_duality
+#print axioms redundant_view_catches_all_single_view_corruption

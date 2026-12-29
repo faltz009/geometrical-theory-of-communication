@@ -12,9 +12,9 @@ What hits hard finite ceilings is **observability** — the exact representation
 ## 2. Folding High-Dimensional Euclidean Space Without Losing Information
 Strip out the word "observer" from our universal tower recovery theorems (`HopfAndSedenions.lean`):
 
-$$\sum_{s=1}^{2^k} \|A_s \cdot X\|^2 = 2^k \|A\|^2 \|X\|^2, \qquad \sum_{s=1}^{2^k} \bar{A}_s(A_s \cdot X) = 2^k \|A\|^2 X.$$
+$$\sum_{s=1}^{2^k} \lVert A_s \cdot X \rVert^2 = 2^k \lVert A \rVert^2 \lVert X \rVert^2, \qquad \sum_{s=1}^{2^k} \bar{A}_s(A_s \cdot X) = 2^k \lVert A \rVert^2 X.$$
 
-Even though universal single-interaction norm preservation ends at `8D`, **the `2^k` Hadamard sign-flipped perspectives `{A_s}` always form an exact tight frame in `ℝ^{2^{k+3}}`** with frame bound `2^k ‖A‖²` (and dividing each operator by `\sqrt{2^k}\|A\|` yields an exact **Parseval tight frame**) — preserving `100%` of the Euclidean norm and `100%` of the state `X` across every higher dimension `2^{k+3}`:
+Even though universal single-interaction norm preservation ends at `8D`, **the `2^k` Hadamard sign-flipped perspectives `{A_s}` always form an exact tight frame in `ℝ^{2^{k+3}}`** with frame bound `2^k ‖A‖²` (and dividing each operator by $\sqrt{2^k}\lVert A \rVert$ yields an exact **Parseval tight frame**) — preserving `100%` of the Euclidean norm and `100%` of the state `X` across every higher dimension `2^{k+3}`:
 
 - **Spatial folding — Holographic Erasure-Resilient Code:**
   At `16D`, take the canonical zero-divisor pair `A = (e₁, e₂)` and `A' = (e₁, -e₂)` (`16 = 8 ⊕ 4 ⊕ 4`). Over any odd prime `p`, the individual left-multiplication ranks are `a = b = 12`, joint rank is `r = 16`, and shared row-space dimension is `s = a + b - r = 8`.
@@ -43,7 +43,7 @@ Why is the Cayley–Dickson tower uniquely forced by our principles — even **p
 In `32D` (`A = (a, 2a)`), the full-norm conjugate-back decoder yields `40X`, which **vanishes identically modulo 5 (`40 ≡ 0 mod 5`)**. Yet direct Smith-factor rank computation modulo 5 shows:
 - Singletons: rank `12` each; Pairs: `18, 24, 22, 22, 24, 18`; Triples: `28` each; **All four: rank `32` (FULL RANK!)**.
 
-**Any-Block Universal Folding Decoder (`any_block_folding_decoder`, `decode_any_block_exact` in `HopfAndSedenions.lean` — machine-checked for ALL `k : Nat`):** Writing `A` as `2^k` octonion blocks `(a_0, \dots, a_{2^k-1})` with `j`-th coordinate embedding `E_j(a_j)` and Walsh–Hadamard sign character `\chi_s(j) \in \{\pm 1\}` (the sign attached to block `j` in observer `s`), weighting the `2^k` raw readings `Y_s = \operatorname{mkObserver}(s, A) \cdot X` by `\chi_s(j)` cancels every other block (`any_block_hadamard_collapse`) and isolates block `j`:
+**Any-Block Universal Folding Decoder (`any_block_folding_decoder`, `decode_any_block_exact` in `HopfAndSedenions.lean` — machine-checked for ALL `k : Nat`):** Writing `A` as $2^k$ octonion blocks $(a_0, \dots, a_{2^k-1})$ with $j$-th coordinate embedding $E_j(a_j)$ and Walsh–Hadamard sign character $\chi_s(j) \in \{\pm 1\}$ (the sign attached to block $j$ in observer $s$), weighting the $2^k$ raw readings $Y_s = \mathrm{mkObserver}(s, A) \cdot X$ by $\chi_s(j)$ cancels every other block (`any_block_hadamard_collapse`) and isolates block $j$:
 
 $$\sum_s \chi_s(j)\, Y_s = 2^k \big(E_j(a_j) \cdot X\big),$$
 
@@ -61,7 +61,7 @@ In the `32D` mod-`5` witness (`pathion_mod5_decoder_separation`), **every** bloc
 ## 5. Aligned Quaternion Edit Traces & Loop Commutator Bridge
 For aligned unit-quaternion histories `P = L a M R`, `P' = L M a R` with common baseline `C = LR`, discrepancy `Δ = L̄(P - P')R̄`, trace `t(q) = 2 Re(q)`, `D = 2 - t(P(P')⁻¹) = ‖P - P'‖²`, and `T = t(PC⁻¹) - t(P'C⁻¹) = 2 Re Δ`:
 - **Loop commutator bridge** (`I = i`, `B = c + h` with `h ⊥ span(1, i)`):
-  $$\|IB - BI\|^2 = 2 - t(B^{-1} I B I^{-1}) = 4\|h\|^2.$$
+  $$\lVert IB - BI \rVert^2 = 2 - t(B^{-1} I B I^{-1}) = 4\lVert h \rVert^2.$$
 - **Why baseline `C` is essential:** Even the full relative quaternion `(P')⁻¹ P = -1` confuses swapping `i, j` (`P = k, P' = -k`, `Δ = 2k`) with inserting `-1` (`P = -1, P' = 1`, `Δ = -2`). Retaining `C` separates elementary edits by trace alone (`D > 0`):
   - `T = 0` → move/swap,
   - `T = -D` → insertion,

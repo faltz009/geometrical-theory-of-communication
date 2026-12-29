@@ -19,12 +19,12 @@ When observation interacts with the world (`y_t = M(x_t, r_t)`, `a_t = π(r_t, y
 - **Embodied confounding (`dc/dt = ∂_t c + v · ∇c`):** Along `x = t`, `c₀ + x` (spatial slope `+1`) and `c₀ + 2t - x` (spatial slope `-1`) produce the identical infinite time series. Reversing heading (`v → -v`) or pairing complementary observers unconfounds them via exact `1/2` balance:
   $$\partial_t c = \frac{d_+ + d_-}{2}, \qquad v \cdot \nabla c = \frac{d_+ - d_-}{2}.$$
 - **Useful scale window of an observer:** In a field with slope `g`, curvature bound `K`, comparison error `ε`, temporal drift `b`, speed `v`, and memory lifetime `τ`, a guaranteed distinction exists iff:
-  $$g_{\rm eff} = g - \frac{b}{v} > 0, \qquad g_{\rm eff}^2 > 2 K \varepsilon, \qquad L \in \left[\frac{g_{\rm eff} - \sqrt{g_{\rm eff}^2 - 2K\varepsilon}}{K},\; \frac{g_{\rm eff} + \sqrt{g_{\rm eff}^2 - 2K\varepsilon}}{K}\right] \cap (0, v\tau].$$
+  $$g_{\mathrm{eff}} = g - \frac{b}{v} > 0, \qquad g_{\mathrm{eff}}^2 > 2 K \varepsilon, \qquad L \in \left[\frac{g_{\mathrm{eff}} - \sqrt{g_{\mathrm{eff}}^2 - 2K\varepsilon}}{K},\; \frac{g_{\mathrm{eff}} + \sqrt{g_{\mathrm{eff}}^2 - 2K\varepsilon}}{K}\right] \cap (0, v\tau].$$
   Scale belongs to the interaction, not to an isolated object.
 
 ## 3. Architectural Orthogonality, Avoidance Blindness & System Psychology
 - **Protected measurement (The Trinity `S1 / S2 / S3`):** Orthogonality becomes access control: updating expectation `m` (`S3`) must leave raw sample `s` (`S1`) unaltered before mediation (`S2`):
-  $$\operatorname{readSample}(U(s, m)) = s.$$
+  $$\mathrm{readSample}(U(s, m)) = s.$$
   Swapping comparison and overwrite in a 1-slot register, or letting expectation overwrite raw input, manufactures fake zero residual (`e = 0`) while blind.
 - **Avoidance blindness:** Under a protective policy `a = 1`, *"danger persists and protection works"* and *"danger has disappeared"* both yield `harm = 0`. The protective action deletes the only observation (`a = 0`) that could distinguish the two worlds — proving that immediate surprise minimization (`e = 0`), information gain (`a = 0`), and viability (`V`) can diverge.
 - **Hidden control (`e = d + u = 0 ⇒ d = e - u`):** A quiet observable residual `e = 0` can conceal massive active compensation `u = -d` against environmental forcing `d`. Recovering `d` requires observing both the residual and the compensating effort/environment together — the formal basis for System Psychology's critique of isolated individual diagnosis (DSM-5).

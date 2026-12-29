@@ -69,16 +69,16 @@ For any `k : Nat` (`CD R (k + 3)`, dimension `2^{k+3}`: `8D, 16D, 32D, 64D, ...`
 ### 3.1 Exact Single-Step & Two-Sided Chain Sensitivity Conservation
 Machine-checked in `hyperdim_noise_propagation_all` and `noise_chain_propagation_all`:
 
-$$\sum_{s \in \text{ObsSign } k} \|O_s(A) \cdot X - O_s(A) \cdot X'\|^2 \;=\; 2^k \|A\|^2 \, \|X - X'\|^2,$$
+$$\sum_{s \in \text{ObsSign } k} \lVert O_s(A) \cdot X - O_s(A) \cdot X' \rVert^2 \;=\; 2^k \lVert A \rVert^2 \, \lVert X - X' \rVert^2,$$
 
-$$\sum_{s_1, s_2} \|(O_{s_1}(L) g) O_{s_2}(R) - (O_{s_1}(L) g') O_{s_2}(R)\|^2 \;=\; \sum_{s_1, s_2} \|O_{s_1}(L) (g O_{s_2}(R)) - O_{s_1}(L) (g' O_{s_2}(R))\|^2 \;=\; (2^k)^2 \|L\|^2 \|R\|^2 \|g - g'\|^2.$$
+$$\sum_{s_1, s_2} \lVert (O_{s_1}(L) g) O_{s_2}(R) - (O_{s_1}(L) g') O_{s_2}(R) \rVert^2 \;=\; \sum_{s_1, s_2} \lVert O_{s_1}(L) (g O_{s_2}(R)) - O_{s_1}(L) (g' O_{s_2}(R)) \rVert^2 \;=\; (2^k)^2 \lVert L \rVert^2 \lVert R \rVert^2 \lVert g - g' \rVert^2.$$
 
 - Every perturbation `Δ = X - X'` or `g - g'` propagates with **exact** total squared length — both for single interactions and for two-sided chains under **both** parenthesizations, even when `L` and `R` are maximally blind zero divisors (`68.75%` blind in `64D`).
 - **Channel orthogonality ⟺ `1/2` balance (`observers_orthogonal_iff_balanced`):** The `2ᵏ` sign-flipped views are mutually `90°` perpendicular if and only if every recursive split down to the `8D` blocks sits in exact `1/2` balance.
 - **Sharp Hurwitz reversal (`two_observer_recovery_iff_hurwitz`):** Just `2` complementary sign-flipped views recover every state at level `n + 1` **if and only if `n ≤ 3`** (`16D` is the unique level where one sign flip `(A, A')` suffices).
 
 ### 3.2 The Exact Cost of Recoverability & Exponential Visibility Collapse
-- **Universal rank lower bound (exponential blindness past `8D`):** In dimension $d = 2^n$ ($n \ge 4$), a single top-blind zero divisor has kernel dimension $2^n - 4n + 4$ (Biss–Christensen–Dugger–Isaksen 2009), leaving visible rank $\operatorname{rank}(L_A) = 4n - 4 = 4(\log_2 d - 1) = O(\log d)$ (`100%` at `8D` → `75%` at `16D` → `50%` at `32D` → `31.25%` at `64D` → `0%` asymptotically). By rank subadditivity, **no** linear/algebraic observer schedule can recover a $2^n$-dimensional state from top-blind references with fewer than $\lceil 2^n / (4n - 4) \rceil = \Omega(d / \log d)$ views.
+- **Universal rank lower bound (exponential blindness past `8D`):** In dimension $d = 2^n$ ($n \ge 4$), a single top-blind zero divisor has kernel dimension $2^n - 4n + 4$ (Biss–Christensen–Dugger–Isaksen 2009), leaving visible rank $\mathrm{rank}(L_A) = 4n - 4 = 4(\log_2 d - 1) = O(\log d)$ (`100%` at `8D` → `75%` at `16D` → `50%` at `32D` → `31.25%` at `64D` → `0%` asymptotically). By rank subadditivity, **no** linear/algebraic observer schedule can recover a $2^n$-dimensional state from top-blind references with fewer than $\lceil 2^n / (4n - 4) \rceil = \Omega(d / \log d)$ views.
 - **Sufficiency (`readings_determine_int_state`):** For every nonzero integer reference `A`, the `2ᵏ = d / 8` sign-flipped readings together uniquely determine every integer state `X` — staying within a logarithmic factor $\frac{1}{2}(\log_2 d - 1)$ of the universal rank floor while forming an exact operator-valued tight frame.
 - **Single-sided sharp worst-case necessity (`worst_case_every_sign_necessary`):** At every depth `k`, there exists a single nonzero integer reference `A` where each of the `2ᵏ` views uniquely sees a state invisible to all other `2ᵏ - 1` views — omitting any one loses information.
 - **Two-sided necessity in `16D` (`every_sign_pair_necessary_16d`):** Any two-sided schedule fixed before choosing `L, R` requires all `4` sign pairs under either grouping.
@@ -90,10 +90,10 @@ Write `A` as `2ᵏ` octonionic blocks `(a_j)` indexed by `j ∈ ObsSign k`, with
    $$\sum_{s} \chi_s(j)\, \big(O_s(A) \cdot X\big) \;=\; 2^k \big(E_j(a_j) \cdot X\big).$$
 2. **Single-Block Alternativity Across All Dimensions (`embedBlock_alternativity_cancel`):**
    Even though `CD R (k + 3)` is **not** alternative for `k ≥ 1`, every single-block element `E_j(a)` obeys all four exact conjugate cancellations on every state `X ∈ CD R (k + 3)`:
-   $$\overline{E_j(a)}\,(E_j(a)\, X) = \|a\|^2 X, \qquad (X\, E_j(a))\,\overline{E_j(a)} = \|a\|^2 X$$
+   $$\overline{E_j(a)}\,(E_j(a)\, X) = \lVert a \rVert^2 X, \qquad (X\, E_j(a))\,\overline{E_j(a)} = \lVert a \rVert^2 X$$
    (proved by induction on `k` using *only* octonion alternativity at `k = 0`).
 3. **Exact Linear Reconstruction (`any_block_folding_decoder`, `decode_any_block_exact`):**
-   $$\overline{E_j(a_j)} \left(\sum_{s} \chi_s(j)\, Y_s\right) \;=\; \big(2^k \|a_j\|^2\big)\, X.$$
+   $$\overline{E_j(a_j)} \left(\sum_{s} \chi_s(j)\, Y_s\right) \;=\; \big(2^k \lVert a_j \rVert^2\big)\, X.$$
    Whenever `2ᵏ ‖a_j‖²` is invertible for **any** single octonion block `j`, the entire `2^{k+3}`-dimensional state `X` is recovered with `100%` exactness.
 
 ### 3.4 Representation Retention vs. Decoder Failure (`pathion_mod5_decoder_separation`)
@@ -120,14 +120,14 @@ $$Y_s = O_s(A) \cdot X + E_s,$$
 
 1. **Exact Signal/Noise Separation & Pythagorean Channel Energy (`raw_decode_noisy_decomp`, `decodeReadings_noisy`, `channel_signal_plus_noise_energy`):**
    Linear decoding separates signal and noise identically (`decodeReadings(Y) = X + decodeReadings(E)`), and whenever noise is orthogonal to signal on each view (`⟨O_s(A)X, E_s⟩ = 0`), received channel energy splits cleanly by Pythagoras:
-   $$\sum_s \|O_s(A) X + E_s\|^2 = 2^k \|A\|^2 \|X\|^2 + \sum_s \|E_s\|^2.$$
+   $$\sum_s \lVert O_s(A) X + E_s \rVert^2 = 2^k \lVert A \rVert^2 \lVert X \rVert^2 + \sum_s \lVert E_s \rVert^2.$$
 2. **Exact Orthogonal Projection, Least-Squares / ML Optimality & Zero Energy Penalty (`channel_residual_orth_codeword`, `channel_noise_pythagorean_unscaled`, `decodeReadings_pythagorean_and_least_squares`):**
    The `(2ᵏ · 2^{k+3})`-dimensional received reading space splits into an exact orthogonal direct sum $\mathcal{R} = \mathcal{C} \oplus_\perp \mathcal{C}^\perp$ of the code space $\mathcal{C} = \{(O_s(A)\,v)_s\}$ and the rejected noise space $\mathcal{C}^\perp = \ker(\mathrm{decodeReadings})$. Setting $\hat{X} = \mathrm{decodeReadings}(Y)$ gives, for **every** candidate state $V$ (even when $A$ is a maximally blind zero divisor):
-   $$\sum_s \|Y_s - O_s(A)\, V\|^2 \;=\; \sum_s \|Y_s - O_s(A)\, \hat{X}\|^2 \;+\; 2^k \|A\|^2 \|\hat{X} - V\|^2.$$
+   $$\sum_s \lVert Y_s - O_s(A)\, V \rVert^2 \;=\; \sum_s \lVert Y_s - O_s(A)\, \hat{X} \rVert^2 \;+\; 2^k \lVert A \rVert^2 \lVert \hat{X} - V \rVert^2.$$
    Thus `decodeReadings` is the **unique Euclidean least-squares / maximum-likelihood orthogonal projector** onto $\mathcal{C}$. Because the coding rate $R_k = 1 / 2^k = 8 / d$ matches the exact $1 / 2^k$ (`3k` dB) isotropic noise projection onto $\mathcal{C}$, $R_k \times \text{Processing Gain}_k = 1$ (**`0 dB` wasted energy**).
 3. **Zero Worst-Case Noise Amplification, Exact Sharpness & `1 / 2ᵏ` Orthogonal Averaging (`cdList_cauchy_schwarz_int`, `noisy_channel_stability_int`, `noisy_channel_per_view_bound_int`, `noisy_channel_stability_eq_iff_codeword_int`, `noisy_channel_orth_averaging`):**
    Even when `A` is a zero divisor and `E_s` is adversarial across all `2ᵏ` views,
-   $$\left\|\sum_s \overline{O_s(A)}\, E_s\right\|^2 \le 2^k \|A\|^2 \sum_s \|E_s\|^2,$$
+   $$\left\lVert \sum_s \overline{O_s(A)}\, E_s \right\rVert^2 \le 2^k \lVert A \rVert^2 \sum_s \lVert E_s \rVert^2,$$
    with equality (`ratio = 1.0000`) **if and only if** the noise is a coherent codeword `(2ᵏ‖A‖²) • E_s = O_s(A) · Δ_raw`. Under a uniform per-view cap `‖E_s‖² ≤ N`, `2ᵏ` cancels completely (`‖X̂ - X‖² ≤ N / ‖A‖²`), while pairwise-orthogonal channel errors drop by a full factor of `2ᵏ` (`16D → 3 dB`, `32D → 6 dB`, `64D → 9 dB`).
 4. **Complete Multi-Block Syndrome Characterization & The Irreducibility–Uncheckability Duality (`blockSyndrome_noiseless_eq_zero`, `blockSyndrome_noisy_eq_noise_only`, `blockSyndrome_detects_corruption_16d`, `observer_eq_hadamard_blocks`, `hadamard_involution`, `all_blockSyndromes_zero_iff_codeword`, `irreducibility_uncheckability_duality`, `redundant_view_catches_all_single_view_corruption`):**
    Comparing any two `8D` octonionic block decodings (`blockSyndrome j₁ j₂ Y = decodeAnyBlock j₁ Y - decodeAnyBlock j₂ Y`) cancels `X` identically. Whenever every `8D` block of `A` is invertible, all syndromes vanish on an error `E` **if and only if** `E` is itself a valid codeword (`∃ Δ, ∀ s, E_s = O_s(A) · Δ`) — zero false positives and zero undetected non-codeword corruptions. Consequently, for any single view $s^*$:
@@ -151,7 +151,7 @@ Why does single-view isometry break cleanly at `16D`, and how does the blind-spo
 - **At `16D` (`n = 4`) and every higher doubling (`n ≥ 4`):**
   1. Decomposing any reference `A = r · 1 + s · ℓ + w` (`w ⊥ 1, ℓ`) separates the two fixed references into a flat floor: `L_A^T L_A = (r² + s²) I - L_w²`, and every eigenspace (including the blind kernel) stays quantized in irreducible `4D` (`S³`) quaternionic blocks (Biss–Christensen–Dugger–Isaksen 2009, Lemma 3.5 & §3).
   2. Anti-commutation `L_w L_ℓ + L_ℓ L_w = 0` forces `L_w` on the `+i`-eigenspace of `L_ℓ` to be a complex skew-symmetric matrix `M(w)` whose Pfaffian factors out the universal `4D` isometric core `span{1, ℓ, w, wℓ}`:
-     $$\det(L_w^T L_w) = \|w\|^{16}\, |Q_n(w)|^8, \qquad \deg Q_n = 2^{n-2} - 2.$$
+     $$\det(L_w^T L_w) = \lVert w \rVert^{16}\, |Q_n(w)|^8, \qquad \deg Q_n = 2^{n-2} - 2.$$
      At `8D`, `deg Q_3 = 0` (`Q_3 ≡ 1`, rigid). At `16D`, `deg Q_4 = 2`, and `Q_4(w) = ⟨w, w'⟩ + i ⟨w, L_ℓ w'⟩` — the complex inner product of the observer `w` with its complementary partner `w'`, vanishing iff `w` sits in exact `1/2` balance and `90°` perpendicularity with `w'`.
   3. At every generic `4D`-kernel zero divisor (`16D, 32D, 64D, ...`), the transverse perturbation space inside `span{1, ℓ}⊥` is strictly `2`-dimensional (`{B ∈ so(4) : B L_ℓ + L_ℓ B = 0}`), giving **exact universal codimension `2 + 2 = 4`** (`dim Z_4(CD_n) = 2ⁿ - 5`: `11` in `S¹⁵`, `27` in `S³¹`, `59` in `S⁶³`).
   4. Therefore, under the weakest-response horizon action `S_min(A) = log λ_min(L_A^T L_A)`, the condensation threshold onto the blind horizon stays locked at **`β_c = codim / 2 = 4 / 2 = 2`** (with Fisher divergence `g_{ββ} ~ (2 - β)⁻²`) at **every** dimension `16D, 32D, 64D, ...` — even while a typical single perspective plunges exponentially toward blindness (`E[λ_min]` drops `1.000 → 0.250 → 0.079 → 0.033` across `8D → 16D → 32D → 64D`).

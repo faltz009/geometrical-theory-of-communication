@@ -1996,4 +1996,1473 @@ theorem embedRm_linear_injective_isometric {R : Type} [CommRing R] (m : Nat) :
   · intro v w
     exact vecToCD_dot m _ _
 
+/-! ## 9. The `S¹ ↔ S¹⁵` Duality & Four-`S³`-Quadrant Theorem (ALL Commutative Rings `R`)
+
+This section proves constructively (over ANY commutative ring `R`, zero continuum axioms,
+zero `Classical.choice`, zero `propext`, zero `Quot.sound`) that `S¹` (`CD R 1`) and `S¹⁵`
+(`CD R 4`) are algebraically dual ends of the exact same `k = 4` quarter-turn generator:
+
+1. Embedding `ι_{u,v} : CD R 1 → CD R 4`, `(a, b) ↦ (a • u, b • v)` sends the two axes
+   `(1, 0), (0, 1)` to two exact `16D` quarter-turns `L_U² = -r₁ I`, `L_V² = -r₂ I`.
+2. The composite operator `M = L_U ∘ L_V` satisfies the exact `k = 4` cyclic law
+   `M⁴ = (r₁ r₂)² • I₁₆`, splitting `CD R 4` into **four `4D` (`S³`) quadrants** matching
+   `{+1, -1, +i, -i}`:
+   - Quadrant `+1` (`ker L_A`): `M X = +r • X`, `H X = +2r • X`, `K X = 0`.
+   - Quadrant `-1` (`ker L_{A'}`): `M X = -r • X`, `H X = -2r • X`, `K X = 0`.
+   - Quadrants `+i, -i` (`(H_{u,v}, 0)` and `(0, H_{u,v})`): `H X = 0`, `M` swaps the two
+     `4D` (`S³`) halves with `M² X = -r₁ r₂ • X` (exact quarter-turn `J`).
+3. The Master `S¹ ↔ S¹⁵` Operator Identity expresses the pairwise `S¹⁵` observer product
+   `2 • (conj(ι z) * (ι w * X))` directly from the three `S¹` invariants `⟨z, w⟩ = Re(z̄ w)`,
+   the symplectic form `ω(z, w) = Im(z̄ w)`, and the Hopf phase `Im(z w)`, yielding exact
+   `S¹` quarter-turn conservation `‖ι(z) X‖² + ‖ι(Jz) X‖² = 2 r ‖z‖² ‖X‖²` at every angle.
+-/
+
+private theorem cdDot_add_left1 {R : Type} [CommRing R] : {n : Nat} → (a b c : CD R n) →
+    cdDot (cdAdd a b) c = cdDot a c + cdDot b c
+  | 0, a, b, c => by dsimp only [cdDot, cdAdd]; ring0
+  | _ + 1, (a1, a2), (b1, b2), (c1, c2) => by
+      change cdDot (cdAdd a1 b1) c1 + cdDot (cdAdd a2 b2) c2 =
+             (cdDot a1 c1 + cdDot a2 c2) + (cdDot b1 c1 + cdDot b2 c2)
+      rw [cdDot_add_left1 a1 b1 c1, cdDot_add_left1 a2 b2 c2]; ring0
+
+private theorem cdDot_add_right1 {R : Type} [CommRing R] {n : Nat} (a b c : CD R n) :
+    cdDot a (cdAdd b c) = cdDot a b + cdDot a c := by
+  rw [cdDot_comm, cdDot_add_left1, cdDot_comm b a, cdDot_comm c a]
+
+private theorem cdDot_scale_left1 {R : Type} [CommRing R] (s : R) : {n : Nat} → (a b : CD R n) →
+    cdDot (cdScale s a) b = s * cdDot a b
+  | 0, a, b => by dsimp only [cdDot, cdScale]; ring0
+  | _ + 1, (a1, a2), (b1, b2) => by
+      change cdDot (cdScale s a1) b1 + cdDot (cdScale s a2) b2 = s * (cdDot a1 b1 + cdDot a2 b2)
+      rw [cdDot_scale_left1 s a1 b1, cdDot_scale_left1 s a2 b2]; ring0
+
+private theorem cdDot_scale_right1 {R : Type} [CommRing R] (s : R) {n : Nat} (a b : CD R n) :
+    cdDot a (cdScale s b) = s * cdDot a b := by
+  rw [cdDot_comm, cdDot_scale_left1, cdDot_comm]
+
+private theorem cdDot_neg_left1 {R : Type} [CommRing R] {n : Nat} (a b : CD R n) :
+    cdDot (cdNeg a) b = - cdDot a b := by
+  rw [cdDot_comm, cdDot_neg_right, cdDot_comm]
+
+private theorem cdDot_sub_left1 {R : Type} [CommRing R] {n : Nat} (a b c : CD R n) :
+    cdDot (cdSub a b) c = cdDot a c - cdDot b c := by
+  rw [cdSub_eq_add_neg, cdDot_add_left1, cdDot_neg_left1]; ring0
+
+private theorem cdScale_sub_right1 {R : Type} [CommRing R] (s : R) {n : Nat} (a b : CD R n) :
+    cdScale s (cdSub a b) = cdSub (cdScale s a) (cdScale s b) := by
+  rw [cdSub_eq_add_neg, cdScale_add_right, cdScale_neg, ← cdSub_eq_add_neg]
+
+private theorem cdScale_sub_left1 {R : Type} [CommRing R] (r s : R) {n : Nat} (x : CD R n) :
+    cdScale (r - s) x = cdSub (cdScale r x) (cdScale s x) := by
+  have h : r - s = r + (-s) := by ring0
+  rw [h, cdScale_add_left, cdScale_neg_scalar, ← cdSub_eq_add_neg]
+
+private theorem cdAdd_cancel_right1 {R : Type} [CommRing R] {n : Nat} {a b k : CD R n}
+    (h : cdAdd a k = cdAdd b k) : a = b := by
+  rw [cdAdd_comm a k, cdAdd_comm b k] at h
+  exact cdAdd_cancel_left0 h
+
+/-- Embedding of the `S¹` plane `CD R 1` into `S¹⁵` (`CD R 4`) along two octonions `(u, v)`:
+    `ι_{u,v}(a, b) = (a • u, b • v)`. -/
+def s15Embed {R : Type} [CommRing R] (u v : CD R 3) (z : CD R 1) : CD R 4 :=
+  (cdScale z.1 u, cdScale z.2 v)
+
+/-- The canonical `S¹` quarter-turn `J(a, b) = (-b, a)` on `CD R 1`. -/
+def s1QuarterTurn {R : Type} [CommRing R] (z : CD R 1) : CD R 1 :=
+  (-z.2, z.1)
+
+/-- Left multiplication by the left octonion half `U = (u, 0)` in `CD R 4`. -/
+def s15OpU {R : Type} [CommRing R] (u : CD R 3) (X : CD R 4) : CD R 4 :=
+  cdMul (u, cdZero) X
+
+/-- Left multiplication by the right octonion half `V = (0, v)` in `CD R 4`. -/
+def s15OpV {R : Type} [CommRing R] (v : CD R 3) (X : CD R 4) : CD R 4 :=
+  cdMul (cdZero, v) X
+
+/-- Composite `16D` interaction cycle operator `M = L_U ∘ L_V`. -/
+def s15CycleOp {R : Type} [CommRing R] (u v : CD R 3) (X : CD R 4) : CD R 4 :=
+  s15OpU u (s15OpV v X)
+
+/-- Symmetric anticommutator `H = L_U L_V + L_V L_U` (octonion associator on each half). -/
+def s15AssocOp {R : Type} [CommRing R] (u v : CD R 3) (X : CD R 4) : CD R 4 :=
+  cdAdd (s15OpU u (s15OpV v X)) (s15OpV v (s15OpU u X))
+
+/-- Skew-symmetric commutator `K = L_U L_V - L_V L_U` (symplectic quarter-turn on `V_0`). -/
+def s15SympOp {R : Type} [CommRing R] (u v : CD R 3) (X : CD R 4) : CD R 4 :=
+  cdSub (s15OpU u (s15OpV v X)) (s15OpV v (s15OpU u X))
+
+/-- Octonion reflection across `H_{u,v} = span{1, u, v, uv}`: `T_{u,v}(x) = -u((u(xv))v)`. -/
+def octRefl {R : Type} [CommRing R] (u v x : CD R 3) : CD R 3 :=
+  cdNeg (cdMul u (cdMul (cdMul u (cdMul x v)) v))
+
+/-- **Both halves `U = (u, 0)` and `V = (0, v)` are exact `16D` quarter-turns (`J² = -r I₁₆`):**
+    for any purely imaginary `u, v : CD R 3` and any `X : CD R 4`,
+    `L_U² X = -‖u‖² • X` and `L_V² X = -‖v‖² • X`. -/
+theorem s15_halves_quarter_turn {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (X : CD R 4) :
+    s15OpU u (s15OpU u X) = cdNeg (cdScale (cdNormSq u) X) ∧
+    s15OpV v (s15OpV v X) = cdNeg (cdScale (cdNormSq v) X) := by
+  let _ := hv  -- `V = (0, v)` is purely imaginary for every `v : CD R 3`.
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  let U : CD R 4 := (u, cdZero)
+  let V : CD R 4 := (cdZero, v)
+  have hU : cdConj U = cdNeg U := by
+    change (cdConj u, cdNeg (cdZero : CD R 3)) = (cdNeg u, cdNeg (cdZero : CD R 3))
+    rw [hcu]
+  have hV : cdConj V = cdNeg V := by
+    change (cdConj (cdZero : CD R 3), cdNeg v) = (cdNeg (cdZero : CD R 3), cdNeg v)
+    rw [cdConj_zero, cdNeg_zero]
+  have hcancelU := (embedBlock_alternativity_cancel 1 (.flip false .base) u X).1
+  have hcancelV := (embedBlock_alternativity_cancel 1 (.flip true .base) v X).1
+  change cdMul (cdConj U) (cdMul U X) = cdScale (cdNormSq u) X at hcancelU
+  change cdMul (cdConj V) (cdMul V X) = cdScale (cdNormSq v) X at hcancelV
+  rw [hU, cdMul_neg_left] at hcancelU
+  rw [hV, cdMul_neg_left] at hcancelV
+  constructor
+  · have h1 := congrArg cdNeg hcancelU
+    rw [cdNeg_neg] at h1
+    exact h1
+  · have h2 := congrArg cdNeg hcancelV
+    rw [cdNeg_neg] at h2
+    exact h2
+
+/-- General imaginary octonion anticommutator: for purely imaginary `a` (`Re a = 0`) and ANY `y`,
+    `a*y + y*a = (2 Re y) a - (2 ⟨a, y⟩) 1`. -/
+private theorem cd3_imag_anticomm_general0 {R : Type} [CommRing R] (a y : CD R 3)
+    (ha : cdRe a = 0) :
+    cdAdd (cdMul a y) (cdMul y a) =
+      cdSub (cdScale (2 * cdRe y) a) (cdScale (2 * cdDot a y) cdOne) := by
+  have hReAY : cdRe (cdAdd a y) = cdRe y := by rw [cdRe_add0, ha]; ring0
+  have hsq := cd3_quadratic (cdAdd a y)
+  rw [cdMul_add_left, cdMul_add_right, cdMul_add_right,
+      cd3_imag_sq a ha, cd3_quadratic y, hReAY, cdNormSq_add_polar0] at hsq
+  have hlhs :
+      cdAdd (cdAdd (cdNeg (cdScale (cdNormSq a) cdOne)) (cdMul a y))
+            (cdAdd (cdMul y a) (cdSub (cdScale (2 * cdRe y) y) (cdScale (cdNormSq y) cdOne))) =
+      cdAdd (cdAdd (cdNeg (cdScale (cdNormSq a) cdOne))
+                   (cdSub (cdScale (2 * cdRe y) y) (cdScale (cdNormSq y) cdOne)))
+            (cdAdd (cdMul a y) (cdMul y a)) := by
+    rw [cdAdd_comm (cdMul y a)]
+    exact cdAdd_four_swap _ _ _ _
+  have hrhs :
+      cdSub (cdScale (2 * cdRe y) (cdAdd a y))
+            (cdScale (cdNormSq a + cdNormSq y + 2 * cdDot a y) cdOne) =
+      cdAdd (cdAdd (cdNeg (cdScale (cdNormSq a) cdOne))
+                   (cdSub (cdScale (2 * cdRe y) y) (cdScale (cdNormSq y) cdOne)))
+            (cdSub (cdScale (2 * cdRe y) a) (cdScale (2 * cdDot a y) cdOne)) := by
+    rw [cdScale_add_right, cdScale_add_left, cdScale_add_left,
+        cdSub_eq_add_neg, cdSub_eq_add_neg, cdSub_eq_add_neg,
+        cdNeg_add, cdNeg_add]
+    let t1 : CD R 3 := cdScale (2 * cdRe y) a
+    let t2 : CD R 3 := cdScale (2 * cdRe y) y
+    let n1 : CD R 3 := cdNeg (cdScale (cdNormSq a) (cdOne : CD R 3))
+    let n2 : CD R 3 := cdNeg (cdScale (cdNormSq y) (cdOne : CD R 3))
+    let n3 : CD R 3 := cdNeg (cdScale (2 * cdDot a y) (cdOne : CD R 3))
+    change cdAdd (cdAdd t1 t2) (cdAdd (cdAdd n1 n2) n3) =
+           cdAdd (cdAdd n1 (cdAdd t2 n2)) (cdAdd t1 n3)
+    calc
+      cdAdd (cdAdd t1 t2) (cdAdd (cdAdd n1 n2) n3)
+        = cdAdd (cdAdd t2 t1) (cdAdd (cdAdd n1 n2) n3) := by rw [cdAdd_comm t1 t2]
+      _ = cdAdd (cdAdd t2 (cdAdd n1 n2)) (cdAdd t1 n3) := cdAdd_four_swap t2 t1 (cdAdd n1 n2) n3
+      _ = cdAdd (cdAdd n1 (cdAdd t2 n2)) (cdAdd t1 n3) := by
+            congr 1
+            rw [← cdAdd_assoc, cdAdd_comm t2 n1, cdAdd_assoc]
+  rw [hlhs, hrhs] at hsq
+  exact cdAdd_cancel_left0 hsq
+
+/-- Sandwich identity for any purely imaginary octonion `a` (`Re a = 0`) and ANY `y : CD R 3`:
+    `a * (y * a) = ‖a‖² • y - (2 ‖a‖² Re y) • 1 - (2 ⟨a, y⟩) • a`. -/
+private theorem cd3_imag_sandwich0 {R : Type} [CommRing R] (a y : CD R 3)
+    (ha : cdRe a = 0) :
+    cdMul a (cdMul y a) =
+      cdSub (cdScale (cdNormSq a) y)
+        (cdAdd (cdScale (2 * cdNormSq a * cdRe y) cdOne) (cdScale (2 * cdDot a y) a)) := by
+  rw [← cd3_flexible]
+  have hanti := cd3_imag_anticomm_general0 a y ha
+  have hay : cdMul a y = cdSub (cdSub (cdScale (2 * cdRe y) a) (cdScale (2 * cdDot a y) cdOne))
+                               (cdMul y a) := by
+    have h1 := congrArg (fun w => cdSub w (cdMul y a)) hanti
+    rw [cdSub_eq_add_neg, cdAdd_assoc, cdAdd_neg_cancel, cdAdd_zero_right] at h1
+    exact h1
+  rw [hay, cdMul_sub_left, cdMul_sub_left, cdMul_scale_left, cdMul_scale_left,
+      cd3_imag_sq a ha, cdMul_one_left, cd3_right_alt, cd3_imag_sq a ha,
+      cdMul_neg_right, cdMul_scale_right, cdMul_one_right,
+      cdScale_neg, ← cdScale_mul]
+  have hs : 2 * cdRe y * cdNormSq a = 2 * cdNormSq a * cdRe y := by ring0
+  rw [hs, cdSub_eq_add_neg, cdSub_eq_add_neg, cdSub_eq_add_neg, cdNeg_neg, cdNeg_add,
+      cdAdd_comm _ (cdScale (cdNormSq a) y)]
+
+/-- **Exact Octonion Reflection Formula (`T_{u,v}(x) = -u((u(xv))v)` over ANY ring `R`):**
+    For any purely imaginary orthogonal octonions `u, v` (`r₁ = ‖u‖²`, `r₂ = ‖v‖²`) and ANY `x`,
+    `T_{u,v}(x) = r₁ r₂ • x - 2 • (r₁ r₂ ⟨x, 1⟩ • 1 + r₂ ⟨x, u⟩ • u + r₁ ⟨x, v⟩ • v + ⟨x, uv⟩ • uv)`.
+    Equivalently, `T_{u,v}` acts as `-r₁ r₂ I` on `H_{u,v} = span{1, u, v, uv}` and `+r₁ r₂ I` on `H_{u,v}⊥`. -/
+theorem cd3_imag_reflection_formula {R : Type} [CommRing R] (u v x : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) :
+    octRefl u v x =
+      cdSub (cdScale (cdNormSq u * cdNormSq v) x)
+        (cdAdd (cdAdd (cdScale (2 * cdNormSq u * cdNormSq v * cdDot x cdOne) cdOne)
+                      (cdScale (2 * cdNormSq v * cdDot x u) u))
+               (cdAdd (cdScale (2 * cdNormSq u * cdDot x v) v)
+                      (cdScale (2 * cdDot x (cdMul u v)) (cdMul u v)))) := by
+  dsimp only [octRefl]
+  have hskew := cd3_assoc_skew_right u (cdMul x v) v
+  have hstep1 :
+      cdMul (cdMul u (cdMul x v)) v =
+        cdAdd (cdAdd (cdMul u (cdMul (cdMul x v) v)) (cdMul u (cdMul v (cdMul x v))))
+              (cdNeg (cdMul (cdMul u v) (cdMul x v))) := by
+    have h1 := congrArg (fun w => cdAdd w (cdMul u (cdMul (cdMul x v) v))) hskew
+    rw [cdSub_eq_add_neg, cdAdd_assoc, cdAdd_comm (cdNeg _) (cdMul u (cdMul (cdMul x v) v)),
+        cdAdd_neg_cancel, cdAdd_zero_right, cdNeg_sub, cdSub_eq_add_neg] at h1
+    rw [h1, cdAdd_comm (cdMul u (cdMul v (cdMul x v))), cdAdd_assoc,
+        cdAdd_comm (cdNeg (cdMul (cdMul u v) (cdMul x v))),
+        cdAdd_comm (cdMul u (cdMul (cdMul x v) v))]
+  have hterm1 : cdMul u (cdMul (cdMul x v) v) = cdNeg (cdScale (cdNormSq v) (cdMul u x)) := by
+    rw [cd3_right_alt, cd3_imag_sq v hv, cdMul_neg_right, cdMul_scale_right, cdMul_one_right,
+        cdMul_neg_right, cdMul_scale_right]
+  have hterm2 :
+      cdMul u (cdMul v (cdMul x v)) =
+        cdSub (cdScale (cdNormSq v) (cdMul u x))
+          (cdAdd (cdScale (2 * cdNormSq v * cdRe x) u)
+                 (cdScale (2 * cdDot v x) (cdMul u v))) := by
+    rw [cd3_imag_sandwich0 v x hv, cdMul_sub_right, cdMul_add_right,
+        cdMul_scale_right, cdMul_scale_right, cdMul_scale_right, cdMul_one_right]
+  have hL := (cd_two_reference_consistent_all (R := R) (n := 3)).1
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hReUX : cdRe (cdMul u x) = - cdDot x u := by
+    rw [← cdDot_one_left0, cdDot_comm, hL u x cdOne, cdMul_one_right, hcu, cdDot_neg_right]
+  have hDotVUX : cdDot v (cdMul u x) = - cdDot x (cdMul u v) := by
+    rw [cdDot_comm, hL u x v, hcu, cdMul_neg_left, cdDot_neg_right]
+  have hterm3 :
+      cdNeg (cdMul (cdMul u v) (cdMul x v)) =
+        cdAdd (cdScale (cdNormSq v) (cdMul u x))
+          (cdAdd (cdScale (2 * cdNormSq v * cdDot x u) cdOne)
+                 (cdScale (2 * cdDot x (cdMul u v)) v)) := by
+    have hflip : cdMul (cdMul u v) (cdMul x v) = cdNeg (cdMul (cdMul v u) (cdMul x v)) := by
+      rw [cd3_imag_anticomm u v hu hv huv, cdMul_neg_left]
+    rw [hflip, cdNeg_neg,
+        cd3_moufang_middle v u x, cd3_imag_sandwich0 v (cdMul u x) hv,
+        hReUX, hDotVUX]
+    have hs1 : 2 * cdNormSq v * (-cdDot x u) = -(2 * cdNormSq v * cdDot x u) := by ring0
+    have hs2 : 2 * (-cdDot x (cdMul u v)) = -(2 * cdDot x (cdMul u v)) := by ring0
+    rw [hs1, hs2, cdScale_neg_scalar, cdScale_neg_scalar, cdSub_eq_add_neg,
+        cdNeg_add, cdNeg_neg, cdNeg_neg]
+  have h12 :
+      cdAdd (cdMul u (cdMul (cdMul x v) v)) (cdMul u (cdMul v (cdMul x v))) =
+        cdNeg (cdAdd (cdScale (2 * cdNormSq v * cdRe x) u)
+                     (cdScale (2 * cdDot v x) (cdMul u v))) := by
+    rw [hterm1, hterm2, cdSub_eq_add_neg, ← cdAdd_assoc,
+        cdAdd_comm (cdNeg _) (cdScale (cdNormSq v) (cdMul u x)),
+        cdAdd_neg_cancel, cdAdd_zero_left]
+  rw [hstep1, h12, hterm3, cdMul_add_right, cdMul_neg_right, cdNeg_add, cdNeg_neg]
+  rw [cdMul_add_right, cdMul_scale_right, cdMul_scale_right,
+      cd3_imag_sq u hu, cd3_left_alt u v, cd3_imag_sq u hu,
+      cdMul_neg_left, cdMul_scale_left, cdMul_one_left,
+      cdScale_neg, cdScale_neg, ← cdScale_mul, ← cdScale_mul]
+  rw [cdMul_add_right, cdMul_add_right,
+      cdMul_scale_right, cdMul_scale_right, cdMul_scale_right,
+      cd3_left_alt u x, cd3_imag_sq u hu, cdMul_neg_left, cdMul_scale_left, cdMul_one_left,
+      cdMul_one_right, cdScale_neg, ← cdScale_mul,
+      cdNeg_add, cdNeg_neg, cdNeg_add]
+  have hr1 : 2 * cdNormSq v * cdRe x * cdNormSq u = 2 * cdNormSq u * cdNormSq v * cdDot x cdOne := by
+    rw [cdDot_comm x cdOne, cdDot_one_left0]; ring0
+  have hr2 : 2 * cdDot v x * cdNormSq u = 2 * cdNormSq u * cdDot x v := by
+    rw [cdDot_comm v x]; ring0
+  have hr3 : cdNormSq v * cdNormSq u = cdNormSq u * cdNormSq v := by ring0
+  rw [hr1, hr2, hr3]
+  rw [cdSub_eq_add_neg, cdNeg_add, cdNeg_add, cdNeg_add]
+  let a0 : CD R 3 := cdScale (cdNormSq u * cdNormSq v) x
+  let d1 : CD R 3 := cdNeg (cdScale (2 * cdNormSq u * cdNormSq v * cdDot x (cdOne : CD R 3)) (cdOne : CD R 3))
+  let d2 : CD R 3 := cdNeg (cdScale (2 * cdNormSq v * cdDot x u) u)
+  let d3 : CD R 3 := cdNeg (cdScale (2 * cdNormSq u * cdDot x v) v)
+  let d4 : CD R 3 := cdNeg (cdScale (2 * cdDot x (cdMul u v)) (cdMul u v))
+  change cdAdd (cdAdd d1 d3) (cdAdd a0 (cdAdd d2 d4)) = cdAdd a0 (cdAdd (cdAdd d1 d2) (cdAdd d3 d4))
+  calc
+    cdAdd (cdAdd d1 d3) (cdAdd a0 (cdAdd d2 d4))
+      = cdAdd (cdAdd a0 (cdAdd d2 d4)) (cdAdd d1 d3) := cdAdd_comm _ _
+    _ = cdAdd a0 (cdAdd (cdAdd d2 d4) (cdAdd d1 d3)) := cdAdd_assoc _ _ _
+    _ = cdAdd a0 (cdAdd (cdAdd d1 d3) (cdAdd d2 d4)) := by rw [cdAdd_comm (cdAdd d2 d4)]
+    _ = cdAdd a0 (cdAdd (cdAdd d1 d2) (cdAdd d3 d4)) := by
+          congr 1
+          exact cdAdd_four_swap d1 d3 d2 d4
+
+/-- Symmetry of the octonion reflection: `T_{u,v}(x) = T_{v,u}(x)`. -/
+theorem cd3_imag_reflection_symm {R : Type} [CommRing R] (u v x : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) :
+    octRefl u v x = octRefl v u x := by
+  have hvu : cdDot v u = 0 := by rw [cdDot_comm]; exact huv
+  rw [cd3_imag_reflection_formula u v x hu hv huv,
+      cd3_imag_reflection_formula v u x hv hu hvu]
+  have hanti : cdMul v u = cdNeg (cdMul u v) := cd3_imag_anticomm v u hv hu hvu
+  rw [hanti, cdDot_neg_right, cdScale_neg]
+  have hneg : 2 * (-cdDot x (cdMul u v)) = -(2 * cdDot x (cdMul u v)) := by ring0
+  rw [hneg, cdScale_neg_scalar, cdNeg_neg]
+  have hm1 : cdNormSq v * cdNormSq u = cdNormSq u * cdNormSq v := by ring0
+  have hm2 : 2 * cdNormSq v * cdNormSq u * cdDot x cdOne =
+             2 * cdNormSq u * cdNormSq v * cdDot x cdOne := by ring0
+  rw [hm1, hm2]
+  congr 1
+  let d1 : CD R 3 := cdScale (2 * cdNormSq u * cdNormSq v * cdDot x cdOne) (cdOne : CD R 3)
+  let d2 : CD R 3 := cdScale (2 * cdNormSq v * cdDot x u) u
+  let d3 : CD R 3 := cdScale (2 * cdNormSq u * cdDot x v) v
+  let d4 : CD R 3 := cdScale (2 * cdDot x (cdMul u v)) (cdMul u v)
+  change cdAdd (cdAdd d1 d2) (cdAdd d3 d4) = cdAdd (cdAdd d1 d3) (cdAdd d2 d4)
+  exact cdAdd_four_swap d1 d2 d3 d4
+
+/-- Helper: `T_{u,v}` acts as `-r₁ r₂ • I` on each of the four basis vectors `{1, u, v, uv}`. -/
+private theorem octRefl_on_quat_basis0 {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) :
+    octRefl u v cdOne = cdNeg (cdScale (cdNormSq u * cdNormSq v) cdOne) ∧
+    octRefl u v u = cdNeg (cdScale (cdNormSq u * cdNormSq v) u) ∧
+    octRefl u v v = cdNeg (cdScale (cdNormSq u * cdNormSq v) v) ∧
+    octRefl u v (cdMul u v) = cdNeg (cdScale (cdNormSq u * cdNormSq v) (cdMul u v)) := by
+  have hL := (cd_two_reference_consistent_all (R := R) (n := 3)).1
+  have hR := (cd_two_reference_consistent_all (R := R) (n := 3)).2.1
+  have h1u : cdDot cdOne u = 0 := by rw [cdDot_one_left0, hu]
+  have h1v : cdDot cdOne v = 0 := by rw [cdDot_one_left0, hv]
+  have h1uv : cdDot cdOne (cdMul u v) = 0 := by
+    rw [cdDot_one_left0, cd3_re_mul_imag_orth u v hu hv huv]
+  have huuv : cdDot u (cdMul u v) = 0 := by
+    rw [cdDot_comm, hL u v u, (cd_mul_conj_self u).2, cdDot_scale_right1,
+        cdDot_comm, cdDot_one_left0, hv]; ring0
+  have hvuv : cdDot v (cdMul u v) = 0 := by
+    rw [cdDot_comm, hR u v v, (cd_mul_conj_self v).1, cdDot_scale_right1,
+        cdDot_comm, cdDot_one_left0, hu]; ring0
+  have h11 : cdDot (cdOne : CD R 3) cdOne = 1 := by
+    rw [cdDot_one_left0]; rfl
+  have huv_norm : cdDot (cdMul u v) (cdMul u v) = cdNormSq u * cdNormSq v := by
+    rw [cdDot_self, cd3_normSq_mul]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [cd3_imag_reflection_formula u v cdOne hu hv huv, h11, h1u, h1v, h1uv]
+    have h0a : 2 * cdNormSq v * (0 : R) = 0 := by ring0
+    have h0b : 2 * cdNormSq u * (0 : R) = 0 := by ring0
+    have h0c : (2 : R) * 0 = 0 := by ring0
+    have h1a : 2 * cdNormSq u * cdNormSq v * 1 = 2 * (cdNormSq u * cdNormSq v) := by ring0
+    rw [h0a, h0b, h0c, h1a, cdScale_zero, cdScale_zero, cdScale_zero,
+        cdAdd_zero_right, cdAdd_zero_right, cdAdd_zero_right,
+        ← cdScale_sub_left1]
+    have hf : cdNormSq u * cdNormSq v - 2 * (cdNormSq u * cdNormSq v) =
+              -(cdNormSq u * cdNormSq v) := by ring0
+    rw [hf, cdScale_neg_scalar]
+  · rw [cd3_imag_reflection_formula u v u hu hv huv,
+        cdDot_comm u cdOne, h1u, cdDot_self, huv, huuv]
+    have h0a : 2 * cdNormSq u * cdNormSq v * (0 : R) = 0 := by ring0
+    have h0b : 2 * cdNormSq u * (0 : R) = 0 := by ring0
+    have h0c : (2 : R) * 0 = 0 := by ring0
+    have h1a : 2 * cdNormSq v * cdNormSq u = 2 * (cdNormSq u * cdNormSq v) := by ring0
+    rw [h0a, h0b, h0c, h1a, cdScale_zero, cdScale_zero, cdScale_zero,
+        cdAdd_zero_left, cdAdd_zero_right, cdAdd_zero_right,
+        ← cdScale_sub_left1]
+    have hf : cdNormSq u * cdNormSq v - 2 * (cdNormSq u * cdNormSq v) =
+              -(cdNormSq u * cdNormSq v) := by ring0
+    rw [hf, cdScale_neg_scalar]
+  · rw [cd3_imag_reflection_formula u v v hu hv huv,
+        cdDot_comm v cdOne, h1v, cdDot_comm v u, huv, cdDot_self, hvuv]
+    have h0a : 2 * cdNormSq u * cdNormSq v * (0 : R) = 0 := by ring0
+    have h0b : 2 * cdNormSq v * (0 : R) = 0 := by ring0
+    have h0c : (2 : R) * 0 = 0 := by ring0
+    have h1a : 2 * cdNormSq u * cdNormSq v = 2 * (cdNormSq u * cdNormSq v) := by ring0
+    rw [h0a, h0b, h0c, h1a, cdScale_zero, cdScale_zero, cdScale_zero,
+        cdAdd_zero_right, cdAdd_zero_right, cdAdd_zero_left,
+        ← cdScale_sub_left1]
+    have hf : cdNormSq u * cdNormSq v - 2 * (cdNormSq u * cdNormSq v) =
+              -(cdNormSq u * cdNormSq v) := by ring0
+    rw [hf, cdScale_neg_scalar]
+  · rw [cd3_imag_reflection_formula u v (cdMul u v) hu hv huv,
+        cdDot_comm (cdMul u v) cdOne, h1uv,
+        cdDot_comm (cdMul u v) u, huuv,
+        cdDot_comm (cdMul u v) v, hvuv, huv_norm]
+    have h0a : 2 * cdNormSq u * cdNormSq v * (0 : R) = 0 := by ring0
+    have h0b : 2 * cdNormSq v * (0 : R) = 0 := by ring0
+    have h0c : 2 * cdNormSq u * (0 : R) = 0 := by ring0
+    rw [h0a, h0b, h0c, cdScale_zero, cdScale_zero, cdScale_zero,
+        cdAdd_zero_right, cdAdd_zero_left, cdAdd_zero_left,
+        ← cdScale_sub_left1]
+    have hf : cdNormSq u * cdNormSq v - 2 * (cdNormSq u * cdNormSq v) =
+              -(cdNormSq u * cdNormSq v) := by ring0
+    rw [hf, cdScale_neg_scalar]
+
+private theorem octRefl_add0 {R : Type} [CommRing R] (u v x y : CD R 3) :
+    octRefl u v (cdAdd x y) = cdAdd (octRefl u v x) (octRefl u v y) := by
+  dsimp only [octRefl]
+  rw [cdMul_add_left, cdMul_add_right, cdMul_add_left, cdMul_add_right, cdNeg_add]
+
+private theorem octRefl_sub0 {R : Type} [CommRing R] (u v x y : CD R 3) :
+    octRefl u v (cdSub x y) = cdSub (octRefl u v x) (octRefl u v y) := by
+  dsimp only [octRefl]
+  rw [cdMul_sub_left, cdMul_sub_right, cdMul_sub_left, cdMul_sub_right,
+      cdSub_eq_add_neg, cdSub_eq_add_neg, cdNeg_add, cdNeg_neg]
+
+private theorem octRefl_scale0 {R : Type} [CommRing R] (u v : CD R 3) (s : R) (x : CD R 3) :
+    octRefl u v (cdScale s x) = cdScale s (octRefl u v x) := by
+  dsimp only [octRefl]
+  rw [cdMul_scale_left, cdMul_scale_right, cdMul_scale_left, cdMul_scale_right, cdScale_neg]
+
+/-- Helper: `T_{u,v}` acts as `-r₁ r₂ • I` on any linear combination of `{1, u, v, uv}`. -/
+private theorem octRefl_on_quat_span0 {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) (c0 c1 c2 c3 : R) :
+    let w := cdAdd (cdAdd (cdScale c0 cdOne) (cdScale c1 u))
+                   (cdAdd (cdScale c2 v) (cdScale c3 (cdMul u v)))
+    octRefl u v w = cdNeg (cdScale (cdNormSq u * cdNormSq v) w) := by
+  have hb := octRefl_on_quat_basis0 u v hu hv huv
+  dsimp only
+  rw [octRefl_add0, octRefl_add0, octRefl_add0,
+      octRefl_scale0, octRefl_scale0, octRefl_scale0, octRefl_scale0,
+      hb.1, hb.2.1, hb.2.2.1, hb.2.2.2,
+      cdScale_neg, cdScale_neg, cdScale_neg, cdScale_neg,
+      ← cdScale_mul, ← cdScale_mul, ← cdScale_mul, ← cdScale_mul,
+      ← cdNeg_add, ← cdNeg_add, ← cdNeg_add,
+      cdScale_add_right, cdScale_add_right, cdScale_add_right,
+      ← cdScale_mul, ← cdScale_mul, ← cdScale_mul, ← cdScale_mul]
+  congr 1; congr 1
+  · congr 1 <;> (congr 1; ring0)
+  · congr 1 <;> (congr 1; ring0)
+
+/-- **Octonion reflection involution:** `T_{u,v}(T_{u,v}(x)) = (‖u‖² ‖v‖²)² • x`. -/
+theorem cd3_imag_reflection_involutive {R : Type} [CommRing R] (u v x : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) :
+    octRefl u v (octRefl u v x) =
+      cdScale ((cdNormSq u * cdNormSq v) * (cdNormSq u * cdNormSq v)) x := by
+  have hf := cd3_imag_reflection_formula u v x hu hv huv
+  let P : CD R 3 := cdAdd (cdAdd (cdScale (2 * cdNormSq u * cdNormSq v * cdDot x cdOne) (cdOne : CD R 3))
+                                 (cdScale (2 * cdNormSq v * cdDot x u) u))
+                          (cdAdd (cdScale (2 * cdNormSq u * cdDot x v) v)
+                                 (cdScale (2 * cdDot x (cdMul u v)) (cdMul u v)))
+  have hTP : octRefl u v P = cdNeg (cdScale (cdNormSq u * cdNormSq v) P) :=
+    octRefl_on_quat_span0 u v hu hv huv _ _ _ _
+  have h1 : octRefl u v (octRefl u v x) =
+      octRefl u v (cdSub (cdScale (cdNormSq u * cdNormSq v) x) P) := congrArg (octRefl u v) hf
+  rw [h1, octRefl_sub0, octRefl_scale0, hTP, hf]
+  change cdSub (cdScale (cdNormSq u * cdNormSq v)
+                 (cdSub (cdScale (cdNormSq u * cdNormSq v) x) P))
+               (cdNeg (cdScale (cdNormSq u * cdNormSq v) P)) = _
+  rw [cdScale_sub_right1, ← cdScale_mul,
+      cdSub_eq_add_neg, cdSub_eq_add_neg, cdNeg_neg,
+      cdAdd_assoc, cdAdd_comm (cdNeg (cdScale (cdNormSq u * cdNormSq v) P)),
+      cdAdd_neg_cancel, cdAdd_zero_right]
+
+private theorem cdDot_conj_conj0 {R : Type} [CommRing R] : {n : Nat} → (x y : CD R n) →
+    cdDot (cdConj x) (cdConj y) = cdDot x y
+  | 0, _, _ => rfl
+  | _ + 1, (a, b), (c, d) => by
+      change cdDot (cdConj a) (cdConj c) + cdDot (cdNeg b) (cdNeg d) = cdDot a c + cdDot b d
+      rw [cdDot_conj_conj0 a c, cdDot_neg_left1, cdDot_neg_right]; ring0
+
+/-- Helper: `T_{u,v}` commutes with conjugation: `conj (T_{u,v}(conj x)) = T_{u,v}(x)`. -/
+private theorem octRefl_conj_conj0 {R : Type} [CommRing R] (u v x : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) :
+    cdConj (octRefl u v (cdConj x)) = octRefl u v x := by
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hcv : cdConj v = cdNeg v := cd_isImag_of_re_zero0 v hv
+  have hcuv : cdConj (cdMul u v) = cdNeg (cdMul u v) :=
+    cd_isImag_of_re_zero0 (cdMul u v) (cd3_re_mul_imag_orth u v hu hv huv)
+  have hd1 : cdDot (cdConj x) cdOne = cdDot x cdOne := by
+    have h := cdDot_conj_conj0 x (cdOne : CD R 3)
+    rw [cdConj_one] at h
+    exact h
+  have hdu : cdDot (cdConj x) u = - cdDot x u := by
+    have h := cdDot_conj_conj0 x u
+    rw [hcu, cdDot_neg_right] at h
+    have h2 := congrArg Neg.neg h
+    rw [show -(-cdDot (cdConj x) u) = cdDot (cdConj x) u by ring0] at h2
+    exact h2
+  have hdv : cdDot (cdConj x) v = - cdDot x v := by
+    have h := cdDot_conj_conj0 x v
+    rw [hcv, cdDot_neg_right] at h
+    have h2 := congrArg Neg.neg h
+    rw [show -(-cdDot (cdConj x) v) = cdDot (cdConj x) v by ring0] at h2
+    exact h2
+  have hduv : cdDot (cdConj x) (cdMul u v) = - cdDot x (cdMul u v) := by
+    have h := cdDot_conj_conj0 x (cdMul u v)
+    rw [hcuv, cdDot_neg_right] at h
+    have h2 := congrArg Neg.neg h
+    rw [show -(-cdDot (cdConj x) (cdMul u v)) = cdDot (cdConj x) (cdMul u v) by ring0] at h2
+    exact h2
+  rw [cd3_imag_reflection_formula u v (cdConj x) hu hv huv,
+      cd3_imag_reflection_formula u v x hu hv huv,
+      cdConj_sub, cdConj_add, cdConj_add, cdConj_add,
+      cdConj_scale, cdConj_scale, cdConj_scale, cdConj_scale, cdConj_scale,
+      cdConj_involutive, cdConj_one, hcu, hcv, hcuv,
+      hd1, hdu, hdv, hduv,
+      cdScale_neg, cdScale_neg, cdScale_neg]
+  have hs1 : 2 * cdNormSq v * (-cdDot x u) = -(2 * cdNormSq v * cdDot x u) := by ring0
+  have hs2 : 2 * cdNormSq u * (-cdDot x v) = -(2 * cdNormSq u * cdDot x v) := by ring0
+  have hs3 : 2 * (-cdDot x (cdMul u v)) = -(2 * cdDot x (cdMul u v)) := by ring0
+  rw [hs1, hs2, hs3, cdScale_neg_scalar, cdScale_neg_scalar, cdScale_neg_scalar,
+      cdNeg_neg, cdNeg_neg, cdNeg_neg]
+
+private theorem s15OpU_pair0 {R : Type} [CommRing R] (u p q : CD R 3) :
+    s15OpU u (p, q) = (cdMul u p, cdMul q u) := by
+  dsimp only [s15OpU]
+  rw [cdMul_pair, cdMul_zero_right, cdMul_zero_left, cdSub_zero_right, cdAdd_zero_right]
+
+private theorem s15OpV_pair0 {R : Type} [CommRing R] (v p q : CD R 3) :
+    s15OpV v (p, q) = (cdNeg (cdMul (cdConj q) v), cdMul v (cdConj p)) := by
+  dsimp only [s15OpV]
+  rw [cdMul_pair, cdMul_zero_left, cdMul_zero_right, cdAdd_zero_left,
+      cdSub_eq_add_neg, cdAdd_zero_left]
+
+/-- **Exact `k = 4` Cyclic Closure at `S¹⁵` (`M⁴ = (r₁ r₂)² • I₁₆`):**
+    1. `M²(p, q) = (T_{u,v}(p), T_{u,v}(q))` decouples the two `8D` halves.
+    2. `(L_V L_U)² = (L_U L_V)²` (`M²` is symmetric under swapping `U` and `V`).
+    3. `M⁴ X = (‖u‖² ‖v‖²)² • X` — the exact order-`4` cycle `{+1, -1, +i, -i}` returns at `16D`. -/
+theorem s15_cycle_op_order_four {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) (X : CD R 4) :
+    s15CycleOp u v (s15CycleOp u v X) = (octRefl u v X.1, octRefl u v X.2) ∧
+    s15OpV v (s15OpU u (s15OpV v (s15OpU u X))) = s15CycleOp u v (s15CycleOp u v X) ∧
+    s15CycleOp u v (s15CycleOp u v (s15CycleOp u v (s15CycleOp u v X))) =
+      cdScale ((cdNormSq u * cdNormSq v) * (cdNormSq u * cdNormSq v)) X := by
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hcv : cdConj v = cdNeg v := cd_isImag_of_re_zero0 v hv
+  have hM : ∀ p q : CD R 3, s15CycleOp u v (p, q) =
+      (cdNeg (cdMul u (cdMul (cdConj q) v)), cdMul (cdMul v (cdConj p)) u) := by
+    intro p q
+    dsimp only [s15CycleOp]
+    rw [s15OpV_pair0, s15OpU_pair0, cdMul_neg_right]
+  have hM2 : ∀ p q : CD R 3, s15CycleOp u v (s15CycleOp u v (p, q)) =
+      (octRefl u v p, octRefl u v q) := by
+    intro p q
+    rw [hM p q, hM]
+    apply Prod.ext
+    · dsimp only [octRefl]
+      repeat (first | rw [cdConj_neg] | rw [cdConj_mul] | rw [cdConj_involutive])
+      rw [hcu, hcv]
+      repeat (first | rw [cdMul_neg_left] | rw [cdMul_neg_right] | rw [cdNeg_neg])
+    · rw [← octRefl_conj_conj0 u v q hu hv huv]
+      dsimp only [octRefl]
+      repeat (first | rw [cdConj_neg] | rw [cdConj_mul] | rw [cdConj_involutive])
+      rw [hcu, hcv]
+      repeat (first | rw [cdMul_neg_left] | rw [cdMul_neg_right] | rw [cdNeg_neg])
+  have hN : ∀ p q : CD R 3, s15OpV v (s15OpU u (p, q)) =
+      (cdMul (cdMul u (cdConj q)) v, cdNeg (cdMul v (cdMul (cdConj p) u))) := by
+    intro p q
+    rw [s15OpU_pair0, s15OpV_pair0, cdConj_mul, cdConj_mul, hcu,
+        cdMul_neg_left, cdMul_neg_left, cdNeg_neg, cdMul_neg_right, cdMul_neg_right]
+  have hN2 : ∀ p q : CD R 3, s15OpV v (s15OpU u (s15OpV v (s15OpU u (p, q)))) =
+      (octRefl u v p, octRefl u v q) := by
+    intro p q
+    rw [hN p q, hN]
+    apply Prod.ext
+    · rw [cd3_imag_reflection_symm u v p hu hv huv,
+          ← octRefl_conj_conj0 v u p hv hu (by rw [cdDot_comm]; exact huv)]
+      dsimp only [octRefl]
+      repeat (first | rw [cdConj_neg] | rw [cdConj_mul] | rw [cdConj_involutive])
+      rw [hcu, hcv]
+      repeat (first | rw [cdMul_neg_left] | rw [cdMul_neg_right] | rw [cdNeg_neg])
+    · rw [cd3_imag_reflection_symm u v q hu hv huv]
+      dsimp only [octRefl]
+      repeat (first | rw [cdConj_neg] | rw [cdConj_mul] | rw [cdConj_involutive])
+      rw [hcu, hcv]
+      repeat (first | rw [cdMul_neg_left] | rw [cdMul_neg_right] | rw [cdNeg_neg])
+  rcases X with ⟨p, q⟩
+  refine ⟨hM2 p q, (hN2 p q).trans (hM2 p q).symm, ?_⟩
+  rw [hM2 p q, hM2]
+  exact Prod.ext (cd3_imag_reflection_involutive u v p hu hv huv)
+                 (cd3_imag_reflection_involutive u v q hu hv huv)
+
+private theorem s15OpU_add0 {R : Type} [CommRing R] (u : CD R 3) (X Y : CD R 4) :
+    s15OpU u (cdAdd X Y) = cdAdd (s15OpU u X) (s15OpU u Y) := cdMul_add_right _ _ _
+
+private theorem s15OpU_sub0 {R : Type} [CommRing R] (u : CD R 3) (X Y : CD R 4) :
+    s15OpU u (cdSub X Y) = cdSub (s15OpU u X) (s15OpU u Y) := cdMul_sub_right _ _ _
+
+private theorem s15OpV_add0 {R : Type} [CommRing R] (v : CD R 3) (X Y : CD R 4) :
+    s15OpV v (cdAdd X Y) = cdAdd (s15OpV v X) (s15OpV v Y) := cdMul_add_right _ _ _
+
+private theorem s15OpV_sub0 {R : Type} [CommRing R] (v : CD R 3) (X Y : CD R 4) :
+    s15OpV v (cdSub X Y) = cdSub (s15OpV v X) (s15OpV v Y) := cdMul_sub_right _ _ _
+
+private theorem s15OpU_neg0 {R : Type} [CommRing R] (u : CD R 3) (X : CD R 4) :
+    s15OpU u (cdNeg X) = cdNeg (s15OpU u X) := cdMul_neg_right _ _
+
+private theorem s15OpV_neg0 {R : Type} [CommRing R] (v : CD R 3) (X : CD R 4) :
+    s15OpV v (cdNeg X) = cdNeg (s15OpV v X) := cdMul_neg_right _ _
+
+private theorem s15OpU_scale0 {R : Type} [CommRing R] (u : CD R 3) (s : R) (X : CD R 4) :
+    s15OpU u (cdScale s X) = cdScale s (s15OpU u X) := cdMul_scale_right _ _ _
+
+private theorem s15OpV_scale0 {R : Type} [CommRing R] (v : CD R 3) (s : R) (X : CD R 4) :
+    s15OpV v (cdScale s X) = cdScale s (s15OpV v X) := cdMul_scale_right _ _ _
+
+/-- **Spectral Algebra of the `S¹⁵` Horizon (`H K = K H = 0`, `H² - K² = 4 r₁ r₂ I₁₆`,
+    `H³ = 4 r₁ r₂ H`, `K³ = -4 r₁ r₂ K`):**
+    The associator `H = L_U L_V + L_V L_U` and symplectic operator `K = L_U L_V - L_V L_U`
+    orthogonally split `CD R 4` into the `8D` shared overlap (`H = 0, K² = -4 r₁ r₂ I`)
+    and the `4D ⊕ 4D` horizon (`K = 0, H² = +4 r₁ r₂ I`). -/
+theorem s15_HK_spectral_algebra {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) (X : CD R 4) :
+    s15AssocOp u v (s15SympOp u v X) = cdZero ∧
+    s15SympOp u v (s15AssocOp u v X) = cdZero ∧
+    cdSub (s15AssocOp u v (s15AssocOp u v X)) (s15SympOp u v (s15SympOp u v X)) =
+      cdScale (4 * cdNormSq u * cdNormSq v) X ∧
+    s15AssocOp u v (s15AssocOp u v (s15AssocOp u v X)) =
+      cdScale (4 * cdNormSq u * cdNormSq v) (s15AssocOp u v X) ∧
+    s15SympOp u v (s15SympOp u v (s15SympOp u v X)) =
+      cdNeg (cdScale (4 * cdNormSq u * cdNormSq v) (s15SympOp u v X)) := by
+  have hMN : ∀ Y : CD R 4,
+      s15OpV v (s15OpU u (s15OpV v (s15OpU u Y))) = s15CycleOp u v (s15CycleOp u v Y) :=
+    fun Y => (s15_cycle_op_order_four u v hu hv huv Y).2.1
+  have hUVVU : ∀ Y : CD R 4,
+      s15OpU u (s15OpV v (s15OpV v (s15OpU u Y))) = cdScale (cdNormSq u * cdNormSq v) Y := by
+    intro Y
+    rw [(s15_halves_quarter_turn u v hu hv _).2, s15OpU_neg0, s15OpU_scale0,
+        (s15_halves_quarter_turn u v hu hv _).1, cdScale_neg, cdNeg_neg, ← cdScale_mul]
+    congr 1; ring0
+  have hVUUV : ∀ Y : CD R 4,
+      s15OpV v (s15OpU u (s15OpU u (s15OpV v Y))) = cdScale (cdNormSq u * cdNormSq v) Y := by
+    intro Y
+    rw [(s15_halves_quarter_turn u v hu hv _).1, s15OpV_neg0, s15OpV_scale0,
+        (s15_halves_quarter_turn u v hu hv _).2, cdScale_neg, cdNeg_neg, ← cdScale_mul]
+  have hHK : ∀ Y : CD R 4, s15AssocOp u v (s15SympOp u v Y) = cdZero := by
+    intro Y
+    dsimp only [s15AssocOp, s15SympOp]
+    rw [s15OpV_sub0, s15OpU_sub0, s15OpU_sub0, s15OpV_sub0, hUVVU Y, hVUUV Y]
+    change cdAdd (cdSub (s15CycleOp u v (s15CycleOp u v Y)) (cdScale (cdNormSq u * cdNormSq v) Y))
+                 (cdSub (cdScale (cdNormSq u * cdNormSq v) Y)
+                        (s15OpV v (s15OpU u (s15OpV v (s15OpU u Y))))) = cdZero
+    rw [hMN Y, cdSub_eq_add_neg, cdSub_eq_add_neg,
+        cdAdd_comm (cdScale (cdNormSq u * cdNormSq v) Y),
+        cdAdd_four_swap, cdAdd_neg_cancel, cdAdd_comm (cdNeg _), cdAdd_neg_cancel, cdAdd_zero_left]
+  have hKH : ∀ Y : CD R 4, s15SympOp u v (s15AssocOp u v Y) = cdZero := by
+    intro Y
+    dsimp only [s15AssocOp, s15SympOp]
+    rw [s15OpV_add0, s15OpU_add0, s15OpU_add0, s15OpV_add0, hUVVU Y, hVUUV Y]
+    change cdSub (cdAdd (s15CycleOp u v (s15CycleOp u v Y)) (cdScale (cdNormSq u * cdNormSq v) Y))
+                 (cdAdd (cdScale (cdNormSq u * cdNormSq v) Y)
+                        (s15OpV v (s15OpU u (s15OpV v (s15OpU u Y))))) = cdZero
+    rw [hMN Y, cdAdd_comm (cdScale (cdNormSq u * cdNormSq v) Y), cdSub_self]
+  have hH2K2 : ∀ Y : CD R 4,
+      cdSub (s15AssocOp u v (s15AssocOp u v Y)) (s15SympOp u v (s15SympOp u v Y)) =
+        cdScale (4 * cdNormSq u * cdNormSq v) Y := by
+    intro Y
+    dsimp only [s15AssocOp, s15SympOp]
+    rw [s15OpV_add0, s15OpU_add0, s15OpU_add0, s15OpV_add0,
+        s15OpV_sub0, s15OpU_sub0, s15OpU_sub0, s15OpV_sub0,
+        hUVVU Y, hVUUV Y]
+    let A := s15OpU u (s15OpV v (s15OpU u (s15OpV v Y)))
+    let B := s15OpV v (s15OpU u (s15OpV v (s15OpU u Y)))
+    let S := cdScale (cdNormSq u * cdNormSq v) Y
+    have h4 : cdScale (4 * cdNormSq u * cdNormSq v) Y = cdAdd (cdAdd S S) (cdAdd S S) := by
+      dsimp only [S]
+      rw [← cdScale_add_left, ← cdScale_add_left]
+      congr 1; ring0
+    change cdSub (cdAdd (cdAdd A S) (cdAdd S B))
+                 (cdSub (cdSub A S) (cdSub S B)) = cdScale (4 * cdNormSq u * cdNormSq v) Y
+    rw [h4, cdSub_eq_add_neg (cdAdd _ _), cdSub_eq_add_neg A S, cdSub_eq_add_neg S B,
+        cdSub_eq_add_neg (cdAdd A (cdNeg S)), cdNeg_add, cdNeg_add, cdNeg_neg, cdNeg_neg]
+    have hL1 : cdAdd (cdAdd A S) (cdAdd (cdNeg A) S) = cdAdd S S := by
+      rw [cdAdd_four_swap, cdAdd_neg_cancel, cdAdd_zero_left]
+    have hR1 : cdAdd (cdAdd S B) (cdAdd S (cdNeg B)) = cdAdd S S := by
+      rw [cdAdd_four_swap, cdAdd_neg_cancel, cdAdd_zero_right]
+    calc
+      cdAdd (cdAdd (cdAdd A S) (cdAdd S B)) (cdAdd (cdAdd (cdNeg A) S) (cdAdd S (cdNeg B)))
+        = cdAdd (cdAdd (cdAdd A S) (cdAdd (cdNeg A) S)) (cdAdd (cdAdd S B) (cdAdd S (cdNeg B))) :=
+            cdAdd_four_swap _ _ _ _
+      _ = cdAdd (cdAdd S S) (cdAdd S S) := by rw [hL1, hR1]
+  have hH3 : s15AssocOp u v (s15AssocOp u v (s15AssocOp u v X)) =
+      cdScale (4 * cdNormSq u * cdNormSq v) (s15AssocOp u v X) := by
+    have h := hH2K2 (s15AssocOp u v X)
+    rw [hKH X, show s15SympOp u v cdZero = cdZero by
+          dsimp only [s15SympOp, s15OpU, s15OpV]
+          repeat rw [cdMul_zero_right]
+          exact cdSub_self _,
+        cdSub_zero_right] at h
+    exact h
+  have hK3 : s15SympOp u v (s15SympOp u v (s15SympOp u v X)) =
+      cdNeg (cdScale (4 * cdNormSq u * cdNormSq v) (s15SympOp u v X)) := by
+    have h := hH2K2 (s15SympOp u v X)
+    rw [hHK X, show s15AssocOp u v cdZero = cdZero by
+          dsimp only [s15AssocOp, s15OpU, s15OpV]
+          repeat rw [cdMul_zero_right]
+          exact cdAdd_zero_left _,
+        cdSub_eq_add_neg, cdAdd_zero_left] at h
+    have h' := congrArg cdNeg h
+    rw [cdNeg_neg] at h'
+    exact h'
+  exact ⟨hHK X, hKH X, hH2K2 X, hH3, hK3⟩
+
+/-- **Four `S³` Quadrants of the Higher-Dimensional `S¹` (`+1, -1, +i, -i`):**
+    For purely imaginary orthogonal `u, v` with equal norm `r = ‖u‖² = ‖v‖²`:
+    1. **Quadrant `+1` (`ker L_A`, `A = (u, v)`):** `M X = +r • X`, `H X = +2r • X`, `K X = 0`.
+    2. **Quadrant `-1` (`ker L_{A'}`, `A' = (u, -v)`):** `M X = -r • X`, `H X = -2r • X`, `K X = 0`.
+    3. **Quadrants `+i, -i` (the two `4D` quaternion halves `(H_{u,v}, 0)` and `(0, H_{u,v})`):**
+       `M` swaps `(p, 0) ↔ (0, q)` with `M² X = -r² • X` (exact quarter-turn `J`). -/
+theorem s15_four_s3_quadrants {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) (hEq : cdNormSq u = cdNormSq v) :
+    (∀ X : CD R 4, cdMul (u, v) X = cdZero →
+      s15CycleOp u v X = cdScale (cdNormSq u) X ∧
+      s15AssocOp u v X = cdScale (2 * cdNormSq u) X ∧
+      s15SympOp u v X = cdZero) ∧
+    (∀ X : CD R 4, cdMul (u, cdNeg v) X = cdZero →
+      s15CycleOp u v X = cdNeg (cdScale (cdNormSq u) X) ∧
+      s15AssocOp u v X = cdNeg (cdScale (2 * cdNormSq u) X) ∧
+      s15SympOp u v X = cdZero) ∧
+    (∀ a0 a1 a2 a3 b0 b1 b2 b3 : R,
+      let p : CD R 3 := cdAdd (cdAdd (cdScale a0 cdOne) (cdScale a1 u))
+                              (cdAdd (cdScale a2 v) (cdScale a3 (cdMul u v)))
+      let q : CD R 3 := cdAdd (cdAdd (cdScale b0 cdOne) (cdScale b1 u))
+                              (cdAdd (cdScale b2 v) (cdScale b3 (cdMul u v)))
+      s15CycleOp u v (p, cdZero) = (cdZero, cdMul (cdMul v (cdConj p)) u) ∧
+      s15CycleOp u v (cdZero, q) = (cdNeg (cdMul u (cdMul (cdConj q) v)), cdZero) ∧
+      s15CycleOp u v (s15CycleOp u v (p, q)) = cdNeg (cdScale (cdNormSq u * cdNormSq u) (p, q))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro X hAX
+    have hsplit : cdAdd (s15OpU u X) (s15OpV v X) = cdZero := by
+      dsimp only [s15OpU, s15OpV]
+      rw [← cdMul_add_left]
+      let uv4 : CD R 4 := (u, v)
+      have huv_add : cdAdd ((u, cdZero) : CD R 4) (cdZero, v) = uv4 := by
+        change (cdAdd u cdZero, cdAdd cdZero v) = (u, v)
+        exact Prod.ext (cdAdd_zero_right u) (cdAdd_zero_left v)
+      rw [huv_add, hAX]
+    have hVX : s15OpV v X = cdNeg (s15OpU u X) := by
+      have h1 := congrArg (fun w => cdAdd (cdNeg (s15OpU u X)) w) hsplit
+      rw [← cdAdd_assoc, cdAdd_comm (cdNeg _) (s15OpU u X), cdAdd_neg_cancel,
+          cdAdd_zero_left, cdAdd_zero_right] at h1
+      exact h1
+    have hUX : s15OpU u X = cdNeg (s15OpV v X) := by
+      rw [hVX, cdNeg_neg]
+    have hM : s15CycleOp u v X = cdScale (cdNormSq u) X := by
+      dsimp only [s15CycleOp]
+      rw [hVX, s15OpU_neg0, (s15_halves_quarter_turn u v hu hv X).1, cdNeg_neg]
+    have hN : s15OpV v (s15OpU u X) = cdScale (cdNormSq u) X := by
+      rw [hUX, s15OpV_neg0, (s15_halves_quarter_turn u v hu hv X).2, hEq, cdNeg_neg]
+    refine ⟨hM, ?_, ?_⟩
+    · dsimp only [s15AssocOp]
+      change cdAdd (s15CycleOp u v X) (s15OpV v (s15OpU u X)) = cdScale (2 * cdNormSq u) X
+      rw [hM, hN, ← cdScale_add_left]
+      congr 1; ring0
+    · dsimp only [s15SympOp]
+      change cdSub (s15CycleOp u v X) (s15OpV v (s15OpU u X)) = cdZero
+      rw [hM, hN, cdSub_self]
+  · intro X hApX
+    have hsplit : cdSub (s15OpU u X) (s15OpV v X) = cdZero := by
+      dsimp only [s15OpU, s15OpV]
+      rw [← cdMul_sub_left]
+      let uv4n : CD R 4 := (u, cdNeg v)
+      have huv_sub : cdSub ((u, cdZero) : CD R 4) (cdZero, v) = uv4n := by
+        change (cdSub u cdZero, cdSub cdZero v) = (u, cdNeg v)
+        exact Prod.ext (cdSub_zero_right u)
+          (by change cdSub cdZero v = cdNeg v; rw [cdSub_eq_add_neg, cdAdd_zero_left])
+      rw [huv_sub, hApX]
+    have hVX : s15OpV v X = s15OpU u X := by
+      have h1 := congrArg (fun w => cdAdd w (s15OpV v X)) hsplit
+      rw [cdSub_eq_add_neg, cdAdd_assoc, cdAdd_comm (cdNeg _) (s15OpV v X), cdAdd_neg_cancel,
+          cdAdd_zero_right, cdAdd_zero_left] at h1
+      exact h1.symm
+    have hM : s15CycleOp u v X = cdNeg (cdScale (cdNormSq u) X) := by
+      dsimp only [s15CycleOp]
+      rw [hVX, (s15_halves_quarter_turn u v hu hv X).1]
+    have hN : s15OpV v (s15OpU u X) = cdNeg (cdScale (cdNormSq u) X) := by
+      rw [← hVX, (s15_halves_quarter_turn u v hu hv X).2, hEq]
+    refine ⟨hM, ?_, ?_⟩
+    · dsimp only [s15AssocOp]
+      change cdAdd (s15CycleOp u v X) (s15OpV v (s15OpU u X)) = cdNeg (cdScale (2 * cdNormSq u) X)
+      rw [hM, hN, ← cdNeg_add, ← cdScale_add_left]
+      congr 2; ring0
+    · dsimp only [s15SympOp]
+      change cdSub (s15CycleOp u v X) (s15OpV v (s15OpU u X)) = cdZero
+      rw [hM, hN, cdSub_self]
+  · intro a0 a1 a2 a3 b0 b1 b2 b3
+    let p : CD R 3 := cdAdd (cdAdd (cdScale a0 cdOne) (cdScale a1 u))
+                            (cdAdd (cdScale a2 v) (cdScale a3 (cdMul u v)))
+    let q : CD R 3 := cdAdd (cdAdd (cdScale b0 cdOne) (cdScale b1 u))
+                            (cdAdd (cdScale b2 v) (cdScale b3 (cdMul u v)))
+    have hTp : octRefl u v p = cdNeg (cdScale (cdNormSq u * cdNormSq v) p) :=
+      octRefl_on_quat_span0 u v hu hv huv a0 a1 a2 a3
+    have hTq : octRefl u v q = cdNeg (cdScale (cdNormSq u * cdNormSq v) q) :=
+      octRefl_on_quat_span0 u v hu hv huv b0 b1 b2 b3
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [s15CycleOp]
+      rw [s15OpV_pair0, s15OpU_pair0, cdConj_zero, cdMul_zero_left, cdNeg_zero, cdMul_zero_right]
+    · dsimp only [s15CycleOp]
+      rw [s15OpV_pair0, s15OpU_pair0, cdConj_zero, cdMul_zero_right, cdMul_zero_left, cdMul_neg_right]
+    · rw [(s15_cycle_op_order_four u v hu hv huv (p, q)).1, hTp, hTq, hEq]
+      rfl
+
+/-- **Master `S¹ ↔ S¹⁵` Operator Identity (Exact over ANY Commutative Ring `R`):**
+    For any purely imaginary orthogonal `u, v` with equal norm `r = ‖u‖² = ‖v‖²`,
+    any two `S¹` points `z = (a, b)`, `w = (c, d) ∈ CD R 1`, and ANY `16D` state `X ∈ CD R 4`:
+    `2 • (conj(ι z) * (ι w * X)) = (2 r ⟨z, w⟩) • X - Im(z w) • H(X) - ω(z, w) • K(X)`,
+    where `⟨z, w⟩ = Re(z̄ w)`, `ω(z, w) = Im(z̄ w)` is the canonical `S¹` symplectic form,
+    and `Im(z w) = a d + b c` is the Hopf phase. -/
+theorem s1_s15_master_operator_identity {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (z w : CD R 1) (X : CD R 4) :
+    cdScale 2 (cdMul (cdConj (s15Embed u v z)) (cdMul (s15Embed u v w) X)) =
+      cdSub (cdScale (2 * cdNormSq u * (z.1 * w.1 + z.2 * w.2)) X)
+        (cdAdd (cdScale (z.1 * w.2 + z.2 * w.1) (s15AssocOp u v X))
+               (cdScale (z.1 * w.2 - z.2 * w.1) (s15SympOp u v X))) := by
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hdecom : ∀ t : CD R 1,
+      s15Embed u v t = cdAdd (cdScale t.1 (u, cdZero)) (cdScale t.2 (cdZero, v)) := by
+    intro t
+    apply Prod.ext
+    · change cdScale t.1 u = cdAdd (cdScale t.1 u) (cdScale t.2 cdZero)
+      rw [cdScale_cdZero, cdAdd_zero_right]
+    · change cdScale t.2 v = cdAdd (cdScale t.1 cdZero) (cdScale t.2 v)
+      rw [cdScale_cdZero, cdAdd_zero_left]
+  have hconjZ : cdConj (s15Embed u v z) = cdNeg (s15Embed u v z) := by
+    apply Prod.ext
+    · change cdConj (cdScale z.1 u) = cdNeg (cdScale z.1 u)
+      rw [cdConj_scale, hcu, cdScale_neg]
+    · rfl
+  have hprod :
+      cdMul (cdConj (s15Embed u v z)) (cdMul (s15Embed u v w) X) =
+        cdSub (cdScale (cdNormSq u * (z.1 * w.1 + z.2 * w.2)) X)
+          (cdAdd (cdScale (z.1 * w.2) (s15OpU u (s15OpV v X)))
+                 (cdScale (z.2 * w.1) (s15OpV v (s15OpU u X)))) := by
+    rw [hconjZ, cdMul_neg_left, hdecom z, hdecom w]
+    rw [cdMul_add_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_add_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_add_right, cdMul_add_right,
+        cdMul_scale_right, cdMul_scale_right, cdMul_scale_right, cdMul_scale_right]
+    change cdNeg (cdAdd (cdScale z.1 (cdAdd (cdScale w.1 (s15OpU u (s15OpU u X)))
+                                            (cdScale w.2 (s15OpU u (s15OpV v X)))))
+                        (cdScale z.2 (cdAdd (cdScale w.1 (s15OpV v (s15OpU u X)))
+                                            (cdScale w.2 (s15OpV v (s15OpV v X)))))) = _
+    rw [(s15_halves_quarter_turn u v hu hv X).1,
+        (s15_halves_quarter_turn u v hu hv X).2, hEq]
+    rw [cdScale_add_right, cdScale_add_right,
+        cdScale_neg, cdScale_neg, cdScale_neg, cdScale_neg,
+        ← cdScale_mul, ← cdScale_mul, ← cdScale_mul, ← cdScale_mul,
+        ← cdScale_mul, ← cdScale_mul,
+        cdNeg_add, cdNeg_add, cdNeg_add, cdNeg_neg, cdNeg_neg]
+    rw [cdAdd_comm (cdNeg (cdScale (z.2 * w.1) _)) (cdScale (z.2 * w.2 * cdNormSq v) X)]
+    rw [cdAdd_four_swap, ← cdScale_add_left, ← cdNeg_add, ← cdSub_eq_add_neg]
+    congr 1
+    congr 1; ring0
+  rw [hprod, cdScale_sub_right1, ← cdScale_mul, cdScale_add_right, ← cdScale_mul, ← cdScale_mul]
+  congr 1
+  · congr 1; ring0
+  · dsimp only [s15AssocOp, s15SympOp]
+    rw [cdScale_add_right, cdScale_sub_right1, cdSub_eq_add_neg,
+        cdAdd_four_swap, ← cdScale_add_left, ← cdScale_neg_scalar, ← cdScale_add_left]
+    congr 1
+    · congr 1; ring0
+    · congr 1; ring0
+
+/-- **Exact `S¹` Quarter-Turn Conservation Across the Entire `S¹⁵` Circle (`ALL z ∈ CD R 1`):**
+    For any purely imaginary orthogonal `u, v` with equal norm `r = ‖u‖² = ‖v‖²`,
+    ANY `z ∈ CD R 1`, and ANY `16D` state `X ∈ CD R 4`:
+    1. `conj(ι z) * (ι z * X) + conj(ι (Jz)) * (ι (Jz) * X) = (2 r ‖z‖²) • X`
+    2. `‖ι(z) * X‖² + ‖ι(Jz) * X‖² = 2 r ‖z‖² ‖X‖²`.
+    At `z = (1, 1)` this recovers the complementary zero-divisor pair `(A, -A')`;
+    at `z = (1, 0)` it recovers the pure octonion axes `(U, V)`. -/
+theorem s1_quarter_turn_conserves_s15 {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (z : CD R 1) (X : CD R 4) :
+    cdAdd (cdMul (cdConj (s15Embed u v z)) (cdMul (s15Embed u v z) X))
+          (cdMul (cdConj (s15Embed u v (s1QuarterTurn z)))
+                 (cdMul (s15Embed u v (s1QuarterTurn z)) X)) =
+      cdScale (2 * cdNormSq u * cdNormSq z) X ∧
+    cdNormSq (cdMul (s15Embed u v z) X) +
+      cdNormSq (cdMul (s15Embed u v (s1QuarterTurn z)) X) =
+      2 * cdNormSq u * cdNormSq z * cdNormSq X := by
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hdiag : ∀ t : CD R 1,
+      cdMul (cdConj (s15Embed u v t)) (cdMul (s15Embed u v t) X) =
+        cdSub (cdScale (cdNormSq u * cdNormSq t) X) (cdScale (t.1 * t.2) (s15AssocOp u v X)) := by
+    intro t
+    have hdecom : s15Embed u v t = cdAdd (cdScale t.1 (u, cdZero)) (cdScale t.2 (cdZero, v)) := by
+      apply Prod.ext
+      · change cdScale t.1 u = cdAdd (cdScale t.1 u) (cdScale t.2 cdZero)
+        rw [cdScale_cdZero, cdAdd_zero_right]
+      · change cdScale t.2 v = cdAdd (cdScale t.1 cdZero) (cdScale t.2 v)
+        rw [cdScale_cdZero, cdAdd_zero_left]
+    have hconjT : cdConj (s15Embed u v t) = cdNeg (s15Embed u v t) := by
+      apply Prod.ext
+      · change cdConj (cdScale t.1 u) = cdNeg (cdScale t.1 u)
+        rw [cdConj_scale, hcu, cdScale_neg]
+      · rfl
+    rw [hconjT, cdMul_neg_left, hdecom,
+        cdMul_add_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_add_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_add_right, cdMul_add_right,
+        cdMul_scale_right, cdMul_scale_right, cdMul_scale_right, cdMul_scale_right]
+    change cdNeg (cdAdd (cdScale t.1 (cdAdd (cdScale t.1 (s15OpU u (s15OpU u X)))
+                                            (cdScale t.2 (s15OpU u (s15OpV v X)))))
+                        (cdScale t.2 (cdAdd (cdScale t.1 (s15OpV v (s15OpU u X)))
+                                            (cdScale t.2 (s15OpV v (s15OpV v X)))))) = _
+    rw [(s15_halves_quarter_turn u v hu hv X).1,
+        (s15_halves_quarter_turn u v hu hv X).2, hEq]
+    rw [cdScale_add_right, cdScale_add_right,
+        cdScale_neg, cdScale_neg, cdScale_neg, cdScale_neg,
+        ← cdScale_mul, ← cdScale_mul, ← cdScale_mul, ← cdScale_mul,
+        ← cdScale_mul, ← cdScale_mul,
+        cdNeg_add, cdNeg_add, cdNeg_add, cdNeg_neg, cdNeg_neg]
+    rw [cdAdd_comm (cdNeg (cdScale (t.2 * t.1) _)) (cdScale (t.2 * t.2 * cdNormSq v) X)]
+    rw [cdAdd_four_swap, ← cdScale_add_left, ← cdNeg_add, ← cdSub_eq_add_neg]
+    have hcomm : t.2 * t.1 = t.1 * t.2 := by ring0
+    rw [hcomm, ← cdScale_add_right]
+    congr 1; congr 1
+    dsimp only [cdNormSq]; ring0
+  have h1 : cdAdd (cdMul (cdConj (s15Embed u v z)) (cdMul (s15Embed u v z) X))
+                  (cdMul (cdConj (s15Embed u v (s1QuarterTurn z)))
+                         (cdMul (s15Embed u v (s1QuarterTurn z)) X)) =
+            cdScale (2 * cdNormSq u * cdNormSq z) X := by
+    rw [hdiag z, hdiag (s1QuarterTurn z)]
+    have hnormJ : cdNormSq (s1QuarterTurn z) = cdNormSq z := by
+      dsimp only [s1QuarterTurn, cdNormSq]; ring0
+    have hprodJ : (s1QuarterTurn z).1 * (s1QuarterTurn z).2 = -(z.1 * z.2) := by
+      dsimp only [s1QuarterTurn]; ring0
+    rw [hnormJ, hprodJ, cdScale_neg_scalar,
+        cdSub_eq_add_neg, cdSub_eq_add_neg, cdNeg_neg,
+        cdAdd_four_swap, ← cdScale_add_left,
+        cdAdd_comm (cdNeg _), cdAdd_neg_cancel, cdAdd_zero_right]
+    congr 1; ring0
+  refine ⟨h1, ?_⟩
+  have hL := (cd_two_reference_consistent_all (R := R) (n := 4)).1
+  have hd := congrArg (cdDot X) h1
+  rw [cdDot_add_right1, cdDot_scale_right1, cdDot_self] at hd
+  have hn1 : cdDot X (cdMul (cdConj (s15Embed u v z)) (cdMul (s15Embed u v z) X)) =
+      cdNormSq (cdMul (s15Embed u v z) X) := by
+    rw [← hL, cdDot_self]
+  have hn2 : cdDot X (cdMul (cdConj (s15Embed u v (s1QuarterTurn z)))
+                            (cdMul (s15Embed u v (s1QuarterTurn z)) X)) =
+      cdNormSq (cdMul (s15Embed u v (s1QuarterTurn z)) X) := by
+    rw [← hL, cdDot_self]
+  rw [hn1, hn2] at hd
+  exact hd
+
+/-- Octonion associator `[a, b, c] = (ab)c - a(bc)` in `CD R 3`. -/
+def octAssoc {R : Type} [CommRing R] (a b c : CD R 3) : CD R 3 :=
+  cdSub (cdMul (cdMul a b) c) (cdMul a (cdMul b c))
+
+/-- **Direct Bridge from `8D` Grouping to `16D` Interference (`H(p, q) = ([u, q̄, v], [v, p̄, u])`):**
+    The `16D` interference operator `H = L_U L_V + L_V L_U` is literally the `8D` octonion
+    associator acting on each half. -/
+theorem s15_assocOp_eq_octAssoc {R : Type} [CommRing R] (u v p q : CD R 3)
+    (hu : cdRe u = 0) :
+    s15AssocOp u v (p, q) = (octAssoc u (cdConj q) v, octAssoc v (cdConj p) u) := by
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  dsimp only [s15AssocOp, octAssoc]
+  rw [s15OpV_pair0, s15OpU_pair0, s15OpU_pair0, s15OpV_pair0,
+      cdConj_mul, cdConj_mul, hcu,
+      cdMul_neg_left, cdMul_neg_left, cdNeg_neg,
+      cdMul_neg_right, cdMul_neg_right, cdMul_neg_right]
+  apply Prod.ext
+  · change cdAdd (cdNeg (cdMul u (cdMul (cdConj q) v))) (cdMul (cdMul u (cdConj q)) v) =
+           cdSub (cdMul (cdMul u (cdConj q)) v) (cdMul u (cdMul (cdConj q) v))
+    rw [cdAdd_comm, ← cdSub_eq_add_neg]
+  · change cdAdd (cdMul (cdMul v (cdConj p)) u) (cdNeg (cdMul v (cdMul (cdConj p) u))) =
+           cdSub (cdMul (cdMul v (cdConj p)) u) (cdMul v (cdMul (cdConj p) u))
+    rw [← cdSub_eq_add_neg]
+
+/-- **Blind Reference-Line Recovery at `S¹⁵` (Operational Return to `S¹`):**
+    Given only two `90°`-paired readings `Y = ι(z) X` and `Z = ι(Jz) X` — with BOTH the
+    observer angle `z = (a, b)` and the `16D` state `X` unknown — applying `P = L_U` and
+    `Q = L_V` isolates `C = QY + PZ = a • H(X)` and `D = PY - QZ = b • H(X)`. -/
+theorem s15_pair_recovers_reference_line {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (z : CD R 1) (X : CD R 4) :
+    let Y := cdMul (s15Embed u v z) X
+    let Z := cdMul (s15Embed u v (s1QuarterTurn z)) X
+    cdAdd (s15OpV v Y) (s15OpU u Z) = cdScale z.1 (s15AssocOp u v X) ∧
+    cdSub (s15OpU u Y) (s15OpV v Z) = cdScale z.2 (s15AssocOp u v X) := by
+  have hdecom (t : CD R 1) : cdMul (s15Embed u v t) X =
+      cdAdd (cdScale t.1 (s15OpU u X)) (cdScale t.2 (s15OpV v X)) := by
+    have h0 : s15Embed u v t = cdAdd (cdScale t.1 (u, cdZero)) (cdScale t.2 (cdZero, v)) := by
+      apply Prod.ext
+      · change cdScale t.1 u = cdAdd (cdScale t.1 u) (cdScale t.2 cdZero)
+        rw [cdScale_cdZero, cdAdd_zero_right]
+      · change cdScale t.2 v = cdAdd (cdScale t.1 cdZero) (cdScale t.2 v)
+        rw [cdScale_cdZero, cdAdd_zero_left]
+    rw [h0, cdMul_add_left, cdMul_scale_left, cdMul_scale_left]
+    rfl
+  obtain ⟨hp, hq⟩ := s15_halves_quarter_turn u v hu hv X
+  rw [hEq] at hp
+  dsimp only [s15OpU, s15OpV] at hp hq
+  dsimp only
+  rw [hdecom z, hdecom (s1QuarterTurn z)]
+  simp only [s1QuarterTurn, s15AssocOp, s15OpU, s15OpV, cdMul_add_right,
+    cdMul_scale_right, cdMul_neg_right, hp, hq, cdScale_neg_scalar, cdScale_add_right]
+  constructor
+  · rw [cdAdd_comm (cdNeg _), cdAdd_four_swap, cdAdd_neg_cancel, cdAdd_zero_right, cdAdd_comm]
+  · rw [cdSub_eq_add_neg, cdNeg_add, cdNeg_neg, cdAdd_comm _ (cdNeg _),
+        cdAdd_four_swap, cdAdd_neg_cancel, cdAdd_zero_left]
+
+private theorem cdNormSq_cd1 {R : Type} [CommRing R] (z : CD R 1) :
+    cdNormSq z = z.1 * z.1 + z.2 * z.2 := rfl
+
+/-- **Blind Hopf Double-Angle Readout (`(‖C‖² - ‖D‖², 2⟨C, D⟩) = ‖HX‖² • z²`):**
+    From raw observations `(Y, Z)` alone, the quadratic readout extracts the exact Hopf
+    double-angle coordinates `(a² - b², 2ab) = (cos 2θ, sin 2θ)` weighted by `‖H(X)‖²` —
+    which is nonzero precisely on the horizon subspace where single-view blindness occurs. -/
+theorem s15_pair_recovers_hopf_double_angle {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (z : CD R 1) (X : CD R 4) :
+    let Y := cdMul (s15Embed u v z) X
+    let Z := cdMul (s15Embed u v (s1QuarterTurn z)) X
+    let C := cdAdd (s15OpV v Y) (s15OpU u Z)
+    let D := cdSub (s15OpU u Y) (s15OpV v Z)
+    cdNormSq C - cdNormSq D = (z.1 * z.1 - z.2 * z.2) * cdNormSq (s15AssocOp u v X) ∧
+    2 * cdDot C D = (2 * z.1 * z.2) * cdNormSq (s15AssocOp u v X) ∧
+    cdNormSq C + cdNormSq D = cdNormSq z * cdNormSq (s15AssocOp u v X) := by
+  obtain ⟨hC, hD⟩ := s15_pair_recovers_reference_line u v hu hv hEq z X
+  dsimp only
+  rw [hC, hD, ← cdDot_self, ← cdDot_self,
+      cdDot_scale_left1, cdDot_scale_right1,
+      cdDot_scale_left1, cdDot_scale_right1,
+      cdDot_scale_left1, cdDot_scale_right1, cdDot_self]
+  refine ⟨?_, ?_, ?_⟩
+  · ring0
+  · ring0
+  · rw [cdNormSq_cd1 z]; ring0
+
+private theorem cdDot_sub_right1 {R : Type} [CommRing R] {n : Nat} (a b c : CD R n) :
+    cdDot a (cdSub b c) = cdDot a b - cdDot a c := by
+  rw [cdDot_comm, cdDot_sub_left1, cdDot_comm b a, cdDot_comm c a]
+
+private theorem cdNormSq_sub_polar0 {R : Type} [CommRing R] {n : Nat} (a b : CD R n) :
+    cdNormSq (cdSub a b) = cdNormSq a - 2 * cdDot a b + cdNormSq b := by
+  rw [← cdDot_self, cdDot_sub_left1, cdDot_sub_right1, cdDot_sub_right1,
+      cdDot_self, cdDot_self, cdDot_comm b a]
+  ring0
+
+private theorem s15_opU_adj0 {R : Type} [CommRing R] (u : CD R 3) (hu : cdRe u = 0)
+    (A B : CD R 4) : cdDot (s15OpU u A) B = - cdDot A (s15OpU u B) := by
+  have hL4 := (cd_two_reference_consistent_all (R := R) (n := 4)).1
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  let U : CD R 4 := (u, cdZero)
+  have hUconj : cdConj U = cdNeg U := by
+    change (cdConj u, cdNeg (cdZero : CD R 3)) = (cdNeg u, cdNeg (cdZero : CD R 3))
+    rw [hcu]
+  change cdDot (cdMul U A) B = - cdDot A (cdMul U B)
+  rw [hL4 U A B, hUconj, cdMul_neg_left, cdDot_neg_right]
+
+private theorem s15_opV_adj0 {R : Type} [CommRing R] (v : CD R 3)
+    (A B : CD R 4) : cdDot (s15OpV v A) B = - cdDot A (s15OpV v B) := by
+  have hL4 := (cd_two_reference_consistent_all (R := R) (n := 4)).1
+  let V : CD R 4 := (cdZero, v)
+  have hVconj : cdConj V = cdNeg V := by
+    change (cdConj (cdZero : CD R 3), cdNeg v) = (cdNeg (cdZero : CD R 3), cdNeg v)
+    rw [cdConj_zero, cdNeg_zero]
+  change cdDot (cdMul V A) B = - cdDot A (cdMul V B)
+  rw [hL4 V A B, hVconj, cdMul_neg_left, cdDot_neg_right]
+
+private theorem s15_HK_norm_pythag0 {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (X : CD R 4) :
+    cdDot X (s15SympOp u v X) = 0 ∧
+    cdNormSq (s15SympOp u v X) =
+      4 * cdNormSq u * cdNormSq u * cdNormSq X - cdNormSq (s15AssocOp u v X) := by
+  have hPQ_adj : ∀ A B : CD R 4,
+      cdDot (s15OpU u (s15OpV v A)) B = cdDot A (s15OpV v (s15OpU u B)) := by
+    intro A B
+    rw [s15_opU_adj0 u hu, s15_opV_adj0 v]; ring0
+  have hQP_adj : ∀ A B : CD R 4,
+      cdDot (s15OpV v (s15OpU u A)) B = cdDot A (s15OpU u (s15OpV v B)) := by
+    intro A B
+    rw [s15_opV_adj0 v, s15_opU_adj0 u hu]; ring0
+  have hH_symm : ∀ A B : CD R 4, cdDot (s15AssocOp u v A) B = cdDot A (s15AssocOp u v B) := by
+    intro A B
+    dsimp only [s15AssocOp]
+    rw [cdDot_add_left1, cdDot_add_right1, hPQ_adj, hQP_adj]; ring0
+  have hK_skew : ∀ A B : CD R 4, cdDot (s15SympOp u v A) B = - cdDot A (s15SympOp u v B) := by
+    intro A B
+    dsimp only [s15SympOp]
+    rw [cdDot_sub_left1, cdDot_sub_right1, hPQ_adj, hQP_adj]; ring0
+  have hXK : cdDot X (s15SympOp u v X) = 0 := by
+    dsimp only [s15SympOp]
+    rw [cdDot_sub_right1, cdDot_comm X (s15OpU u _), s15_opU_adj0 u hu,
+        cdDot_comm X (s15OpV v _), s15_opV_adj0 v, cdDot_comm (s15OpV v (s15OpU u X)) X]
+    ring0
+  refine ⟨hXK, ?_⟩
+  have hspec := (s15_HK_spectral_algebra u v hu hv huv X).2.2.1
+  rw [hEq] at hspec
+  have hdot := congrArg (cdDot X) hspec
+  rw [cdDot_sub_right1, cdDot_scale_right1, cdDot_self, ← hH_symm, cdDot_self] at hdot
+  have hK2 : cdDot X (s15SympOp u v (s15SympOp u v X)) = - cdNormSq (s15SympOp u v X) := by
+    have hk := hK_skew (s15SympOp u v X) X
+    rw [cdDot_comm (s15SympOp u v (s15SympOp u v X)) X] at hk
+    rw [hk, cdDot_self]
+  rw [hK2, ← hEq] at hdot
+  have hfin : cdNormSq (s15AssocOp u v X) + cdNormSq (s15SympOp u v X) =
+              4 * cdNormSq u * cdNormSq u * cdNormSq X := by
+    calc
+      cdNormSq (s15AssocOp u v X) + cdNormSq (s15SympOp u v X)
+        = cdNormSq (s15AssocOp u v X) - -cdNormSq (s15SympOp u v X) := by ring0
+      _ = 4 * cdNormSq u * cdNormSq u * cdNormSq X := hdot
+  calc
+    cdNormSq (s15SympOp u v X)
+      = (cdNormSq (s15AssocOp u v X) + cdNormSq (s15SympOp u v X)) - cdNormSq (s15AssocOp u v X) := by
+          ring0
+    _ = 4 * cdNormSq u * cdNormSq u * cdNormSq X - cdNormSq (s15AssocOp u v X) := by rw [hfin]
+
+private theorem s15_pair_cross_op0 {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (z w : CD R 1) (X : CD R 4) :
+    cdAdd (cdMul (cdConj (s15Embed u v w)) (cdMul (s15Embed u v z) X))
+          (cdMul (cdConj (s15Embed u v (s1QuarterTurn w)))
+                 (cdMul (s15Embed u v (s1QuarterTurn z)) X)) =
+      cdSub (cdScale (2 * cdNormSq u * (w.1 * z.1 + w.2 * z.2)) X)
+            (cdScale (w.1 * z.2 - w.2 * z.1) (s15SympOp u v X)) := by
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hdecom : ∀ t : CD R 1,
+      s15Embed u v t = cdAdd (cdScale t.1 (u, cdZero)) (cdScale t.2 (cdZero, v)) := by
+    intro t
+    apply Prod.ext
+    · change cdScale t.1 u = cdAdd (cdScale t.1 u) (cdScale t.2 cdZero)
+      rw [cdScale_cdZero, cdAdd_zero_right]
+    · change cdScale t.2 v = cdAdd (cdScale t.1 cdZero) (cdScale t.2 v)
+      rw [cdScale_cdZero, cdAdd_zero_left]
+  have hconjE : ∀ t : CD R 1, cdConj (s15Embed u v t) = cdNeg (s15Embed u v t) := by
+    intro t
+    apply Prod.ext
+    · change cdConj (cdScale t.1 u) = cdNeg (cdScale t.1 u)
+      rw [cdConj_scale, hcu, cdScale_neg]
+    · rfl
+  have hprod : ∀ a b : CD R 1,
+      cdMul (cdConj (s15Embed u v a)) (cdMul (s15Embed u v b) X) =
+        cdSub (cdScale (cdNormSq u * (a.1 * b.1 + a.2 * b.2)) X)
+          (cdAdd (cdScale (a.1 * b.2) (s15OpU u (s15OpV v X)))
+                 (cdScale (a.2 * b.1) (s15OpV v (s15OpU u X)))) := by
+    intro a b
+    rw [hconjE a, cdMul_neg_left, hdecom a, hdecom b,
+        cdMul_add_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_add_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_add_right, cdMul_add_right,
+        cdMul_scale_right, cdMul_scale_right, cdMul_scale_right, cdMul_scale_right]
+    change cdNeg (cdAdd (cdScale a.1 (cdAdd (cdScale b.1 (s15OpU u (s15OpU u X)))
+                                            (cdScale b.2 (s15OpU u (s15OpV v X)))))
+                        (cdScale a.2 (cdAdd (cdScale b.1 (s15OpV v (s15OpU u X)))
+                                            (cdScale b.2 (s15OpV v (s15OpV v X)))))) = _
+    rw [(s15_halves_quarter_turn u v hu hv X).1,
+        (s15_halves_quarter_turn u v hu hv X).2, hEq,
+        cdScale_add_right, cdScale_add_right,
+        cdScale_neg, cdScale_neg, cdScale_neg, cdScale_neg,
+        ← cdScale_mul, ← cdScale_mul, ← cdScale_mul, ← cdScale_mul,
+        ← cdScale_mul, ← cdScale_mul,
+        cdNeg_add, cdNeg_add, cdNeg_add, cdNeg_neg, cdNeg_neg,
+        cdAdd_comm (cdNeg (cdScale (a.2 * b.1) _)) (cdScale (a.2 * b.2 * cdNormSq v) X),
+        cdAdd_four_swap, ← cdScale_add_left, ← cdNeg_add, ← cdSub_eq_add_neg]
+    congr 1; congr 1; ring0
+  rw [hprod w z, hprod (s1QuarterTurn w) (s1QuarterTurn z)]
+  dsimp only [s1QuarterTurn, s15SympOp]
+  have hs1 : cdNormSq u * (-w.2 * -z.2 + w.1 * z.1) = cdNormSq u * (w.1 * z.1 + w.2 * z.2) := by
+    ring0
+  have hs2 : -w.2 * z.1 = -(w.2 * z.1) := by ring0
+  have hs3 : w.1 * -z.2 = -(w.1 * z.2) := by ring0
+  rw [hs1, hs2, hs3, cdScale_neg_scalar, cdScale_neg_scalar,
+      cdSub_eq_add_neg, cdSub_eq_add_neg, cdNeg_add, cdNeg_add, cdNeg_neg, cdNeg_neg,
+      cdAdd_four_swap, ← cdScale_add_left]
+  have hcoeff : cdNormSq u * (w.1 * z.1 + w.2 * z.2) + cdNormSq u * (w.1 * z.1 + w.2 * z.2) =
+                2 * cdNormSq u * (w.1 * z.1 + w.2 * z.2) := by ring0
+  rw [hcoeff, cdSub_eq_add_neg, cdScale_sub_right1, cdSub_eq_add_neg, cdNeg_add, cdNeg_neg]
+  congr 1
+  rw [cdAdd_four_swap, cdAdd_comm (cdNeg (cdScale (w.1 * z.2) _)) (cdScale (w.2 * z.1) _),
+      cdScale_sub_left1, cdScale_sub_left1, cdSub_eq_add_neg, cdSub_eq_add_neg,
+      cdNeg_add, cdNeg_neg, cdAdd_comm (cdNeg (cdScale (w.1 * z.2) _)),
+      cdAdd_comm (cdNeg (cdScale (w.2 * z.1) _)) (cdScale (w.1 * z.2) _)]
+
+/-- **Exact Frame-Mismatch Least-Squares Identity (`(2r‖w‖²) ‖F_z X - F_w W‖² = ‖S W - Ŵ‖² + ω(w,z)² ‖HX‖²`):**
+    Over ANY commutative ring `R`, trying a mismatched receiver angle `w` against paired readings
+    from angle `z` decomposes orthogonally into refit error plus the irreducible floor
+    `ω(w, z)² ‖H(X)‖²`. Over normalized reals (`r = 1, ‖w‖ = ‖z‖ = 1`),
+    `min_W ‖F_θ X - F_φ W‖² = (1/2) sin²(θ - φ) ‖H(X)‖²`:
+    - When `H(X) = 0` (pure `8D` shared overlap), every angle `φ` fits with `0` error.
+    - When `H(X) ≠ 0` (horizon subspace), the minimum vanishes iff `φ ≡ θ (mod π)`. -/
+theorem s15_mismatch_least_squares_exact {R : Type} [CommRing R] (u v : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (huv : cdDot u v = 0) (hEq : cdNormSq u = cdNormSq v)
+    (z w : CD R 1) (X W : CD R 4) :
+    let S : R := 2 * cdNormSq u * cdNormSq w
+    let What : CD R 4 :=
+      cdAdd (cdMul (cdConj (s15Embed u v w)) (cdMul (s15Embed u v z) X))
+            (cdMul (cdConj (s15Embed u v (s1QuarterTurn w)))
+                   (cdMul (s15Embed u v (s1QuarterTurn z)) X))
+    let err1 := cdSub (cdMul (s15Embed u v z) X) (cdMul (s15Embed u v w) W)
+    let err2 := cdSub (cdMul (s15Embed u v (s1QuarterTurn z)) X)
+                      (cdMul (s15Embed u v (s1QuarterTurn w)) W)
+    S * (cdNormSq err1 + cdNormSq err2) =
+      cdNormSq (cdSub (cdScale S W) What) +
+      (w.1 * z.2 - w.2 * z.1) * (w.1 * z.2 - w.2 * z.1) * cdNormSq (s15AssocOp u v X) := by
+  obtain ⟨hXK, hKnorm⟩ := s15_HK_norm_pythag0 u v hu hv huv hEq X
+  have hWhat := s15_pair_cross_op0 u v hu hv hEq z w X
+  have hWhat_norm :
+      cdNormSq (cdAdd (cdMul (cdConj (s15Embed u v w)) (cdMul (s15Embed u v z) X))
+                      (cdMul (cdConj (s15Embed u v (s1QuarterTurn w)))
+                             (cdMul (s15Embed u v (s1QuarterTurn z)) X))) =
+        4 * cdNormSq u * cdNormSq u * cdNormSq w * cdNormSq z * cdNormSq X -
+        (w.1 * z.2 - w.2 * z.1) * (w.1 * z.2 - w.2 * z.1) * cdNormSq (s15AssocOp u v X) := by
+    rw [hWhat, cdNormSq_sub_polar0,
+        ← cdDot_self (cdScale _ X), cdDot_scale_left1, cdDot_scale_right1, cdDot_self,
+        cdDot_scale_left1, cdDot_scale_right1, hXK,
+        ← cdDot_self (cdScale _ (s15SympOp u v X)), cdDot_scale_left1, cdDot_scale_right1,
+        cdDot_self, hKnorm, cdNormSq_cd1 w, cdNormSq_cd1 z]
+    ring0
+  have hL4 := (cd_two_reference_consistent_all (R := R) (n := 4)).1
+  have hConsZ := (s1_quarter_turn_conserves_s15 u v hu hv hEq z X).2
+  have hConsW := (s1_quarter_turn_conserves_s15 u v hu hv hEq w W).2
+  have hCross :
+      cdDot (cdMul (s15Embed u v z) X) (cdMul (s15Embed u v w) W) +
+      cdDot (cdMul (s15Embed u v (s1QuarterTurn z)) X)
+            (cdMul (s15Embed u v (s1QuarterTurn w)) W) =
+      cdDot W (cdAdd (cdMul (cdConj (s15Embed u v w)) (cdMul (s15Embed u v z) X))
+                     (cdMul (cdConj (s15Embed u v (s1QuarterTurn w)))
+                            (cdMul (s15Embed u v (s1QuarterTurn z)) X))) := by
+    rw [cdDot_comm (cdMul (s15Embed u v z) X),
+        cdDot_comm (cdMul (s15Embed u v (s1QuarterTurn z)) X),
+        hL4 (s15Embed u v w) W (cdMul (s15Embed u v z) X),
+        hL4 (s15Embed u v (s1QuarterTurn w)) W (cdMul (s15Embed u v (s1QuarterTurn z)) X),
+        cdDot_add_right1]
+  dsimp only
+  rw [cdNormSq_sub_polar0, cdNormSq_sub_polar0, cdNormSq_sub_polar0,
+      ← cdDot_self (cdScale _ W), cdDot_scale_left1, cdDot_scale_right1, cdDot_self,
+      cdDot_scale_left1, hWhat_norm]
+  have hLHS :
+      (cdNormSq (cdMul (s15Embed u v z) X) -
+        2 * cdDot (cdMul (s15Embed u v z) X) (cdMul (s15Embed u v w) W) +
+        cdNormSq (cdMul (s15Embed u v w) W)) +
+      (cdNormSq (cdMul (s15Embed u v (s1QuarterTurn z)) X) -
+        2 * cdDot (cdMul (s15Embed u v (s1QuarterTurn z)) X)
+                  (cdMul (s15Embed u v (s1QuarterTurn w)) W) +
+        cdNormSq (cdMul (s15Embed u v (s1QuarterTurn w)) W)) =
+      (cdNormSq (cdMul (s15Embed u v z) X) +
+        cdNormSq (cdMul (s15Embed u v (s1QuarterTurn z)) X)) -
+      2 * (cdDot (cdMul (s15Embed u v z) X) (cdMul (s15Embed u v w) W) +
+           cdDot (cdMul (s15Embed u v (s1QuarterTurn z)) X)
+                 (cdMul (s15Embed u v (s1QuarterTurn w)) W)) +
+      (cdNormSq (cdMul (s15Embed u v w) W) +
+        cdNormSq (cdMul (s15Embed u v (s1QuarterTurn w)) W)) := by ring0
+  rw [hLHS, hConsZ, hConsW, hCross]
+  ring0
+
+/-- Element of the quaternion subalgebra `W = span(1, u, v, uv) ⊂ CD R 3`. -/
+def quatSpanElem {R : Type} [CommRing R] (u v : CD R 3) (c0 c1 c2 c3 : R) : CD R 3 :=
+  cdAdd (cdAdd (cdScale c0 cdOne) (cdScale c1 u))
+        (cdAdd (cdScale c2 v) (cdScale c3 (cdMul u v)))
+
+/-- Tilted `4D` plane `D_0(w) = (w + w*p, 0)` in `CD R 4` built from a basic `G₂` triple `(u, v, p)`. -/
+def s15TiltPlane {R : Type} [CommRing R] (p w : CD R 3) : CD R 4 :=
+  (cdAdd w (cdMul w p), cdZero)
+
+private theorem cd3_dot_mul_right0 {R : Type} [CommRing R] (x y p : CD R 3) :
+    cdDot (cdMul x p) (cdMul y p) = cdNormSq p * cdDot x y := by
+  have hR := (cd_two_reference_consistent_all (R := R) (n := 3)).2.1
+  rw [hR x p (cdMul y p), cd3_mul_conj_right p y, cdDot_scale_right1]
+
+private theorem s15CycleOp_dot0 {R : Type} [CommRing R] (u v : CD R 3) (X Y : CD R 4) :
+    cdDot (s15CycleOp u v X) (s15CycleOp u v Y) =
+      (cdNormSq u * cdNormSq v) * cdDot X Y := by
+  have hL4 := (cd_two_reference_consistent_all (R := R) (n := 4)).1
+  have hU : ∀ A B : CD R 4, cdDot (s15OpU u A) (s15OpU u B) = cdNormSq u * cdDot A B := by
+    intro A B
+    dsimp only [s15OpU]
+    rw [hL4 (u, cdZero) A (cdMul (u, cdZero) B)]
+    have hc := (embedBlock_alternativity_cancel 1 (.flip false .base) u B).1
+    change cdMul (cdConj (u, cdZero)) (cdMul (u, cdZero) B) = cdScale (cdNormSq u) B at hc
+    rw [hc, cdDot_scale_right1]
+  have hV : ∀ A B : CD R 4, cdDot (s15OpV v A) (s15OpV v B) = cdNormSq v * cdDot A B := by
+    intro A B
+    dsimp only [s15OpV]
+    rw [hL4 (cdZero, v) A (cdMul (cdZero, v) B)]
+    have hc := (embedBlock_alternativity_cancel 1 (.flip true .base) v B).1
+    change cdMul (cdConj (cdZero, v)) (cdMul (cdZero, v) B) = cdScale (cdNormSq v) B at hc
+    rw [hc, cdDot_scale_right1]
+  dsimp only [s15CycleOp]
+  rw [hU, hV]; ring0
+
+/-- **Four Genuinely Perpendicular Cycling Real `S³` Planes (`D_0, M D_0, M² D_0, M³ D_0`):**
+    Using a third unit axis `p ⊥ span(1, u, v, uv)` from the `G₂` basic triple `(u, v, p)`,
+    the tilted `4D` subspace `D_0 = {(w + w*p, 0) : w ∈ W}` generates four mutually
+    perpendicular `4D` subspaces spanning `16D` whose unit `S³` spheres cycle strictly
+    `D_0 → D_1 → D_2 → D_3 → D_0` under `M = L_U L_V` (`M⁴ = (r₁ r₂)² I₁₆`). -/
+theorem s15_four_cyclic_s3_planes {R : Type} [CommRing R] (u v p : CD R 3)
+    (hu : cdRe u = 0) (hv : cdRe v = 0) (hp : cdRe p = 0)
+    (huv : cdDot u v = 0) (hup : cdDot u p = 0) (hvp : cdDot v p = 0)
+    (huvp : cdDot (cdMul u v) p = 0) (hp1 : cdNormSq p = 1)
+    (a0 a1 a2 a3 b0 b1 b2 b3 : R) :
+    let w := quatSpanElem u v a0 a1 a2 a3
+    let w' := quatSpanElem u v b0 b1 b2 b3
+    let d0 := s15TiltPlane p w
+    let d1 := s15CycleOp u v d0
+    let d2 := s15CycleOp u v d1
+    let d3 := s15CycleOp u v d2
+    let d0' := s15TiltPlane p w'
+    let d1' := s15CycleOp u v d0'
+    let d2' := s15CycleOp u v d1'
+    let d3' := s15CycleOp u v d2'
+    -- 1. Explicit `M²` flip and exact order-4 cyclic closure
+    d2 = (cdScale (cdNormSq u * cdNormSq v) (cdAdd (cdNeg w) (cdMul w p)), cdZero) ∧
+    s15CycleOp u v d3 = cdScale ((cdNormSq u * cdNormSq v) * (cdNormSq u * cdNormSq v)) d0 ∧
+    -- 2. All 6 pairwise orthogonalities between the four `4D` (`S³`) planes
+    (cdDot d0 d1' = 0 ∧ cdDot d0 d2' = 0 ∧ cdDot d0 d3' = 0 ∧
+     cdDot d1 d2' = 0 ∧ cdDot d1 d3' = 0 ∧ cdDot d2 d3' = 0) ∧
+    -- 3. Exact isometric norm scaling on all four `S³` spheres
+    (cdNormSq d0 = 2 * cdNormSq w ∧
+     cdNormSq d1 = 2 * (cdNormSq u * cdNormSq v) * cdNormSq w ∧
+     cdNormSq d2 = 2 * ((cdNormSq u * cdNormSq v) * (cdNormSq u * cdNormSq v)) * cdNormSq w ∧
+     cdNormSq d3 = 2 * ((cdNormSq u * cdNormSq v) * (cdNormSq u * cdNormSq v) *
+                        (cdNormSq u * cdNormSq v)) * cdNormSq w) := by
+  have hL3 := (cd_two_reference_consistent_all (R := R) (n := 3)).1
+  have hcu : cdConj u = cdNeg u := cd_isImag_of_re_zero0 u hu
+  have hcv : cdConj v = cdNeg v := cd_isImag_of_re_zero0 v hv
+  have huv_re : cdRe (cdMul u v) = 0 := cd3_re_mul_imag_orth u v hu hv huv
+  have hcuv : cdConj (cdMul u v) = cdNeg (cdMul u v) := cd_isImag_of_re_zero0 (cdMul u v) huv_re
+  have hp_1 : cdDot p cdOne = 0 := by rw [cdDot_comm, cdDot_one_left0, hp]
+  have hp_u : cdDot p u = 0 := by rw [cdDot_comm]; exact hup
+  have hp_v : cdDot p v = 0 := by rw [cdDot_comm]; exact hvp
+  have hp_uv : cdDot p (cdMul u v) = 0 := by rw [cdDot_comm]; exact huvp
+  have hvu : cdMul v u = cdNeg (cdMul u v) := cd3_imag_anticomm v u hv hu (by rw [cdDot_comm]; exact huv)
+  have hu_uv : cdMul u (cdMul u v) = cdNeg (cdScale (cdNormSq u) v) := by
+    rw [cd3_left_alt, cd3_imag_sq u hu, cdMul_neg_left, cdMul_scale_left, cdMul_one_left]
+  have huv_v : cdMul (cdMul u v) v = cdNeg (cdScale (cdNormSq v) u) := by
+    rw [cd3_right_alt, cd3_imag_sq v hv, cdMul_neg_right, cdMul_scale_right, cdMul_one_right]
+  have hv_uv : cdMul v (cdMul u v) = cdScale (cdNormSq v) u := by
+    have h1 : cdMul v (cdMul u v) = cdNeg (cdMul v (cdMul v u)) := by rw [hvu, cdMul_neg_right, cdNeg_neg]
+    rw [h1, cd3_left_alt, cd3_imag_sq v hv, cdMul_neg_left, cdMul_scale_left, cdMul_one_left, cdNeg_neg]
+  have huv_u : cdMul (cdMul u v) u = cdScale (cdNormSq u) v := by
+    have h1 : cdMul (cdMul u v) u = cdNeg (cdMul (cdMul v u) u) := by rw [hvu, cdMul_neg_left, cdNeg_neg]
+    rw [h1, cd3_right_alt, cd3_imag_sq u hu, cdMul_neg_right, cdMul_scale_right, cdMul_one_right, cdNeg_neg]
+  -- Every product `conj(b1) * b2` of basis elements `{1, u, v, uv}` is orthogonal to `p`.
+  have h_orth_basis : ∀ (t : CD R 3),
+      (t = cdOne ∨ t = u ∨ t = v ∨ t = cdMul u v) →
+      ∀ c0 c1 c2 c3 : R, cdDot (cdMul (quatSpanElem u v c0 c1 c2 c3) p) t = 0 := by
+    intro t ht c0 c1 c2 c3
+    rw [hL3 (quatSpanElem u v c0 c1 c2 c3) p t]
+    dsimp only [quatSpanElem]
+    rw [cdConj_add, cdConj_add, cdConj_add,
+        cdConj_scale, cdConj_scale, cdConj_scale, cdConj_scale,
+        cdConj_one, hcu, hcv, hcuv,
+        cdMul_add_left, cdMul_add_left, cdMul_add_left,
+        cdMul_scale_left, cdMul_scale_left, cdMul_scale_left, cdMul_scale_left,
+        cdMul_one_left, cdMul_neg_left, cdMul_neg_left, cdMul_neg_left,
+        cdDot_add_right1, cdDot_add_right1, cdDot_add_right1,
+        cdDot_scale_right1, cdDot_scale_right1, cdDot_scale_right1, cdDot_scale_right1,
+        cdDot_neg_right, cdDot_neg_right, cdDot_neg_right]
+    rcases ht with h | h | h | h <;> rw [h]
+    · rw [cdMul_one_right, cdMul_one_right, cdMul_one_right, hp_1, hp_u, hp_v, hp_uv]; ring0
+    · rw [cd3_imag_sq u hu, hvu, huv_u,
+          cdDot_neg_right, cdDot_scale_right1, cdDot_neg_right, cdDot_scale_right1,
+          hp_u, hp_1, hp_uv, hp_v]; ring0
+    · rw [cd3_imag_sq v hv, huv_v,
+          cdDot_neg_right, cdDot_scale_right1, cdDot_neg_right, cdDot_scale_right1,
+          hp_v, hp_uv, hp_1, hp_u]; ring0
+    · rw [hu_uv, hv_uv, cd3_imag_sq (cdMul u v) huv_re,
+          cdDot_neg_right, cdDot_scale_right1, cdDot_scale_right1,
+          cdDot_neg_right, cdDot_scale_right1,
+          hp_uv, hp_v, hp_u, hp_1]; ring0
+  -- Hence `w * p ⊥ W` for any `w, w' ∈ W`, and `octRefl u v (w * p) = +(r₁ r₂) • (w * p)`.
+  have hwp_orth_W : ∀ c0 c1 c2 c3 e0 e1 e2 e3 : R,
+      cdDot (cdMul (quatSpanElem u v c0 c1 c2 c3) p) (quatSpanElem u v e0 e1 e2 e3) = 0 := by
+    intro c0 c1 c2 c3 e0 e1 e2 e3
+    show cdDot (cdMul (quatSpanElem u v c0 c1 c2 c3) p)
+               (cdAdd (cdAdd (cdScale e0 cdOne) (cdScale e1 u))
+                      (cdAdd (cdScale e2 v) (cdScale e3 (cdMul u v)))) = 0
+    rw [cdDot_add_right1, cdDot_add_right1, cdDot_add_right1,
+        cdDot_scale_right1, cdDot_scale_right1, cdDot_scale_right1, cdDot_scale_right1,
+        h_orth_basis cdOne (Or.inl rfl) c0 c1 c2 c3,
+        h_orth_basis u (Or.inr (Or.inl rfl)) c0 c1 c2 c3,
+        h_orth_basis v (Or.inr (Or.inr (Or.inl rfl))) c0 c1 c2 c3,
+        h_orth_basis (cdMul u v) (Or.inr (Or.inr (Or.inr rfl))) c0 c1 c2 c3]
+    ring0
+  have hRefl_wp : ∀ c0 c1 c2 c3 : R,
+      octRefl u v (cdMul (quatSpanElem u v c0 c1 c2 c3) p) =
+        cdScale (cdNormSq u * cdNormSq v) (cdMul (quatSpanElem u v c0 c1 c2 c3) p) := by
+    intro c0 c1 c2 c3
+    rw [cd3_imag_reflection_formula u v _ hu hv huv,
+        h_orth_basis cdOne (Or.inl rfl) c0 c1 c2 c3,
+        h_orth_basis u (Or.inr (Or.inl rfl)) c0 c1 c2 c3,
+        h_orth_basis v (Or.inr (Or.inr (Or.inl rfl))) c0 c1 c2 c3,
+        h_orth_basis (cdMul u v) (Or.inr (Or.inr (Or.inr rfl))) c0 c1 c2 c3]
+    have z1 : 2 * cdNormSq u * cdNormSq v * (0 : R) = 0 := by ring0
+    have z2 : 2 * cdNormSq v * (0 : R) = 0 := by ring0
+    have z3 : 2 * cdNormSq u * (0 : R) = 0 := by ring0
+    have z4 : (2 : R) * 0 = 0 := by ring0
+    rw [z1, z2, z3, z4, cdScale_zero, cdScale_zero, cdScale_zero, cdScale_zero,
+        cdAdd_zero_right, cdAdd_zero_right, cdSub_zero_right]
+  have hRefl_W : ∀ c0 c1 c2 c3 : R,
+      octRefl u v (quatSpanElem u v c0 c1 c2 c3) =
+        cdNeg (cdScale (cdNormSq u * cdNormSq v) (quatSpanElem u v c0 c1 c2 c3)) :=
+    fun c0 c1 c2 c3 => octRefl_on_quat_span0 u v hu hv huv c0 c1 c2 c3
+  have hM_left_to_right : ∀ x : CD R 3, ∃ y : CD R 3, s15CycleOp u v (x, cdZero) = (cdZero, y) := by
+    intro x
+    refine ⟨cdMul (cdMul v (cdConj x)) u, ?_⟩
+    dsimp only [s15CycleOp]
+    rw [s15OpV_pair0, s15OpU_pair0, cdConj_zero, cdMul_zero_left, cdNeg_zero, cdMul_zero_right]
+  have hd2_eq :
+      s15CycleOp u v (s15CycleOp u v (s15TiltPlane p (quatSpanElem u v a0 a1 a2 a3))) =
+        (cdScale (cdNormSq u * cdNormSq v)
+          (cdAdd (cdNeg (quatSpanElem u v a0 a1 a2 a3))
+                 (cdMul (quatSpanElem u v a0 a1 a2 a3) p)), cdZero) := by
+    rw [(s15_cycle_op_order_four u v hu hv huv _).1]
+    dsimp only [s15TiltPlane]
+    apply Prod.ext
+    · rw [octRefl_add0, hRefl_W a0 a1 a2 a3, hRefl_wp a0 a1 a2 a3,
+          cdScale_add_right, cdScale_neg]
+    · dsimp only [octRefl]
+      rw [cdMul_zero_left, cdMul_zero_right, cdMul_zero_left, cdMul_zero_right, cdNeg_zero]
+  have hd2'_eq :
+      s15CycleOp u v (s15CycleOp u v (s15TiltPlane p (quatSpanElem u v b0 b1 b2 b3))) =
+        (cdScale (cdNormSq u * cdNormSq v)
+          (cdAdd (cdNeg (quatSpanElem u v b0 b1 b2 b3))
+                 (cdMul (quatSpanElem u v b0 b1 b2 b3) p)), cdZero) := by
+    rw [(s15_cycle_op_order_four u v hu hv huv _).1]
+    dsimp only [s15TiltPlane]
+    apply Prod.ext
+    · rw [octRefl_add0, hRefl_W b0 b1 b2 b3, hRefl_wp b0 b1 b2 b3,
+          cdScale_add_right, cdScale_neg]
+    · dsimp only [octRefl]
+      rw [cdMul_zero_left, cdMul_zero_right, cdMul_zero_left, cdMul_zero_right, cdNeg_zero]
+  have h02 : cdDot (s15TiltPlane p (quatSpanElem u v a0 a1 a2 a3))
+                   (s15CycleOp u v (s15CycleOp u v (s15TiltPlane p (quatSpanElem u v b0 b1 b2 b3)))) = 0 := by
+    rw [hd2'_eq]
+    dsimp only [s15TiltPlane]
+    change cdDot (cdAdd (quatSpanElem u v a0 a1 a2 a3) (cdMul (quatSpanElem u v a0 a1 a2 a3) p))
+                 (cdScale (cdNormSq u * cdNormSq v)
+                   (cdAdd (cdNeg (quatSpanElem u v b0 b1 b2 b3))
+                          (cdMul (quatSpanElem u v b0 b1 b2 b3) p))) +
+           cdDot (cdZero : CD R 3) cdZero = 0
+    have hz : cdDot (cdZero : CD R 3) cdZero = 0 := by rw [cdDot_self]; exact cdNormSq_zero
+    rw [hz, cdDot_scale_right1, cdDot_add_left1, cdDot_add_right1, cdDot_add_right1,
+        cdDot_neg_right, cdDot_neg_right,
+        cdDot_comm (quatSpanElem u v a0 a1 a2 a3) (cdMul (quatSpanElem u v b0 b1 b2 b3) p),
+        hwp_orth_W b0 b1 b2 b3 a0 a1 a2 a3,
+        hwp_orth_W a0 a1 a2 a3 b0 b1 b2 b3,
+        cd3_dot_mul_right0, hp1]
+    ring0
+  have h_lr_zero : ∀ x y : CD R 3, cdDot (R := R) (n := 4) (x, cdZero) (cdZero, y) = 0 := by
+    intro x y
+    change cdDot x cdZero + cdDot cdZero y = 0
+    rw [cdDot_comm cdZero y]
+    have hzx : cdDot x (cdZero : CD R 3) = 0 := by
+      rw [← cdScale_zero (R := R) x, cdDot_scale_right1]; ring0
+    have hzy : cdDot y (cdZero : CD R 3) = 0 := by
+      rw [← cdScale_zero (R := R) y, cdDot_scale_right1]; ring0
+    rw [hzx, hzy]; ring0
+  have hnorm0 : cdNormSq (s15TiltPlane p (quatSpanElem u v a0 a1 a2 a3)) =
+      2 * cdNormSq (quatSpanElem u v a0 a1 a2 a3) := by
+    dsimp only [s15TiltPlane]
+    change cdNormSq (cdAdd (quatSpanElem u v a0 a1 a2 a3) (cdMul (quatSpanElem u v a0 a1 a2 a3) p)) +
+           cdNormSq (cdZero : CD R 3) = 2 * cdNormSq (quatSpanElem u v a0 a1 a2 a3)
+    rw [cdNormSq_zero, cdNormSq_add_polar0, cdDot_comm (quatSpanElem u v a0 a1 a2 a3),
+        hwp_orth_W a0 a1 a2 a3 a0 a1 a2 a3, ← cdDot_self (cdMul _ p), cd3_dot_mul_right0,
+        hp1, cdDot_self]
+    ring0
+  dsimp only
+  refine ⟨hd2_eq, (s15_cycle_op_order_four u v hu hv huv _).2.2, ⟨?_, h02, ?_, ?_, ?_, ?_⟩,
+          ⟨hnorm0, ?_, ?_, ?_⟩⟩
+  · obtain ⟨y, hy⟩ := hM_left_to_right (cdAdd (quatSpanElem u v b0 b1 b2 b3)
+                                              (cdMul (quatSpanElem u v b0 b1 b2 b3) p))
+    change cdDot (s15TiltPlane p (quatSpanElem u v a0 a1 a2 a3))
+                 (s15CycleOp u v (cdAdd (quatSpanElem u v b0 b1 b2 b3)
+                                        (cdMul (quatSpanElem u v b0 b1 b2 b3) p), cdZero)) = 0
+    rw [hy]; exact h_lr_zero _ y
+  · rw [hd2'_eq]
+    obtain ⟨y, hy⟩ := hM_left_to_right _
+    rw [hy]; exact h_lr_zero _ y
+  · rw [hd2'_eq, cdDot_comm]
+    obtain ⟨y, hy⟩ := hM_left_to_right (cdAdd (quatSpanElem u v a0 a1 a2 a3)
+                                              (cdMul (quatSpanElem u v a0 a1 a2 a3) p))
+    change cdDot _ (s15CycleOp u v (cdAdd (quatSpanElem u v a0 a1 a2 a3)
+                                          (cdMul (quatSpanElem u v a0 a1 a2 a3) p), cdZero)) = 0
+    rw [hy]; exact h_lr_zero _ y
+  · rw [s15CycleOp_dot0, h02]; ring0
+  · rw [hd2_eq, hd2'_eq]
+    obtain ⟨y, hy⟩ := hM_left_to_right _
+    rw [hy]; exact h_lr_zero _ y
+  · rw [← cdDot_self, s15CycleOp_dot0, cdDot_self, hnorm0]; ring0
+  · rw [← cdDot_self, s15CycleOp_dot0, s15CycleOp_dot0, cdDot_self, hnorm0]; ring0
+  · rw [← cdDot_self, s15CycleOp_dot0, s15CycleOp_dot0, s15CycleOp_dot0, cdDot_self, hnorm0]; ring0
+
 end IdentityGenerator.G2AndProjections

@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" width="1440" height="1080">
+  <defs>
+    <style>
+      .title    { font-family: "EB Garamond", Georgia, serif; font-size: 40px; font-weight: 600; fill: #121722; letter-spacing: -0.4px; }
+      .subtitle { font-family: "IBM Plex Sans", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 400; fill: #4A5568; }
+      .kicker   { font-family: "IBM Plex Mono", monospace; font-size: 10.8px; font-weight: 600; letter-spacing: 1.1px; }
+      .card-h   { font-family: "EB Garamond", Georgia, serif; font-size: 28px; font-weight: 600; fill: #121722; }
+      .card-sub { font-family: "IBM Plex Sans", sans-serif; font-size: 14px; font-weight: 600; }
+      .body     { font-family: "IBM Plex Sans", sans-serif; font-size: 13px; font-weight: 400; fill: #374151; }
+      .phys-k   { font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.9px; }
+      .phys-v   { font-family: "IBM Plex Sans", sans-serif; font-size: 12.6px; font-weight: 600; fill: #1E293B; }
+      .cat-k    { font-family: "IBM Plex Mono", monospace; font-size: 9.8px; font-weight: 600; letter-spacing: 0.9px; }
+      .cat-q    { font-family: "IBM Plex Sans", sans-serif; font-size: 13.4px; font-weight: 600; fill: #121722; }
+      .cat-sub  { font-family: "IBM Plex Sans", sans-serif; font-size: 11.6px; font-weight: 400; fill: #475569; }
+      .lbl-sm   { font-family: "IBM Plex Sans", sans-serif; font-size: 11.6px; font-weight: 500; fill: #475569; }
+      .lbl-b    { font-family: "IBM Plex Sans", sans-serif; font-size: 12.2px; font-weight: 600; fill: #1E293B; }
+      .math     { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; }
+      .math-sm  { font-family: "IBM Plex Mono", monospace; font-size: 10.6px; font-weight: 600; }
+      .q-lbl    { font-family: "IBM Plex Sans", sans-serif; font-size: 10.2px; font-weight: 600; }
+      .q-sub    { font-family: "IBM Plex Sans", sans-serif; font-size: 9.4px; font-weight: 400; }
+      .tag-xs   { font-family: "IBM Plex Mono", monospace; font-size: 8.8px; font-weight: 600; letter-spacing: 0.6px; }
+    </style>
+
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B4650F"/>
+    </marker>
+    <marker id="arr-plum" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6B3FA0"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0F766E"/>
+    </marker>
+
+    <pattern id="hatch-blind" width="7" height="7" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#D8E1EC" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="1080" fill="#FFFFFF"/>
+
+  <!-- HEADER -->
+  <text x="720" y="50" text-anchor="middle" class="title">The Hurwitz Loop</text>
+  <text x="720" y="78" text-anchor="middle" class="subtitle">
+    One perpendicular measurement unfolds four stages and returns to its own four-step circle — the exact geometry of the symbol-grounding pair.
+  </text>
+  <line x1="570" y1="95" x2="870" y2="95" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 1: S1 (TOP-LEFT)                                                 -->
+  <!-- ====================================================================== -->
+  <g id="card-s1">
+    <rect x="46" y="112" width="594" height="402" rx="16" fill="#FFFCF7" stroke="#E5C89A" stroke-width="1.6"/>
+    <line x1="258" y1="130" x2="258" y2="366" stroke="#F1E1C6" stroke-width="1.1"/>
+
+    <!-- S1 Geometry -->
+    <line x1="78" y1="226" x2="226" y2="226" stroke="#E5D5BC" stroke-width="1.1" stroke-dasharray="3 3"/>
+    <line x1="152" y1="152" x2="152" y2="300" stroke="#E5D5BC" stroke-width="1.1" stroke-dasharray="3 3"/>
+    <polyline points="163,226 163,215 152,215" fill="none" stroke="#B4650F" stroke-width="1.4"/>
+    <line x1="152" y1="226" x2="214" y2="226" stroke="#B4650F" stroke-width="2.1"/>
+    <line x1="152" y1="226" x2="152" y2="164" stroke="#B4650F" stroke-width="2.1"/>
+    <circle cx="152" cy="226" r="62" fill="none" stroke="#B4650F" stroke-width="2.5"/>
+    <path d="M 187.2 218.5 A 36 36 0 0 0 159.5 190.8" fill="none" stroke="#B4650F" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+    <circle cx="214" cy="226" r="5" fill="#B4650F"/>
+    <circle cx="152" cy="164" r="5" fill="#B4650F"/>
+    <circle cx="90" cy="226" r="5" fill="#FFFFFF" stroke="#B4650F" stroke-width="2"/>
+    <circle cx="152" cy="288" r="5" fill="#FFFFFF" stroke="#B4650F" stroke-width="2"/>
+    <text x="224" y="230" class="math" fill="#924F08">+1</text>
+    <text x="152" y="154" text-anchor="middle" class="math" fill="#924F08">+i</text>
+    <text x="80" y="230" text-anchor="end" class="math" fill="#7C5226">−1</text>
+    <text x="152" y="305" text-anchor="middle" class="math" fill="#7C5226">−i</text>
+    <rect x="96" y="330" width="112" height="23" rx="11.5" fill="#FEF3DF" stroke="#E5C89A" stroke-width="1"/>
+    <text x="152" y="345" text-anchor="middle" class="math-sm" fill="#924F08">1 ⊥ i  ·  J<tspan dy="-3.5" font-size="8">4</tspan><tspan dy="3.5">&#160;= I</tspan></text>
+
+    <!-- S1 Text + Physics -->
+    <text x="278" y="142" class="kicker" fill="#B4650F">STAGE 1  ·  2D</text>
+    <text x="278" y="174" class="card-h">S<tspan dy="-10" font-size="16" font-weight="600">1</tspan><tspan dy="10">&#160;— Symbols</tspan></text>
+    <text x="278" y="199" class="card-sub" fill="#924F08">One perpendicular turn</text>
+    <text x="278" y="224" class="body">A bare 1D line collapses to two points and cannot</text>
+    <text x="278" y="243" class="body">compute. Closing one right angle anchors a symbol</text>
+    <text x="278" y="262" class="body">to its reference, creating counting and universal logic.</text>
+
+    <line x1="278" y1="286" x2="616" y2="286" stroke="#EFE0C6" stroke-width="1"/>
+    <text x="278" y="307" class="phys-k" fill="#B4650F">PHYSICS  ·  U(1)</text>
+    <text x="278" y="326" class="phys-v">Photons, waves &amp; electromagnetic phase</text>
+    <text x="278" y="346" class="q-sub" fill="#785124">Distinction  ·  Integers  ·  Turing floor</text>
+
+    <!-- S1 Worked Cat Example -->
+    <rect x="64" y="378" width="558" height="120" rx="12" fill="#FFF7EA" stroke="#EAD4B0" stroke-width="1.1"/>
+    <text x="82" y="401" class="cat-k" fill="#B4650F">WORKED EXAMPLE</text>
+    <text x="82" y="423" class="cat-q">How do I represent a cat?</text>
+    <text x="82" y="444" class="cat-sub">Different marks · same referent.</text>
+    <text x="82" y="462" class="cat-sub">One symbol anchored to a reference</text>
+    <text x="82" y="479" class="cat-sub">can point to anything.</text>
+
+    <!-- Three S1 tiles: Icon, Word, Bit -->
+    <rect x="336" y="392" width="84" height="92" rx="10" fill="#FFFFFF" stroke="#E5C89A" stroke-width="1.1"/>
+    <g transform="translate(352.00,400.00) scale(0.2150)" fill="none" stroke="#924F08" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 100 Q32 66 37 21 Q39 11 48 17 Q79 33 92 52 Q117 43 148 52 Q168 28 192 17 Q202 12 203 21 Q208 66 190 100 C204 125 206 142 194 161 C179 184 145 202 120 202 C95 202 61 184 46 161 Q29 134 50 100Z"/>
+      <path d="M53 45 L58 71 M187 45 L182 71 M103 66 L107 79 M120 63 L120 82 M137 66 L133 79" stroke-width="3.2" opacity="0.65"/>
+      <path d="M67 109 Q81 101 99 118 Q76 127 67 109Z M173 109 Q159 101 141 118 Q164 127 173 109Z"/>
+      <path d="M83 109 V119 M157 109 V119" stroke-width="6.5"/>
+      <path d="M112 141 Q120 137 128 141 L120 149Z" fill="#924F08"/>
+      <path d="M120 149 V156 Q111 167 99 160 M120 156 Q129 167 141 160 M79 143 L12 132 M79 151 L7 154 M81 160 L24 177 M161 143 L228 132 M161 151 L233 154 M159 160 L216 177" stroke-width="3.8"/>
+    </g>
+    <text x="378" y="474" text-anchor="middle" class="tag-xs" fill="#924F08">ICON</text>
+
+    <rect x="430" y="392" width="84" height="92" rx="10" fill="#FFFFFF" stroke="#E5C89A" stroke-width="1.1"/>
+    <text x="472" y="440" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="27" font-weight="600" fill="#924F08">cat</text>
+    <text x="472" y="474" text-anchor="middle" class="tag-xs" fill="#924F08">WORD</text>
+
+    <rect x="524" y="392" width="84" height="92" rx="10" fill="#FFFFFF" stroke="#E5C89A" stroke-width="1.1"/>
+    <text x="566" y="442" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="27" font-weight="600" fill="#924F08">1</text>
+    <text x="566" y="474" text-anchor="middle" class="tag-xs" fill="#924F08">BIT</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 2: S3 (TOP-RIGHT)                                                -->
+  <!-- ====================================================================== -->
+  <g id="card-s3">
+    <rect x="800" y="112" width="594" height="402" rx="16" fill="#F7FCFB" stroke="#A6DBD3" stroke-width="1.6"/>
+    <line x1="1012" y1="130" x2="1012" y2="366" stroke="#D3EFEA" stroke-width="1.1"/>
+
+    <!-- S3 Geometry -->
+    <circle cx="906" cy="226" r="62" fill="#EDF8F6" stroke="#0F766E" stroke-width="2.2"/>
+    <ellipse cx="906" cy="226" rx="62" ry="19" fill="none" stroke="#5BB5AA" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <ellipse cx="906" cy="226" rx="21" ry="62" fill="none" stroke="#99D5CD" stroke-width="1.1" stroke-dasharray="3 3"/>
+    <line x1="906" y1="226" x2="950" y2="226" stroke="#0F766E" stroke-width="2.1" marker-end="url(#arr-teal)"/>
+    <line x1="906" y1="226" x2="906" y2="180" stroke="#0F766E" stroke-width="2.1" marker-end="url(#arr-teal)"/>
+    <line x1="906" y1="226" x2="873" y2="251" stroke="#0F766E" stroke-width="2.1" marker-end="url(#arr-teal)"/>
+    <text x="955" y="230" class="math-sm" fill="#0F766E">i</text>
+    <text x="912" y="180" class="math-sm" fill="#0F766E">j</text>
+    <text x="864" y="260" class="math-sm" fill="#0F766E">k</text>
+    <circle cx="906" cy="226" r="4" fill="#0F766E"/>
+    <path d="M 923 190 Q 946 199 941 219" fill="none" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+    <rect x="846" y="330" width="120" height="23" rx="11.5" fill="#E6F6F3" stroke="#A6DBD3" stroke-width="1"/>
+    <text x="906" y="345" text-anchor="middle" class="math-sm" fill="#0F766E">A · B ≠ B · A</text>
+
+    <!-- S3 Text + Physics -->
+    <text x="1032" y="142" class="kicker" fill="#0F766E">STAGE 2  ·  4D (3 + 1)</text>
+    <text x="1032" y="174" class="card-h">S<tspan dy="-10" font-size="16" font-weight="600">3</tspan><tspan dy="10">&#160;— Things</tspan></text>
+    <text x="1032" y="199" class="card-sub" fill="#0F766E">Order of elements matters</text>
+    <text x="1032" y="224" class="body">Three perpendicular axes plus one scalar accumulator</text>
+    <text x="1032" y="243" class="body">build physical space: the unique shell where sequence</text>
+    <text x="1032" y="262" class="body">leaves a trace while grouping stays unambiguous.</text>
+
+    <line x1="1032" y1="286" x2="1370" y2="286" stroke="#D3EFEA" stroke-width="1"/>
+    <text x="1032" y="307" class="phys-k" fill="#0F766E">PHYSICS  ·  SU(2)</text>
+    <text x="1032" y="326" class="phys-v">Matter, 3D spin &amp; localized particles</text>
+    <text x="1032" y="346" class="q-sub" fill="#115E59">3 + 1 spacetime  ·  Causality  ·  Unique D = 4 scale</text>
+
+    <!-- S3 Worked Cat Example -->
+    <rect x="818" y="378" width="558" height="120" rx="12" fill="#ECF8F6" stroke="#B7E2DC" stroke-width="1.1"/>
+    <text x="836" y="401" class="cat-k" fill="#0F766E">WORKED EXAMPLE</text>
+    <text x="836" y="423" class="cat-q">Which cat?</text>
+    <text x="836" y="444" class="cat-sub">One particular body · one history.</text>
+    <text x="836" y="462" class="cat-sub">Realized in 3 + 1 space, where actions</text>
+    <text x="836" y="479" class="cat-sub">leave a specific physical sequence.</text>
+
+    <rect x="1096" y="390" width="266" height="96" rx="10" fill="#FFFFFF" stroke="#B7E2DC" stroke-width="1.1"/>
+    <g transform="translate(1122.00,398.00) scale(0.8000)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M57 91 C76 90 66 68 76 64 Q81 63 77 70 C74 77 81 97 51 95" fill="none" stroke="#0F766E" stroke-width="3.2"/>
+          <path d="M26 39 Q20 49 21 62 C7 72 9 94 24 94 H56 C71 94 73 72 59 62 Q60 49 54 39 Z" fill="#134E4A" stroke="#0F766E" stroke-width="2.1"/>
+          <path d="M19 17 L18 3 Q18 1 20 2 L31 10 Q40 7 49 10 L60 2 Q62 1 62 3 L61 17 C69 31 56 42 40 42 S11 31 19 17Z" fill="#134E4A" stroke="#0F766E" stroke-width="2.1"/>
+          <path d="M26 39 Q40 45 54 39 Q53 52 40 63 Q27 52 26 39Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+          <path d="M27 86 Q33.5 83 39.5 86 V94 H27 Z M40.5 86 Q46.5 84 53 86 V94 H40.5 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+          <path d="M21 62 Q29 64 29 84 M59 62 Q51 64 51 84 M40 66 V94" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.55"/>
+          <path d="M23 21 q5 -4 11 2 -7 4 -11 -2Z M57 21 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1.2"/>
+          <path d="M29 20 v5 M51 20 v5" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <path d="M37 28 h6 l-3 3Z" fill="#FDE68A" stroke="none"/>
+          <path d="M25 29 L8 27 M25 32 L9 36 M55 29 L72 27 M55 32 L71 36" fill="none" stroke="#0F766E" stroke-width="1.6"/>
+        </g>
+    <circle cx="1214" cy="420" r="3.2" fill="#0F766E"/>
+    <text x="1225" y="424" class="cat-sub" fill="#1E293B">Amber eyes</text>
+    <circle cx="1214" cy="442" r="3.2" fill="#0F766E"/>
+    <text x="1225" y="446" class="cat-sub" fill="#1E293B">White chest</text>
+    <circle cx="1214" cy="464" r="3.2" fill="#0F766E"/>
+    <text x="1225" y="468" class="cat-sub" fill="#1E293B">White paws</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 3: S7 (BOTTOM-RIGHT)                                             -->
+  <!-- ====================================================================== -->
+  <g id="card-s7">
+    <rect x="800" y="606" width="594" height="402" rx="16" fill="#F7FAFE" stroke="#AECBE9" stroke-width="1.6"/>
+    <line x1="1012" y1="624" x2="1012" y2="860" stroke="#D5E4F5" stroke-width="1.1"/>
+
+    <!-- S7 Geometry -->
+    <circle cx="906" cy="720" r="69" fill="#EEF5FC" stroke="#1D5FA7" stroke-width="2.1" stroke-dasharray="6 3"/>
+    <circle cx="877" cy="720" r="28" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.9"/>
+    <ellipse cx="877" cy="720" rx="28" ry="8.5" fill="none" stroke="#85C7BF" stroke-width="1"/>
+    <text x="877" y="724" text-anchor="middle" class="math-sm" fill="#0F766E">S<tspan dy="-3.5" font-size="7.8">3</tspan></text>
+    <circle cx="935" cy="720" r="28" fill="#FFFFFF" stroke="#1D5FA7" stroke-width="1.9"/>
+    <ellipse cx="935" cy="720" rx="28" ry="8.5" fill="none" stroke="#90BAE5" stroke-width="1"/>
+    <text x="935" y="724" text-anchor="middle" class="math-sm" fill="#1D5FA7">S<tspan dy="-3.5" font-size="7.8">3</tspan></text>
+    <line x1="897" y1="687" x2="915" y2="687" stroke="#1D5FA7" stroke-width="1.6"/>
+    <text x="906" y="678" text-anchor="middle" class="q-sub" fill="#1D5FA7">4 + 4 = 8D</text>
+    <text x="906" y="763" text-anchor="middle" class="q-sub" fill="#1D5FA7">100% single-view</text>
+    <text x="906" y="774" text-anchor="middle" class="q-sub" fill="#1D5FA7">ceiling</text>
+    <rect x="834" y="824" width="144" height="23" rx="11.5" fill="#E6F0FA" stroke="#AECBE9" stroke-width="1"/>
+    <text x="906" y="839" text-anchor="middle" class="math-sm" fill="#1D5FA7">(A·B)·C ≠ A·(B·C)</text>
+
+    <!-- S7 Text + Physics -->
+    <text x="1032" y="636" class="kicker" fill="#1D5FA7">STAGE 3  ·  8D (4 + 4)</text>
+    <text x="1032" y="668" class="card-h">S<tspan dy="-10" font-size="16" font-weight="600">7</tspan><tspan dy="10">&#160;— Contexts</tspan></text>
+    <text x="1032" y="693" class="card-sub" fill="#1D5FA7">Order of interactions matters</text>
+    <text x="1032" y="718" class="body">Holds two full 3 + 1 worlds together so relational</text>
+    <text x="1032" y="737" class="body">meaning survives shifting reference. Highest dimension</text>
+    <text x="1032" y="756" class="body">with zero blind spots for a single observer.</text>
+
+    <line x1="1032" y1="780" x2="1370" y2="780" stroke="#D5E4F5" stroke-width="1"/>
+    <text x="1032" y="801" class="phys-k" fill="#1D5FA7">PHYSICS  ·  S<tspan dy="-3" font-size="7.8">7</tspan><tspan dy="3">&#160;/ SU(3)</tspan></text>
+    <text x="1032" y="820" class="phys-v">Quantum entanglement, quarks &amp; bound states</text>
+    <text x="1032" y="840" class="q-sub" fill="#1E4B80">Concepts  ·  Grouping  ·  Universal 8D decoding atom</text>
+
+    <!-- S7 Worked Cat Example -->
+    <rect x="818" y="872" width="558" height="120" rx="12" fill="#EEF5FC" stroke="#BFD6EE" stroke-width="1.1"/>
+    <text x="836" y="895" class="cat-k" fill="#1D5FA7">WORKED EXAMPLE</text>
+    <text x="836" y="917" class="cat-q">What makes a cat a cat?</text>
+    <text x="836" y="938" class="cat-sub">Same objects · shifting boundary.</text>
+    <text x="836" y="956" class="cat-sub">Grouping decides what belongs together</text>
+    <text x="836" y="973" class="cat-sub">(living vs. cat-shaped).</text>
+
+    <!-- S7 nested category visual -->
+    <rect x="1096" y="882" width="266" height="100" rx="10" fill="#FFFFFF" stroke="#BFD6EE" stroke-width="1.1"/>
+    <line x1="1116" y1="894" x2="1132" y2="894" stroke="#1D5FA7" stroke-width="2"/>
+    <text x="1138" y="897.5" class="tag-xs" fill="#1D5FA7">LIVING</text>
+    <line x1="1232" y1="894" x2="1248" y2="894" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 2.5"/>
+    <text x="1254" y="897.5" class="tag-xs" fill="#64748B">CAT-SHAPED</text>
+    <!-- Dashed outer box (all 3) -->
+    <rect x="1108" y="905" width="242" height="69" rx="10" fill="#F8FBFF" stroke="#7EA8D6" stroke-width="1.3" stroke-dasharray="5 3"/>
+    <!-- Solid inner box (tux + kitten) -->
+    <rect x="1113" y="909" width="155" height="61" rx="8" fill="#E8F2FC" stroke="#1D5FA7" stroke-width="1.5"/>
+    <g transform="translate(1124.00,913.00) scale(0.5600)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M57 91 C76 90 66 68 76 64 Q81 63 77 70 C74 77 81 97 51 95" fill="none" stroke="#1D5FA7" stroke-width="3.2"/>
+          <path d="M26 39 Q20 49 21 62 C7 72 9 94 24 94 H56 C71 94 73 72 59 62 Q60 49 54 39 Z" fill="#1E3A5F" stroke="#1D5FA7" stroke-width="2.1"/>
+          <path d="M19 17 L18 3 Q18 1 20 2 L31 10 Q40 7 49 10 L60 2 Q62 1 62 3 L61 17 C69 31 56 42 40 42 S11 31 19 17Z" fill="#1E3A5F" stroke="#1D5FA7" stroke-width="2.1"/>
+          <path d="M26 39 Q40 45 54 39 Q53 52 40 63 Q27 52 26 39Z" fill="#FFFFFF" stroke="#1D5FA7" stroke-width="1.4"/>
+          <path d="M27 86 Q33.5 83 39.5 86 V94 H27 Z M40.5 86 Q46.5 84 53 86 V94 H40.5 Z" fill="#FFFFFF" stroke="#1D5FA7" stroke-width="1.4"/>
+          <path d="M21 62 Q29 64 29 84 M59 62 Q51 64 51 84 M40 66 V94" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.55"/>
+          <path d="M23 21 q5 -4 11 2 -7 4 -11 -2Z M57 21 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1.2"/>
+          <path d="M29 20 v5 M51 20 v5" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <path d="M37 28 h6 l-3 3Z" fill="#FDE68A" stroke="none"/>
+          <path d="M25 29 L8 27 M25 32 L9 36 M55 29 L72 27 M55 32 L71 36" fill="none" stroke="#1D5FA7" stroke-width="1.6"/>
+        </g>
+    <g transform="translate(1204.00,922.00) scale(0.4600)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M57 91 C76 90 66 68 76 64 Q81 63 77 70 C74 77 81 97 51 95" fill="none" stroke="#1D5FA7" stroke-width="2.4"/>
+          <path d="M26 39 Q20 49 21 62 C7 72 9 94 24 94 H56 C71 94 73 72 59 62 Q60 49 54 39 Z" fill="#FFFFFF" stroke="#1D5FA7" stroke-width="2.3"/>
+          <path d="M19 17 L18 3 Q18 1 20 2 L31 10 Q40 7 49 10 L60 2 Q62 1 62 3 L61 17 C69 31 56 42 40 42 S11 31 19 17Z" fill="#FFFFFF" stroke="#1D5FA7" stroke-width="2.3"/>
+          <path d="M21 62 Q29 64 29 84 M59 62 Q51 64 51 84 M40 66 V94" fill="none" stroke="#1D5FA7" stroke-width="1.7"/>
+          <path d="M23 21 q5 -4 11 2 -7 4 -11 -2Z M57 21 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1.2"/>
+          <path d="M29 20 v5 M51 20 v5" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <path d="M37 28 h6 l-3 3Z M25 29 L8 27 M25 32 L9 36 M55 29 L72 27 M55 32 L71 36" fill="none" stroke="#1D5FA7" stroke-width="1.8"/>
+        </g>
+    <g transform="translate(1287.00,922.00) scale(0.4600)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M57 91 C76 90 66 68 76 64 Q81 63 77 70 C74 77 81 97 51 95" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <path d="M26 39 Q20 49 21 62 C7 72 9 94 24 94 H56 C71 94 73 72 59 62 Q60 49 54 39 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <path d="M19 17 L18 3 Q18 1 20 2 L31 10 Q40 7 49 10 L60 2 Q62 1 62 3 L61 17 C69 31 56 42 40 42 S11 31 19 17Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <path d="M25 19 l6 6 m0 -6 l-6 6 M49 19 l6 6 m0 -6 l-6 6" fill="none" stroke="#64748B" stroke-width="2.2"/>
+          <path d="M39 43 L29 39 V50 L39 45 L51 50 V39 Z" fill="#64748B" stroke="none"/>
+          <path d="M23 53 Q40 60 57 53 M21 67 Q40 74 59 67" fill="none" stroke="#64748B" stroke-width="1.8" stroke-dasharray="3 4"/>
+          <path d="M37 28 h6 l-3 3Z M25 29 L11 27 M55 29 L69 27" fill="none" stroke="#64748B" stroke-width="1.7"/>
+        </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- STAGE 4: S15 (BOTTOM-LEFT)                                             -->
+  <!-- ====================================================================== -->
+  <g id="card-s15">
+    <rect x="46" y="606" width="594" height="402" rx="16" fill="#FAF7FD" stroke="#CEB6E9" stroke-width="1.6"/>
+    <line x1="258" y1="624" x2="258" y2="860" stroke="#E4D6F5" stroke-width="1.1"/>
+
+    <!-- S15 Geometry -->
+    <path d="M 152.00 720.00 L 201.50 670.50 A 70.00 70.00 0 0 0 102.50 670.50 Z" fill="#E6F1FC" stroke="#FFFFFF" stroke-width="1.5"/>
+    <path d="M 152.00 720.00 L 102.50 769.50 A 70.00 70.00 0 0 0 201.50 769.50 Z" fill="#E6F1FC" stroke="#FFFFFF" stroke-width="1.5"/>
+    <path d="M 152.00 720.00 L 102.50 670.50 A 70.00 70.00 0 0 0 102.50 769.50 Z" fill="#E6D9F7" stroke="#FFFFFF" stroke-width="1.5"/>
+    <path d="M 152.00 720.00 L 201.50 769.50 A 70.00 70.00 0 0 0 201.50 670.50 Z" fill="url(#hatch-blind)" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <line x1="102.5" y1="670.5" x2="201.5" y2="769.5" stroke="#6B3FA0" stroke-width="1.3"/>
+    <line x1="201.5" y1="670.5" x2="102.5" y2="769.5" stroke="#6B3FA0" stroke-width="1.3"/>
+    <circle cx="152" cy="720" r="70" fill="none" stroke="#6B3FA0" stroke-width="2.5"/>
+
+    <line x1="102.5" y1="670.5" x2="89.1" y2="657.1" stroke="#6B3FA0" stroke-width="1.9" marker-end="url(#arr-plum)"/>
+    <line x1="201.5" y1="670.5" x2="214.9" y2="657.1" stroke="#0F766E" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+    <text x="78.6" y="652.6" text-anchor="middle" class="math" fill="#6B3FA0">A</text>
+    <text x="227.4" y="652.6" text-anchor="middle" class="math" fill="#0F766E">A′</text>
+
+    <text x="152" y="678" text-anchor="middle" class="q-lbl" fill="#1D5FA7">S<tspan dy="-2.8" font-size="7.4">3</tspan><tspan dy="2.8" dx="1">(+i)</tspan></text>
+    <text x="152" y="689" text-anchor="middle" class="q-sub" fill="#3B6DA8">shared</text>
+    <text x="152" y="760" text-anchor="middle" class="q-lbl" fill="#1D5FA7">S<tspan dy="-2.8" font-size="7.4">3</tspan><tspan dy="2.8" dx="1">(−i)</tspan></text>
+    <text x="152" y="771" text-anchor="middle" class="q-sub" fill="#3B6DA8">shared</text>
+    <text x="108" y="719" text-anchor="middle" class="q-lbl" fill="#582F87">S<tspan dy="-2.8" font-size="7.4">3</tspan><tspan dy="2.8" dx="1">(−1)</tspan></text>
+    <text x="108" y="730" text-anchor="middle" class="q-sub" fill="#6B3FA0">A sees</text>
+    <text x="196" y="719" text-anchor="middle" class="q-lbl" fill="#475569">S<tspan dy="-2.8" font-size="7.4">3</tspan><tspan dy="2.8" dx="1">(+1)</tspan></text>
+    <text x="196" y="730" text-anchor="middle" class="q-sub" fill="#0F766E">A′ sees</text>
+
+    <circle cx="152" cy="720" r="19" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.5"/>
+    <text x="152" y="723.5" text-anchor="middle" class="math-sm" fill="#582F87">M<tspan dy="-3.2" font-size="7.4">4</tspan><tspan dy="3.2" dx="1">=I</tspan></text>
+
+    <rect x="70" y="824" width="164" height="23" rx="11.5" fill="#EFE7FA" stroke="#CEB6E9" stroke-width="1"/>
+    <text x="152" y="839" text-anchor="middle" class="math-sm" fill="#582F87">A ⊥ A′  ·  4 S<tspan dy="-3.5" font-size="7.8">3</tspan><tspan dy="3.5">&#160;quadrants</tspan></text>
+
+    <!-- S15 Text + Physics -->
+    <text x="278" y="636" class="kicker" fill="#6B3FA0">STAGE 4  ·  16D</text>
+    <text x="278" y="668" class="card-h">S<tspan dy="-10" font-size="16" font-weight="600">15</tspan><tspan dy="10">&#160;— Horizons</tspan></text>
+    <text x="278" y="693" class="card-sub" fill="#582F87">The same cycle, inflated by S<tspan dy="-4.5" font-size="10">3</tspan></text>
+    <text x="278" y="718" class="body">Interference opens a blind S<tspan dy="-4" font-size="8.8">3</tspan><tspan dy="4">&#160;quadrant for view A,</tspan></text>
+    <text x="278" y="737" class="body">seen in full by its 90° partner A′ across a shared 8D</text>
+    <text x="278" y="756" class="body">overlap. The exact four-step cycle of S<tspan dy="-4" font-size="8.8">1</tspan><tspan dy="4">&#160;returns.</tspan></text>
+
+    <line x1="278" y1="780" x2="616" y2="780" stroke="#E4D6F5" stroke-width="1"/>
+    <text x="278" y="801" class="phys-k" fill="#6B3FA0">PHYSICS  ·  G<tspan dy="2.5" font-size="8">2</tspan><tspan dy="-2.5">&#160;/ ζ</tspan></text>
+    <text x="278" y="820" class="phys-v">Horizons, criticality &amp; the Casimir vacuum</text>
+    <text x="278" y="840" class="q-sub" fill="#582F87">Complementarity  ·  1/2 balance  ·  Unique scale closed by 2 views</text>
+
+    <!-- S15 Worked Cat Example -->
+    <rect x="64" y="872" width="558" height="120" rx="12" fill="#F3ECFA" stroke="#D8C4EF" stroke-width="1.1"/>
+    <text x="82" y="895" class="cat-k" fill="#6B3FA0">WORKED EXAMPLE</text>
+    <text x="82" y="917" class="cat-q">One cat twice, or two cats once?</text>
+    <text x="82" y="938" class="cat-sub">Eyes match · markings reveal two.</text>
+    <text x="82" y="956" class="cat-sub">View A is blind to the coat; turning 90°</text>
+    <text x="82" y="973" class="cat-sub">to A′ restores the missing difference.</text>
+
+    <!-- Eyes-only vs Full-view split -->
+    <rect x="336" y="883" width="118" height="98" rx="10" fill="#FFFFFF" stroke="#D8C4EF" stroke-width="1.1"/>
+    <text x="395" y="899" text-anchor="middle" class="tag-xs" fill="#64748B">EYES ONLY (A)</text>
+    <g transform="translate(368.00,936.00) scale(0.950)" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-22" y="-11" width="44" height="22" rx="11" fill="#2B1B40"/>
+      <path d="M-15 -1 q5 -4 11 2 -7 4 -11 -2Z M15 -1 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1"/>
+      <path d="M-9 -2 v5 M9 -2 v5" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+    </g>
+    <g transform="translate(422.00,936.00) scale(0.950)" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-22" y="-11" width="44" height="22" rx="11" fill="#2B1B40"/>
+      <path d="M-15 -1 q5 -4 11 2 -7 4 -11 -2Z M15 -1 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1"/>
+      <path d="M-9 -2 v5 M9 -2 v5" fill="none" stroke="#1E293B" stroke-width="1.8"/>
+    </g>
+    <text x="395" y="972" text-anchor="middle" class="q-sub" fill="#64748B">indistinguishable</text>
+
+    <text x="466" y="938" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="18" font-weight="600" fill="#6B3FA0">⊥</text>
+
+    <rect x="478" y="883" width="130" height="98" rx="10" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.3"/>
+    <text x="543" y="899" text-anchor="middle" class="tag-xs" fill="#6B3FA0">FULL VIEW (A′)</text>
+    <g transform="translate(488.00,908.00) scale(0.5400)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M57 91 C76 90 66 68 76 64 Q81 63 77 70 C74 77 81 97 51 95" fill="none" stroke="#582F87" stroke-width="3.2"/>
+          <path d="M26 39 Q20 49 21 62 C7 72 9 94 24 94 H56 C71 94 73 72 59 62 Q60 49 54 39 Z" fill="#2E1A47" stroke="#582F87" stroke-width="2.1"/>
+          <path d="M19 17 L18 3 Q18 1 20 2 L31 10 Q40 7 49 10 L60 2 Q62 1 62 3 L61 17 C69 31 56 42 40 42 S11 31 19 17Z" fill="#2E1A47" stroke="#582F87" stroke-width="2.1"/>
+          <path d="M26 39 Q40 45 54 39 Q53 52 40 63 Q27 52 26 39Z" fill="#FFFFFF" stroke="#582F87" stroke-width="1.4"/>
+          <path d="M27 86 Q33.5 83 39.5 86 V94 H27 Z M40.5 86 Q46.5 84 53 86 V94 H40.5 Z" fill="#FFFFFF" stroke="#582F87" stroke-width="1.4"/>
+          <path d="M21 62 Q29 64 29 84 M59 62 Q51 64 51 84 M40 66 V94" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.55"/>
+          <path d="M23 21 q5 -4 11 2 -7 4 -11 -2Z M57 21 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1.2"/>
+          <path d="M29 20 v5 M51 20 v5" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <path d="M37 28 h6 l-3 3Z" fill="#FDE68A" stroke="none"/>
+          <path d="M25 29 L8 27 M25 32 L9 36 M55 29 L72 27 M55 32 L71 36" fill="none" stroke="#582F87" stroke-width="1.6"/>
+        </g>
+    <g transform="translate(546.00,908.00) scale(0.5400)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M57 91 C76 90 66 68 76 64 Q81 63 77 70 C74 77 81 97 51 95" fill="none" stroke="#582F87" stroke-width="3.2"/>
+          <path d="M26 39 Q20 49 21 62 C7 72 9 94 24 94 H56 C71 94 73 72 59 62 Q60 49 54 39 Z" fill="#2E1A47" stroke="#582F87" stroke-width="2.1"/>
+          <path d="M19 17 L18 3 Q18 1 20 2 L31 10 Q40 7 49 10 L60 2 Q62 1 62 3 L61 17 C69 31 56 42 40 42 S11 31 19 17Z" fill="#2E1A47" stroke="#582F87" stroke-width="2.1"/>
+          <path d="M21 62 Q29 64 29 84 M59 62 Q51 64 51 84 M40 66 V94" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.45"/>
+          <path d="M23 21 q5 -4 11 2 -7 4 -11 -2Z M57 21 q-5 -4 -11 2 7 4 11 -2Z" fill="#D97706" stroke="#D97706" stroke-width="1.2"/>
+          <path d="M29 20 v5 M51 20 v5" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <path d="M37 28 h6 l-3 3Z" fill="#FDE68A" stroke="none"/>
+          <path d="M25 29 L8 27 M25 32 L9 36 M55 29 L72 27 M55 32 L71 36" fill="none" stroke="#582F87" stroke-width="1.6"/>
+        </g>
+    <text x="543" y="973" text-anchor="middle" class="q-sub" fill="#582F87">two distinct cats</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- CONNECTING ARROWS (CLEAN, NO CENTER META-COMMENTARY BOX)               -->
+  <!-- ====================================================================== -->
+
+  <!-- S1 -> S3 -->
+  <line x1="650" y1="274" x2="788" y2="274" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="652" y="242" width="136" height="24" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="720" y="258" text-anchor="middle" class="lbl-b">double  ·  90° turn</text>
+  <text x="720" y="294" text-anchor="middle" class="lbl-sm">order of elements opens</text>
+
+  <!-- S3 -> S7 -->
+  <line x1="1096" y1="522" x2="1096" y2="594" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="1114" y="540" width="184" height="36" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1206" y="555" text-anchor="middle" class="lbl-b">double  ·  pair two S<tspan dy="-4" font-size="8.5">3</tspan></text>
+  <text x="1206" y="569" text-anchor="middle" class="q-sub" fill="#475569">grouping &amp; context open</text>
+
+  <!-- S7 -> S15 -->
+  <line x1="790" y1="766" x2="652" y2="766" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="652" y="734" width="136" height="24" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="720" y="750" text-anchor="middle" class="lbl-b">double  ·  90° turn</text>
+  <text x="720" y="786" text-anchor="middle" class="lbl-sm">past 8D single-view ceiling</text>
+
+  <!-- LEFT HERO BRIDGE: S15 <-> S1 -->
+  <line x1="138" y1="598" x2="138" y2="524" stroke="#6B3FA0" stroke-width="2.8" marker-end="url(#arr-plum)"/>
+  <line x1="164" y1="522" x2="164" y2="596" stroke="#B4650F" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
+
+  <rect x="188" y="523" width="446" height="76" rx="12" fill="#E9DDF7" opacity="0.55"/>
+  <rect x="186" y="521" width="446" height="76" rx="12" fill="#FFFFFF" stroke="#6B3FA0" stroke-width="1.5"/>
+  <text x="409" y="540" text-anchor="middle" class="lbl-b" fill="#582F87">S<tspan dy="-4" font-size="8.5">1</tspan><tspan dy="4">&#160;↔&#160;</tspan>S<tspan dy="-4" font-size="8.5">15</tspan><tspan dy="4">&#160;· The Symbol-Grounding Pair</tspan></text>
+  <text x="409" y="558" text-anchor="middle" class="q-sub" fill="#374151">↑ Fold up: closed reality becomes 1 symbol on a higher S<tspan dy="-3" font-size="7.2">1</tspan></text>
+  <text x="409" y="573" text-anchor="middle" class="q-sub" fill="#374151">↓ Unpack: every symbol opens inward into realized S<tspan dy="-3" font-size="7.2">3</tspan><tspan dy="3">&#160;worlds</tspan></text>
+  <text x="409" y="589" text-anchor="middle" class="q-sub" fill="#582F87" font-weight="600">↻ Paired return: the blind slice reveals angle θ on a shared S<tspan dy="-3" font-size="7.2">1</tspan></text>
+
+  <!-- BOTTOM STRIP -->
+  <rect x="46" y="1024" width="1348" height="42" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="60" y="1033" width="150" height="24" rx="12" fill="#E2E8F0"/>
+  <text x="135" y="1049" text-anchor="middle" class="math-sm" fill="#1E293B">PAST 16D: 2<tspan dy="-3.5" font-size="8">n</tspan><tspan dy="3.5">&#160;→ 8D</tspan></text>
+  <text x="228" y="1050" class="body">
+    Worst-case single-view visibility drops toward 0%, and 2<tspan dy="-4" font-size="9.2">k</tspan><tspan dy="4">&#160;complementary views recover any&#160;</tspan>2<tspan dy="-4" font-size="9.2">k+3</tspan><tspan dy="4">D state through an 8D decoding atom (0 dB overhead).</tspan>
+  </text>
+</svg>

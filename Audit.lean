@@ -140,6 +140,20 @@ open IdentityGenerator.NoisyChannel
 #print axioms cayley_orthogonal_embedding
 #print axioms vecToCD_dot
 #print axioms embedRm_linear_injective_isometric
+#print axioms s15_halves_quarter_turn
+#print axioms cd3_imag_reflection_formula
+#print axioms cd3_imag_reflection_symm
+#print axioms cd3_imag_reflection_involutive
+#print axioms s15_cycle_op_order_four
+#print axioms s15_HK_spectral_algebra
+#print axioms s15_four_s3_quadrants
+#print axioms s1_s15_master_operator_identity
+#print axioms s1_quarter_turn_conserves_s15
+#print axioms s15_assocOp_eq_octAssoc
+#print axioms s15_pair_recovers_reference_line
+#print axioms s15_pair_recovers_hopf_double_angle
+#print axioms s15_mismatch_least_squares_exact
+#print axioms s15_four_cyclic_s3_planes
 
 -- Layer 6: Noisy Channels, Error Budgets & Level B/C Preservation (ZERO axioms!)
 #print axioms decodeReadings_noisy

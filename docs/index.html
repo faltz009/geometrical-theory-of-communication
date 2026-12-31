@@ -257,6 +257,48 @@ sup{font-size:.72em;line-height:0}
 .s15-full .animal{height:58px}
 .s15-div{font:600 13px/1 Space;color:var(--violet);opacity:.85}
 
+/* The return to S¹ spans all four layers. */
+.loop-card{
+  display:grid;grid-template-columns:1fr 1.1fr;align-items:center;
+  gap:clamp(20px,4vw,68px);padding:16px clamp(20px,2.5vw,40px);
+  border:1px solid transparent;border-radius:15px;
+  background:linear-gradient(110deg,#121326,#080e18 45%,#0e1018) padding-box,
+    linear-gradient(105deg,#51406d,#293346 48%,#594a34) border-box;
+}
+.loop-card h2{
+  display:flex;gap:.55em;align-items:baseline;flex-wrap:wrap;
+  font-size:clamp(20px,1.55vw,25px);font-weight:550;letter-spacing:-.035em;
+  line-height:1.18;margin:0;
+}
+.loop-link{color:var(--violet);white-space:nowrap}
+.loop-link span,.loop-card strong:first-of-type{color:var(--gold)}
+.loop-card strong{color:var(--violet);font-weight:550}
+.loop-card p{margin:9px 0 0;color:var(--muted);font-size:clamp(13px,.96vw,15px);text-wrap:pretty}
+.loop-card .lead{font-size:clamp(15px,1.12vw,18px);font-weight:550;line-height:1.32;color:var(--fg);letter-spacing:-.015em;text-wrap:balance}
+.loop-diagram{
+  position:relative;display:grid;grid-template-columns:25% 50% 25%;
+  justify-items:center;align-items:center;width:100%;max-width:600px;margin:auto;
+  color:var(--violet);font-size:12px;font-weight:550;text-align:center;
+}
+.loop-diagram canvas{grid-column:1/-1;grid-row:1;width:100%;display:block}
+.loop-pair{position:absolute;inset:0;margin:auto;grid-row:1/2;display:flex;align-items:flex-end;justify-content:center;height:42%;color:#d4bdff}
+#pair-a{grid-column:1/2}
+#pair-b{grid-column:3/4}
+.loop-pair .animal{stroke-width:2.2}
+.loop-diagram span{grid-row:2}
+.loop-diagram .loop-unit{color:var(--gold)}
+@media(max-width:900px){
+  .loop-card{grid-template-columns:1fr;gap:12px;padding:18px}
+  .loop-card h2{justify-content:center}
+  .loop-card p{text-align:center;max-width:64ch;margin-inline:auto}
+  .loop-diagram{max-width:530px}
+}
+@media(max-width:480px){
+  .loop-card{padding:16px 10px}
+  .loop-card h2{font-size:18px;gap:.4em}
+  .loop-diagram{font-size:11px}
+}
+
 /* Quiet bottom credit strip */
 .colophon{
   display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;
@@ -512,6 +554,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   </section>
 
+  <section class="loop-card" aria-labelledby="loop-title">
+    <div>
+      <h2 id="loop-title"><span class="loop-link">S¹⁵ ↔ <span>S¹</span></span> The Hurwitz Loop</h2>
+      <p class="lead">Every identity is one distinction from the outside and a structure of distinctions from within.</p>
+      <p>The white chest distinguishes one cat from the other in pair A. That same marking distinguishes A from B. Each marked point is a <strong>symbol</strong> for a whole pair, <strong>grounded</strong> in the cats it represents.</p>
+    </div>
+    <div class="loop-diagram" role="img" aria-label="Each marked point on the S¹ circle stands for a pair of cats. Magnifying the two points reveals the white-chested cat in pair A and two black cats in pair B.">
+      <canvas id="loop-map" width="1800" height="450"></canvas>
+      <div class="loop-pair" id="pair-a"></div>
+      <div class="loop-pair" id="pair-b"></div>
+      <span>Pair A</span><span class="loop-unit">One point per pair</span><span>Pair B</span>
+    </div>
+  </section>
+
   <footer class="colophon">
     <span>A Geometrical Theory of Communication</span>
     <span>·</span>
@@ -710,6 +766,37 @@ document.getElementById('cat3').innerHTML=
   '<span class="s15-div">⊥</span>'+
   '<div class="s15-half"><span class="s15-tag bright">Full view</span><div class="s15-full">'+catDrawing('tux')+catDrawing('black')+'</div></div>'+
  '</div>';
+
+/* Magnify both points of the original circle, using the same two particle drawings. */
+function drawLoop(){
+ const ctx=document.getElementById('loop-map').getContext('2d');
+ const circle=document.querySelector('.sphere[data-pos="0"]');
+ const sphere=document.querySelector('.sphere[data-pos="3"]');
+ ctx.scale(3,3);
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(circle,225,0,150,150);
+ for(const side of [1,-1]){
+  ctx.save();
+  ctx.translate(300,75);
+  ctx.scale(side,1);
+  const lens=ctx.createLinearGradient(66,0,225,0);
+  lens.addColorStop(0,'#ffcd791f');lens.addColorStop(1,'#bb92ff09');
+  ctx.fillStyle=lens;ctx.strokeStyle='#b699ea66';ctx.lineWidth=.85;
+  ctx.beginPath();
+  ctx.moveTo(61,-13);ctx.lineTo(204,-61);ctx.lineTo(204,61);ctx.lineTo(61,13);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(225,0,64,0,T);
+  ctx.fillStyle='#0c1020';ctx.fill();ctx.strokeStyle='#bf9cff';ctx.lineWidth=1.25;ctx.stroke();
+  ctx.globalAlpha=.18;ctx.drawImage(sphere,153,-72,144,144);ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(66,0,14,0,T);
+  ctx.fillStyle='#090e19';ctx.fill();ctx.strokeStyle='#f9dca9';ctx.lineWidth=.9;ctx.stroke();
+  ctx.drawImage(sphere,50,-16,32,32);
+  ctx.restore();
+ }
+}
+drawLoop();
+document.getElementById('pair-a').innerHTML=catDrawing('tux')+catDrawing('black');
+document.getElementById('pair-b').innerHTML=catDrawing('black')+catDrawing('black');
 </script>
 </body>
 </html>

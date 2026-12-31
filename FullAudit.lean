@@ -305,6 +305,20 @@ private def coreResults : List Name := [
   `IdentityGenerator.G2AndProjections.vecToCD_dot,
   `IdentityGenerator.G2AndProjections.le_two_pow,
   `IdentityGenerator.G2AndProjections.embedRm_linear_injective_isometric,
+  `IdentityGenerator.G2AndProjections.s15_halves_quarter_turn,
+  `IdentityGenerator.G2AndProjections.cd3_imag_reflection_formula,
+  `IdentityGenerator.G2AndProjections.cd3_imag_reflection_symm,
+  `IdentityGenerator.G2AndProjections.cd3_imag_reflection_involutive,
+  `IdentityGenerator.G2AndProjections.s15_cycle_op_order_four,
+  `IdentityGenerator.G2AndProjections.s15_HK_spectral_algebra,
+  `IdentityGenerator.G2AndProjections.s15_four_s3_quadrants,
+  `IdentityGenerator.G2AndProjections.s1_s15_master_operator_identity,
+  `IdentityGenerator.G2AndProjections.s1_quarter_turn_conserves_s15,
+  `IdentityGenerator.G2AndProjections.s15_assocOp_eq_octAssoc,
+  `IdentityGenerator.G2AndProjections.s15_pair_recovers_reference_line,
+  `IdentityGenerator.G2AndProjections.s15_pair_recovers_hopf_double_angle,
+  `IdentityGenerator.G2AndProjections.s15_mismatch_least_squares_exact,
+  `IdentityGenerator.G2AndProjections.s15_four_cyclic_s3_planes,
   `IdentityGenerator.NoisyChannel.raw_decode_noisy_decomp,
   `IdentityGenerator.NoisyChannel.decodeReadings_noisy,
   `IdentityGenerator.NoisyChannel.channel_signal_plus_noise_energy,
@@ -353,5 +367,5 @@ run_cmd do
       unless deps == #[`Quot.sound] && functionEquality.contains n do
         throwError "Unexpected dependencies for {n} — {deps}"
       logInfo m!"{n} uses {deps}"
-  unless coreResults.length == 322 do throwError "Expected 322 core theorems"
+  unless coreResults.length == 336 do throwError "Expected 336 core theorems"
   logInfo m!"Verified {coreResults.length} core theorems. {independent} depend on no axioms."

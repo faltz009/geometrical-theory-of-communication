@@ -1,7 +1,7 @@
 # The Hurwitz Loop
 ### A Geometrical Theory of Communication
 
-**Walter Henrique Alves da Silva** · ORCID [0009-0001-0857-096X](https://orcid.org/0009-0001-0857-096X) · December 2026
+**Walter Henrique Alves da Silva** · ORCID [0009-0001-0857-096X](https://orcid.org/0009-0001-0857-096X) · DOI [10.5281/zenodo.25853798](https://doi.org/10.5281/zenodo.25853798) · December 2026
 
 *Formalization: pure Lean 4.37.1, zero Mathlib, zero external dependencies, 336 theorems, 0 `Classical.choice`, 0 `propext`, 329 axiom-free ([`geometrical-theory-of-communication`](https://github.com/faltz009/geometrical-theory-of-communication)).*
 

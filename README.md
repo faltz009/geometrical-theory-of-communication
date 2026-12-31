@@ -1,6 +1,6 @@
 # A Geometrical Theory of Communication
 
-**Walter Henrique Alves da Silva** · ORCID [0009-0001-0857-096X](https://orcid.org/0009-0001-0857-096X) · December 2026
+**Walter Henrique Alves da Silva** · ORCID [0009-0001-0857-096X](https://orcid.org/0009-0001-0857-096X) · DOI [10.5281/zenodo.25853798](https://doi.org/10.5281/zenodo.25853798) · December 2026
 
 Pure Lean 4.37.1 core · Zero Mathlib · Zero external dependencies · Zero `sorry` · Zero custom axioms · Zero `Classical.choice` or `propext` (**329 / 336 literally axiom-free**).
 
